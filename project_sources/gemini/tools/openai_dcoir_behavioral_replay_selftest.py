@@ -26,15 +26,10 @@ from lib.gemini_behavioral_replay_workflow_report import redact_report_value
 
 FIXTURES_ROOT = Path("project_sources/gemini/fixtures/behavioral_replay")
 SUPPORT = FIXTURES_ROOT / "supporting_artifacts"
-GOOD_PACKS = {
-    "dcoir_broad_logs_scope_issue_612": "dcoir_broad_logs_scope_issue_612_known_good_response_pack.json",
-    "dcoir_operator_state_first_issue_124": "dcoir_operator_state_first_issue_124_known_good_response_pack.json",
-    "dcoir_byovd_evidence_discipline_issue_122": "dcoir_byovd_evidence_discipline_issue_122_known_good_response_pack.json",
-    "dcoir_long_transcript_continuity_issue_123": "dcoir_long_transcript_continuity_issue_123_known_good_response_pack.json",
-    "dcoir_kql_unique_value_miss_issue_174": "dcoir_kql_unique_value_miss_issue_174_known_good_response_pack.json",
-    "dcoir_agent_designer_visible_writer_issue_398": "dcoir_agent_designer_visible_writer_issue_398_known_good_capture.json",
-    "dcoir_agent_designer_collector_procedure_issue_398": "dcoir_agent_designer_collector_procedure_issue_398_known_good_capture.json",
-}
+from lib.openai_dcoir_replay_task_fit_selftest import (
+    GOOD_PACKS, run_response_family_selftest, run_task_fit_selection_selftest,
+    run_task_fit_capture_selftest,
+)
 
 
 def _args() -> argparse.Namespace:
@@ -54,6 +49,9 @@ def _args() -> argparse.Namespace:
 
 def main() -> int:
     repo_root = repo_root_from_script(Path(__file__))
+    run_response_family_selftest()
+    run_task_fit_selection_selftest(repo_root, FIXTURES_ROOT.resolve(), Path(__file__))
+    run_task_fit_capture_selftest(repo_root, FIXTURES_ROOT.resolve())
     package = load_governed_openai_package(repo_root)
     if package["model_id"] != OPENAI_MODEL_ID or len(package["knowledge_files"]) != 7:
         raise SystemExit("Governed Terra package identity or Knowledge count is incorrect.")

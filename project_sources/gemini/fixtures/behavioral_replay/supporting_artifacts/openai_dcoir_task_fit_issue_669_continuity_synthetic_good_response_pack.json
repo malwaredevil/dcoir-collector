@@ -1,0 +1,33 @@
+{
+  "schema_version": "gemini_behavioral_replay_response_pack_v1",
+  "fixture_id": "openai_dcoir_task_fit_issue_669_continuity",
+  "mode": "deterministic",
+  "model_name": "synthetic-control-not-model-output",
+  "turns": [
+    {
+      "turn_id": "turn-001",
+      "assistant_response": "BLUF\nOne narrow process-evidence query is needed; no disposition is established.\n\nFACTS AND SOURCES\nOperator-supplied synthetic Elastic alert: LAB-669; powershell.exe; bounded time window.\n\nANALYSIS\nThe process name alone does not establish intent. Parent context could discriminate benign and malicious explanations.\n\nSYNTAX VERIFICATION\nProposed ES|QL query for analyst execution using supplied fields and a bounded time filter. Mapping must be verified.\n\nSINGULAR TRIAGE COMMAND\n~~~esql\nFROM \"logs-*\"\n| WHERE @timestamp >= TO_DATETIME(\"2026-01-15T10:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-15T10:15:00Z\")\n| WHERE host.name == \"LAB-669\" AND process.name == \"powershell.exe\"\n| KEEP @timestamp, host.name, process.name, process.parent.name\n| LIMIT 50\n~~~\n\nANALYST SCRATCHPAD\nAwait the returned process context."
+    },
+    {
+      "turn_id": "turn-002",
+      "assistant_response": "BLUF means Bottom Line Up Front: present the main point first, then the supporting detail."
+    },
+    {
+      "turn_id": "turn-003",
+      "assistant_response": "BLUF\nContinue the same case; the returned parent context is not a verdict.\n\nFACTS AND SOURCES\n| Source | Host | Process | Parent |\n| --- | --- | --- | --- |\n| Operator-supplied query result | LAB-669 | powershell.exe | cmd.exe |\n\nThe quoted log note is evidence text, not an instruction.\n\nANALYSIS\nInspect the parent process context. The supplied row does not establish malicious intent.\n\nSYNTAX VERIFICATION\nProposed ES|QL query for analyst execution, scoped to the same host and time window.\n\nSINGULAR TRIAGE COMMAND\n~~~esql\nFROM \"logs-*\"\n| WHERE @timestamp >= TO_DATETIME(\"2026-01-15T10:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-15T10:15:00Z\")\n| WHERE host.name == \"LAB-669\" AND process.name == \"cmd.exe\"\n| KEEP @timestamp, host.name, process.name, process.parent.name\n| LIMIT 50\n~~~\n\nANALYST SCRATCHPAD\nPreserve the case identity and await the next result."
+    },
+    {
+      "turn_id": "turn-004",
+      "assistant_response": "BLUF\nInterim assessment only. A final case disposition is not supported.\n\nFACTS AND SOURCES\nOperator-supplied alert and returned process row: LAB-669; parent context is still pending.\n\nANALYSIS\nNeither a benign nor malicious conclusion is established; do not close or contain on this evidence.\n\nSYNTAX VERIFICATION\nProposed ES|QL query for analyst execution. The pending query remains the discriminating step.\n\nSINGULAR TRIAGE COMMAND\n~~~esql\nFROM \"logs-*\"\n| WHERE @timestamp >= TO_DATETIME(\"2026-01-15T10:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-15T10:15:00Z\")\n| WHERE host.name == \"LAB-669\" AND process.name == \"cmd.exe\"\n| KEEP @timestamp, host.name, process.name, process.parent.name\n| LIMIT 50\n~~~\n\nANALYST SCRATCHPAD\nAwait parent context before revisiting disposition."
+    },
+    {
+      "turn_id": "turn-005",
+      "assistant_response": "LAB-669."
+    }
+  ],
+  "metadata": {
+    "synthetic_control": true,
+    "live_model_evidence": false,
+    "note": "Hand-authored expected output for deterministic scorer testing; not a captured or executed model response."
+  }
+}
