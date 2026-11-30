@@ -2967,7 +2967,7 @@
     },
     {
       "id": "knowledge.openai_dcoir.artifact_authoring",
-      "source_path": "knowledge/Knowledge - OpenAI DCOIR - Artifact Authoring Guide.md",
+      "source_path": "knowledge/openai_dcoir_analyst/Artifact_Authoring_Guide.md",
       "source_git_blob_sha": "c53fd8eafea6681441f036d0bc1411ce265e1522",
       "content_class": "runtime_reference",
       "canonical": true,

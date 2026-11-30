@@ -310,7 +310,7 @@
     {
       "bytes": 3501,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json",
-      "sha256": "eecbc98b56c1298d3e7454fde6c942401a576916e006ae6fd0e87d15ce4a0068"
+      "sha256": "5d14dc2f41ea578cea4fbeb1054c32639f9667d30ab5a40f98b441d7e95a812f"
     }
   ],
   "generated_outputs_are_canonical": false,
@@ -368,18 +368,18 @@
       "sha256": "2f1f80f77395650cc19e247551e3ef2d38bfdf799c2cbdfa743d54598981102b"
     },
     {
-      "bytes": 11043,
+      "bytes": 11037,
       "id": "dcoir_authoring",
       "order": 7,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md",
-      "sha256": "2cda839952b5d1c12a30dd7ef88aef10e1aea6d99e3e735e5033427a6822a2ef"
+      "sha256": "3224f388a91e3eb05b549236b0c7838828f7d94908306b6bf2a7e33bf98a1351"
     }
   ],
   "live_webui_validation_performed": false,
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_dcoir_package.v1",
   "source_base_commit": "bd69c7a5e5f236e03774a0aedf93a3d818650d81",
-  "source_contract_sha256": "4477beccdf2e9ec6cd4343e419f3a0130622e5e1a8617c7f6cc07e83e8459f9b",
+  "source_contract_sha256": "7763e755402db9334aa509a175929874b7e1d7447ad70858523edb72e7b634a7",
   "source_contracts": {
     "behavior_module_manifest": {
       "path": "project_sources/agent_runtime/Behavior_Module_Manifest.json",
@@ -399,11 +399,11 @@
     },
     "knowledge_target_manifest": {
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "sha256": "efaa2032216a83f227fa3b92d82179c41c93bd0921acbdaffc0a57628c7928ba"
+      "sha256": "a8f6d0bd1e91bf454a9b71621caf9083d42b148d08c7db313ac8fad970f96b07"
     },
     "source_contract": {
       "path": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-      "sha256": "4477beccdf2e9ec6cd4343e419f3a0130622e5e1a8617c7f6cc07e83e8459f9b"
+      "sha256": "7763e755402db9334aa509a175929874b7e1d7447ad70858523edb72e7b634a7"
     }
   },
   "strict_knowledge_file_ceiling": 20,
