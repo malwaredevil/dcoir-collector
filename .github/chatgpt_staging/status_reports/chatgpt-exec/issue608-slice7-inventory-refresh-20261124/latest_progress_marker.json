@@ -5,11 +5,11 @@
   "github_run_attempt": "1",
   "github_run_id": "46378778108",
   "github_sha": "c3fc6ee58a01a787242062333af84bed62ef4068",
-  "phase": "request-resolved",
+  "phase": "running-harness",
   "request_id": "issue608-slice7-inventory-refresh-20261124",
   "request_path": ".github/chatgpt_staging/exec_requests/issue608-slice7-inventory-refresh-20261124.json",
   "result": "running",
   "schema": "dcoir.chatgpt_staging.latest_progress_marker.v1",
-  "updated_utc": "2026-11-30T08:06:01Z",
+  "updated_utc": "2026-11-30T08:06:04Z",
   "workflow": "chatgpt-exec"
 }
