@@ -20,7 +20,7 @@
   },
   "changed_file_dependency_expansion": null,
   "summary": {
-    "total_surfaces": 386,
+    "total_surfaces": 388,
     "by_category": {
       "archive_temp_vendor_artifact": 0,
       "collector_harness_script": 4,
@@ -30,7 +30,7 @@
       "collector_validation_tooling": 2,
       "fixture_or_example": 23,
       "generated_or_assembled_output": 1,
-      "github_workflow_support_script": 26,
+      "github_workflow_support_script": 28,
       "invalid_workflow_surface": 0,
       "missing_authoritative_surface": 0,
       "missing_changed_powershell_surface": 0,
@@ -42,7 +42,7 @@
       "workflow_embedded_powershell": 30
     },
     "by_source_type": {
-      ".ps1": 337,
+      ".ps1": 339,
       ".ps1.txt": 0,
       ".ps1xml": 0,
       ".psd1": 9,
@@ -55,12 +55,12 @@
       "source_part": 18,
       "staging": 196,
       "superseded_pointer": 1,
-      "tooling": 70,
+      "tooling": 72,
       "workflow_embedded": 30
     },
     "by_inclusion_decision": {
       "exclude": 196,
-      "include": 136,
+      "include": 138,
       "reference": 54
     },
     "embedded_snippet_count": 131
@@ -862,6 +862,20 @@
       "sha256": "257215de31fa1356a0403f9c527a5d1e8ebd281cbf07ef139e626aa388f00d7d"
     },
     {
+      "path": ".github/actions/run-duplicate-function-check/DuplicateFunctionCheck.Paths.ps1",
+      "category": "github_workflow_support_script",
+      "source_type": ".ps1",
+      "status": "tooling",
+      "inclusion_decision": "include",
+      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
+      "exists": true,
+      "marker_lines": [],
+      "embedded_snippets": [],
+      "size_bytes": 6763,
+      "line_count": 138,
+      "sha256": "ca3a8ddb50cbc11078f7e8929d406d8b240ff056561ea61b670e368b44170735"
+    },
+    {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "category": "github_workflow_support_script",
       "source_type": ".ps1",
@@ -871,9 +885,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 10783,
-      "line_count": 272,
-      "sha256": "21fc6714096b1ce928b20d8c0e985c906d85d6839ba66c3286a5181fa614cd38"
+      "size_bytes": 9328,
+      "line_count": 230,
+      "sha256": "ff2df9bdf8deb7545c0def666300bf52540513e312612d0a5bebbc9c6b9c47bb"
     },
     {
       "path": ".github/actions/run-duplicate-function-check/action.yml",
@@ -4766,6 +4780,20 @@
       "size_bytes": 7100,
       "line_count": 145,
       "sha256": "30cb80143e8a279d713f287ec603466750d8a743e4e69def22b2045899e21588"
+    },
+    {
+      "path": ".github/scripts/Test-DuplicateFunctionCheckPaths.ps1",
+      "category": "github_workflow_support_script",
+      "source_type": ".ps1",
+      "status": "tooling",
+      "inclusion_decision": "include",
+      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
+      "exists": true,
+      "marker_lines": [],
+      "embedded_snippets": [],
+      "size_bytes": 17897,
+      "line_count": 305,
+      "sha256": "43cd83261b5ac1bb232bf35ac7e841d7975363a5e405859a07fae086f23820d8"
     },
     {
       "path": ".github/scripts/Wait-ChatGptWorkflowReport.ps1",
