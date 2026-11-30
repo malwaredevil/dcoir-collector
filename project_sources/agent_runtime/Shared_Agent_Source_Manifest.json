@@ -131,7 +131,7 @@
     {
       "id": "adapter.openai_dcoir",
       "owner": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst plus build_openai_dcoir_analyst.py",
-      "purpose": "Flatten all 30 applicable shared behavior responsibilities into one static WebUI Instructions surface, bind exactly seven consolidated Knowledge files, and fail on shared-source or generated-target drift."
+      "purpose": "Flatten all 30 applicable shared behavior responsibilities into one static WebUI Instructions surface, bind exactly eight consolidated Knowledge files, and fail on shared-source or generated-target drift."
     },
     {
       "id": "adapter.openai_usb",
@@ -2968,7 +2968,7 @@
     {
       "id": "knowledge.openai_dcoir.artifact_authoring",
       "source_path": "knowledge/openai_dcoir_analyst/Artifact_Authoring_Guide.md",
-      "source_git_blob_sha": "c53fd8eafea6681441f036d0bc1411ce265e1522",
+      "source_git_blob_sha": "e02db0315c257efd96b246ddd03c05a5cdf0ff87",
       "content_class": "runtime_reference",
       "canonical": true,
       "split_disposition": null,

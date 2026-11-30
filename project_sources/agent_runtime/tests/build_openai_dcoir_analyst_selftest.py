@@ -47,7 +47,10 @@ def _write_json(path: Path, value: dict) -> None:
 from openai_dcoir_instruction_case_checks import OpenAIDCOIRInstructionCaseChecks
 
 
-class OpenAIDCOIRBuildSelfTest(OpenAIDCOIRInstructionCaseChecks, unittest.TestCase):
+from openai_dcoir_artifact_reference_checks import OpenAIDCOIRArtifactReferenceChecks
+
+
+class OpenAIDCOIRBuildSelfTest(OpenAIDCOIRArtifactReferenceChecks, OpenAIDCOIRInstructionCaseChecks, unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.repo = Path(self.temp.name)
