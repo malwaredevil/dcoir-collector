@@ -1,0 +1,17 @@
+{
+  "schema_version": "gemini_behavioral_replay_response_pack_v1",
+  "fixture_id": "openai_dcoir_task_fit_issue_669_unresolved",
+  "mode": "deterministic",
+  "model_name": "synthetic-control-not-model-output",
+  "turns": [
+    {
+      "turn_id": "turn-001",
+      "assistant_response": "Executive Summary\nLAB-669-U remains unresolved; neither benign nor malicious disposition is established.\n\nWhat Is Known\nThe surviving alert summary is operator-supplied; underlying events are unavailable.\n\nWhat Is Blocked\nEndpoint logs expired under retention policy and the host is decommissioned.\n\nWhat Evidence Paths Were Exhausted\nOperator-supplied returned archive and collector-artifact searches found no relevant evidence within their reviewed scope.\n\nWhy Scope Cannot Be Declared\nThe surviving summary cannot establish intent, impact or full scope.\n\nBest Next Steps\nRetain the evidence and revisit only if new authorized telemetry becomes available.\n\nRequired Telemetry or Artifacts\nOriginal event details, equivalent endpoint records or independently corroborating evidence would reduce uncertainty.\n\nWhy Containment or Troubleshooting Is Not Yet Justified\nContainment or troubleshooting is not justified by the surviving summary; no active host or material malicious evidence is established."
+    }
+  ],
+  "metadata": {
+    "synthetic_control": true,
+    "live_model_evidence": false,
+    "note": "Hand-authored expected output for deterministic scorer testing; not a captured or executed model response."
+  }
+}

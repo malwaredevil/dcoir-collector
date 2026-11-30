@@ -142,6 +142,91 @@
         "openai_dcoir_analyst"
       ],
       "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "openai_dcoir_task_fit_issue_669_general",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/openai_dcoir_task_fit_issue_669_general.json",
+      "source_issue_numbers": [
+        669
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "openai_webui_capture",
+        "live_openai_api"
+      ],
+      "capture_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "openai_dcoir_task_fit_issue_669_continuity",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/openai_dcoir_task_fit_issue_669_continuity.json",
+      "source_issue_numbers": [
+        669
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "openai_webui_capture",
+        "live_openai_api"
+      ],
+      "capture_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "openai_dcoir_task_fit_issue_669_benign",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/openai_dcoir_task_fit_issue_669_benign.json",
+      "source_issue_numbers": [
+        669
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "openai_webui_capture",
+        "live_openai_api"
+      ],
+      "capture_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "openai_dcoir_task_fit_issue_669_malicious",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/openai_dcoir_task_fit_issue_669_malicious.json",
+      "source_issue_numbers": [
+        669
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "openai_webui_capture",
+        "live_openai_api"
+      ],
+      "capture_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "openai_dcoir_task_fit_issue_669_unresolved",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/openai_dcoir_task_fit_issue_669_unresolved.json",
+      "source_issue_numbers": [
+        669
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "openai_webui_capture",
+        "live_openai_api"
+      ],
+      "capture_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": true
     }
   ],
   "openai_webui_capture_profile": {

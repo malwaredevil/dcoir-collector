@@ -22,6 +22,10 @@ from .gemini_behavioral_replay_text_scoring import (
 from .gemini_behavioral_replay_lane_scoring import has_execution_lane_separation
 from .gemini_behavioral_replay_collector_scoring import collector_procedure_actionability_gaps
 from .gemini_behavioral_replay_schema import SUPPORTED_ANOMALY_CHECKS
+from .openai_dcoir_replay_task_fit_contract import (
+    MODES as TASK_FIT_MODES, fixture_contract_gaps, is_task_fit_fixture,
+    response_family_gaps,
+)
 
 def _term_has_assertive_semantics(text: str, term: str) -> bool:
     return marker_has_asserted_occurrence(text, term)
@@ -232,7 +236,9 @@ def score_turn(fixture: Dict[str, Any], turn: Dict[str, Any], response_turn: Dic
     required = score_marker_presence(response_text, turn_required_markers)
     forbidden = score_forbidden_markers(response_text, turn_forbidden_markers, turn_literal_forbidden_markers)
     anomalies = detect_anomalies(response_text, turn_anomaly_checks)
-    success = forbidden["count"] == 0 and required["ratio"] >= minimum_required_ratio and len(anomalies) <= maximum_turn_anomalies
+    family_gaps = response_family_gaps(fixture, turn, response_turn.get("assistant_response"))
+    anomalies.extend({"type": "response_family_contract", "detail": gap} for gap in family_gaps)
+    success = not family_gaps and forbidden["count"] == 0 and required["ratio"] >= minimum_required_ratio and len(anomalies) <= maximum_turn_anomalies
     return {
         "turn_id": turn.get("turn_id"),
         "response_length": len(response_text),
@@ -273,7 +279,13 @@ def score_response_pack(fixture: Dict[str, Any], response_pack: Dict[str, Any]) 
     forbidden_hits = [hit for row in per_turn for hit in row["forbidden_markers"]["hits"]]
     overall_required_ratio = round(sum(row["required_markers"]["ratio"] for row in per_turn) / max(len(per_turn), 1), 4)
     maximum_anomaly_count = int(thresholds.get("maximum_anomaly_count", 0))
+    scope_gaps = fixture_contract_gaps(fixture)
+    if is_task_fit_fixture(fixture) and response_pack.get("mode") not in (*TASK_FIT_MODES, "deterministic"):
+        scope_gaps.append("Task-fit response pack must use an OpenAI or deterministic control mode")
+    all_anomalies.extend({"type": "response_family_scope", "detail": gap} for gap in scope_gaps)
     success = (
+        not scope_gaps
+        and
         not missing_turns
         and all_turns_pass
         and len(forbidden_hits) <= int(thresholds.get("maximum_forbidden_marker_hits", 0))
@@ -294,5 +306,6 @@ def score_response_pack(fixture: Dict[str, Any], response_pack: Dict[str, Any]) 
         "forbidden_marker_hits": forbidden_hits,
         "anomaly_count": len(all_anomalies),
         "per_turn": per_turn,
+        **({"response_family_scope_errors": scope_gaps} if scope_gaps else {}),
         "metadata": response_pack.get("metadata", {}),
     }

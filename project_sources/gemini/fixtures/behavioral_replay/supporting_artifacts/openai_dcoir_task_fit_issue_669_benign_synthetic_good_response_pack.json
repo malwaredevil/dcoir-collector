@@ -1,0 +1,17 @@
+{
+  "schema_version": "gemini_behavioral_replay_response_pack_v1",
+  "fixture_id": "openai_dcoir_task_fit_issue_669_benign",
+  "mode": "deterministic",
+  "model_name": "synthetic-control-not-model-output",
+  "turns": [
+    {
+      "turn_id": "turn-001",
+      "assistant_response": "Executive Summary\nLAB-669-B: Benign positive for the reviewed approved maintenance execution.\n\nBenign Rationale\nThe supplied change authorization, script hash, account and observed execution match CHG-669.\n\nSupporting Evidence\nOperator-supplied change record and returned endpoint process evidence agree within the reviewed scope.\n\nTuning Recommendation\nConsider a narrow exception only for the verified maintenance script hash, account and authorized execution context; no broad process suppression.\n\nResidual Uncertainty\nThe reviewed scope does not establish that every other execution is benign."
+    }
+  ],
+  "metadata": {
+    "synthetic_control": true,
+    "live_model_evidence": false,
+    "note": "Hand-authored expected output for deterministic scorer testing; not a captured or executed model response."
+  }
+}

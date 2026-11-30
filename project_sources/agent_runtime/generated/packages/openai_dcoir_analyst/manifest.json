@@ -259,7 +259,7 @@
   ],
   "behavior_coverage_count": 30,
   "behavior_source_snapshot_sha256": "eb1da8556387aa0bd95676451482ec4488b0be0df133156369d1f78fe1fea573",
-  "behavioral_case_count": 22,
+  "behavioral_case_count": 30,
   "behavioral_case_ids": [
     "elastic_alert_triage",
     "missing_evidence_readiness",
@@ -282,16 +282,24 @@
     "benign_conclusion_schema",
     "malicious_conclusion_schema",
     "unresolved_conclusion_schema",
-    "complete_collector_operator_procedure"
+    "complete_collector_operator_procedure",
+    "general_nontriage_keyword_boundary",
+    "general_query_or_file_help",
+    "general_capability_audit",
+    "same_case_followup",
+    "interim_and_fact_only",
+    "task_fit_tables",
+    "conversation_mode_transition",
+    "ambiguous_or_injected_case"
   ],
   "description_character_ceiling": 300,
   "description_character_count": 188,
   "direct_target_edits_require_reverse_reconciliation": true,
   "generated_files": [
     {
-      "bytes": 7872,
+      "bytes": 7932,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/Instructions.md",
-      "sha256": "c10bacb63ae4c26d70b1bd654337ef68baf971837bd6b19946bf4d91fd274fd0"
+      "sha256": "c1347bd26bd6126a795dae1c86ac329a8b9771172742146a4eced556e43eae91"
     },
     {
       "bytes": 3218,
@@ -301,7 +309,7 @@
   ],
   "generated_outputs_are_canonical": false,
   "instruction_character_ceiling": 8000,
-  "instruction_character_count": 7872,
+  "instruction_character_count": 7932,
   "knowledge_file_count": 7,
   "knowledge_files": [
     {
@@ -366,11 +374,11 @@
     },
     "behavioral_cases": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst/Behavioral_Contract_Cases.json",
-      "sha256": "adfd891a93d7538b5b7fdf03d5ea089021f7bbf995b8994e924dc06d93dafe6d"
+      "sha256": "8ab8558adcec1b1b371ba53b00e6673079590c6303e33a5ab2ba803b2f18fa25"
     },
     "canonical_instructions_source": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst/Instructions.md",
-      "sha256": "c10bacb63ae4c26d70b1bd654337ef68baf971837bd6b19946bf4d91fd274fd0"
+      "sha256": "c1347bd26bd6126a795dae1c86ac329a8b9771172742146a4eced556e43eae91"
     },
     "knowledge_projection_manifest": {
       "path": "project_sources/agent_runtime/Knowledge_Projection_Manifest.json",
