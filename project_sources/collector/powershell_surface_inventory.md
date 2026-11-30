@@ -21,7 +21,7 @@
 | `collector_validation_tooling` | 2 |
 | `fixture_or_example` | 23 |
 | `generated_or_assembled_output` | 1 |
-| `github_workflow_support_script` | 26 |
+| `github_workflow_support_script` | 28 |
 | `invalid_workflow_surface` | 0 |
 | `missing_authoritative_surface` | 0 |
 | `missing_changed_powershell_surface` | 0 |
@@ -36,7 +36,7 @@
 
 | Source Type | Count |
 | --- | ---: |
-| `.ps1` | 337 |
+| `.ps1` | 339 |
 | `.ps1.txt` | 0 |
 | `.ps1xml` | 0 |
 | `.psd1` | 9 |
@@ -48,7 +48,7 @@
 | Decision | Count |
 | --- | ---: |
 | `exclude` | 196 |
-| `include` | 136 |
+| `include` | 138 |
 | `reference` | 54 |
 
 ## Control Totals
