@@ -26,7 +26,7 @@ def main() -> int:
     fixture = loaded["fixture"]
     response_pack = load_response_pack(Path(args.response_pack).resolve())
     validation_messages = validate_response_pack_shape(response_pack, fixture)
-    if is_task_fit_fixture(fixture) or str(loaded["entry"].get("fixture_id", "")).startswith(PREFIX):
+    if is_task_fit_fixture(fixture) or args.fixture_id.startswith(PREFIX):
         validation_messages = [*loaded["validation_messages"], *validation_messages]
     if args.expected_mode and response_pack.get("mode") != args.expected_mode:
         validation_messages.append(
