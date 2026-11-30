@@ -16,12 +16,23 @@ $tab = [string][char]9
 $del = [string][char]127
 $nul = [string][char]0
 $tick = [string][char]96
-function New-OrdinaryDirectory([string]$Path) { $null = [IO.Directory]::CreateDirectory($Path) }
-function Set-ProbeRoot([string]$Root) {
+function New-OrdinaryDirectory {
+  [CmdletBinding(SupportsShouldProcess=$true,ConfirmImpact='Low')]
+  param([string]$Path)
+  if (-not $PSCmdlet.ShouldProcess($Path,'Create ordinary fixture directory')) { throw 'Fixture operation declined: New-OrdinaryDirectory' }
+  $null = [IO.Directory]::CreateDirectory($Path)
+}
+function Set-ProbeRoot {
+  [CmdletBinding(SupportsShouldProcess=$true,ConfirmImpact='Low')]
+  param([string]$Root)
+  if (-not $PSCmdlet.ShouldProcess($Root,'Set fixture probe root')) { throw 'Fixture operation declined: Set-ProbeRoot' }
   Set-Location -LiteralPath $Root
   $script:repoRoot = [IO.Path]::GetFullPath((Get-Location).Path).TrimEnd([char]'\',[char]'/') + [IO.Path]::DirectorySeparatorChar
 }
-function New-OwnedAlias([string]$Kind,[string]$Link,[string]$Target) {
+function New-OwnedAlias {
+  [CmdletBinding(SupportsShouldProcess=$true,ConfirmImpact='Low')]
+  param([string]$Kind,[string]$Link,[string]$Target)
+  if (-not $PSCmdlet.ShouldProcess($Link,"Create $Kind fixture alias to $Target")) { throw 'Fixture operation declined: New-OwnedAlias' }
   $directory = $Kind -in @('Junction','DirectorySymbolicLink')
   $links.Add(@{ Path = $Link; Directory = $directory })
   switch ($Kind) {
@@ -69,6 +80,36 @@ try {
   if (Test-Path -LiteralPath $scratch) { throw 'Scratch path already exists' }
   New-Item -ItemType Directory -Path $scratch -ErrorAction Stop | Out-Null
   $owned = $true
+  $whatIfRoot = Join-Path $scratch 'whatif-controls'
+  New-OrdinaryDirectory $whatIfRoot
+  if (-not [IO.Directory]::Exists($whatIfRoot)) { throw 'Directory positive control failed' }
+  $alternateRoot = Join-Path $whatIfRoot 'alternate'
+  New-OrdinaryDirectory $alternateRoot
+  Set-ProbeRoot $whatIfRoot
+  $expectedRoot = [IO.Path]::GetFullPath($whatIfRoot).TrimEnd([char]'\',[char]'/') + [IO.Path]::DirectorySeparatorChar
+  if ((Get-Location).Path -cne $whatIfRoot -or $script:repoRoot -cne $expectedRoot) { throw 'Root positive control failed' }
+  $whatIfSentinel = Join-Path $whatIfRoot 'sentinel.json'
+  [IO.File]::WriteAllText($whatIfSentinel,'owned-sentinel')
+  $positiveAlias = Join-Path $whatIfRoot 'ordinary-alias.json'
+  $beforeLinks = $links.Count
+  New-OwnedAlias HardLink $positiveAlias $whatIfSentinel
+  if (-not [IO.File]::Exists($positiveAlias) -or $links.Count -ne ($beforeLinks + 1) -or $links[$links.Count-1].Path -cne $positiveAlias -or [IO.File]::ReadAllText($positiveAlias) -cne 'owned-sentinel') { throw 'Alias positive control failed' }
+  $whatIfFailures = [System.Collections.Generic.List[string]]::new()
+  $declinedDirectory = Join-Path $whatIfRoot 'declined-directory'
+  $failure = $null
+  try { New-OrdinaryDirectory $declinedDirectory -WhatIf } catch { $failure = $_ }
+  if ($null -eq $failure -or $failure.Exception.Message -cne 'Fixture operation declined: New-OrdinaryDirectory' -or (Test-Path -LiteralPath $declinedDirectory)) { $whatIfFailures.Add('directory decline or state changed') }
+  $failure = $null
+  try { Set-ProbeRoot $alternateRoot -WhatIf } catch { $failure = $_ }
+  if ($null -eq $failure -or $failure.Exception.Message -cne 'Fixture operation declined: Set-ProbeRoot' -or (Get-Location).Path -cne $whatIfRoot -or $script:repoRoot -cne $expectedRoot) { $whatIfFailures.Add('root decline or state changed') }
+  Set-ProbeRoot $whatIfRoot
+  $declinedAlias = Join-Path $whatIfRoot 'declined-alias.json'
+  $beforeLinks = $links.Count
+  $failure = $null
+  try { New-OwnedAlias HardLink $declinedAlias $whatIfSentinel -WhatIf } catch { $failure = $_ }
+  if ($null -eq $failure -or $failure.Exception.Message -cne 'Fixture operation declined: New-OwnedAlias' -or (Test-Path -LiteralPath $declinedAlias) -or $links.Count -ne $beforeLinks -or [IO.File]::ReadAllText($whatIfSentinel) -cne 'owned-sentinel') { $whatIfFailures.Add('alias decline or state changed') }
+  if ($whatIfFailures.Count -ne 0) { throw ('WhatIf fixture regression: ' + ($whatIfFailures -join '; ')) }
+  Write-Output 'DCOIR_DUPLICATE_WHATIF_TEST_PASS declined=3 controls=3'
   $repo = Join-Path $scratch 'ordinary'
   $collector = Join-Path $repo $prefix
   New-OrdinaryDirectory (Join-Path $collector 'existing')
@@ -224,16 +265,16 @@ try {
   }
   Set-ProbeRoot (Join-Path $scratch 'ordinary')
   & {
-    $originalMetadata = (Get-Command Get-DuplicateReportPathMetadata -CommandType Function -ErrorAction Stop).ScriptBlock
-    function Get-DuplicateReportPathMetadata([string]$fullPath) {
+    $originalMetadata = (Get-Command Get-DuplicateReportPathInfo -CommandType Function -ErrorAction Stop).ScriptBlock
+    function Get-DuplicateReportPathInfo([string]$fullPath) {
       if ($fullPath -ceq $ordinary) { throw 'Synthetic metadata access failure' }
       & $originalMetadata $fullPath
     }
     Assert-RejectedPath ($prefix+'existing/report.json') 'Synthetic metadata access failure'
   }
   & {
-    $originalMetadata = (Get-Command Get-DuplicateReportPathMetadata -CommandType Function -ErrorAction Stop).ScriptBlock
-    function Get-DuplicateReportPathMetadata([string]$fullPath) {
+    $originalMetadata = (Get-Command Get-DuplicateReportPathInfo -CommandType Function -ErrorAction Stop).ScriptBlock
+    function Get-DuplicateReportPathInfo([string]$fullPath) {
       if ($fullPath -ceq $ordinary) { return [pscustomobject]@{ Attributes = [uint32][IO.FileAttributes]::Archive; NumberOfLinks = [uint32]0 } }
       & $originalMetadata $fullPath
     }
@@ -254,8 +295,8 @@ try {
         [IO.Directory]::Delete($entry.Path,$false)
       } else { [IO.File]::Delete($entry.Path) }
       try { $null = [IO.File]::GetAttributes($entry.Path); throw 'Alias cleanup failed' }
-      catch [IO.FileNotFoundException] { }
-      catch [IO.DirectoryNotFoundException] { }
+      catch [IO.FileNotFoundException] { continue }
+      catch [IO.DirectoryNotFoundException] { continue }
     }
     Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction Stop
   }

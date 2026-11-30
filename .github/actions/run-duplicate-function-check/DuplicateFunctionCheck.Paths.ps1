@@ -1,4 +1,4 @@
-function Get-DuplicateReportPathMetadata([string]$fullPath) {
+function Get-DuplicateReportPathInfo([string]$fullPath) {
     if (-not $IsWindows) { throw 'Windows native path metadata is required' }
     if (-not ('Dcoir.DuplicateReportPathNativeV1' -as [type])) {
         Add-Type -ErrorAction Stop -TypeDefinition @'
@@ -115,7 +115,7 @@ function Resolve-CollectorReportPath([string]$pathValue, [string]$label, [string
   $current = $anchor
   for ($index = -1; $index -lt $components.Count; $index++) {
     if ($index -ge 0) { $current = [IO.Path]::Combine($current,$components[$index]) }
-    $metadata = Get-DuplicateReportPathMetadata $current
+    $metadata = Get-DuplicateReportPathInfo $current
     if ($null -eq $metadata) {
       if ($index -lt 2) { throw 'Repository and collector root directories must exist.' }
       break

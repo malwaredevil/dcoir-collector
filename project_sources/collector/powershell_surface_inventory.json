@@ -871,9 +871,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 6771,
+      "size_bytes": 6763,
       "line_count": 138,
-      "sha256": "c0743e335d70af6b1cb2bbcc89d44667a8c97eb328de3c01469e8774d6ba0506"
+      "sha256": "ca3a8ddb50cbc11078f7e8929d406d8b240ff056561ea61b670e368b44170735"
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
@@ -4791,9 +4791,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 14686,
-      "line_count": 264,
-      "sha256": "b74c0293e2394c28a48b9b28d042d45e654346039fe64403191f1d8388b946ae"
+      "size_bytes": 17897,
+      "line_count": 305,
+      "sha256": "43cd83261b5ac1bb232bf35ac7e841d7975363a5e405859a07fae086f23820d8"
     },
     {
       "path": ".github/scripts/Wait-ChatGptWorkflowReport.ps1",
