@@ -1,6 +1,6 @@
 {
   "projection_contract_version": "1.0.0",
-  "projection_file_count": 7,
+  "projection_file_count": 8,
   "projections": [
     {
       "bytes": 14200,
@@ -248,11 +248,28 @@
           "sha256": "41e811032dd90b6388964208207f322a3359ee4c6c24c65c0a83ffb5ad111f2d"
         }
       ]
+    },
+    {
+      "bytes": 11043,
+      "id": "dcoir_authoring",
+      "order": 7,
+      "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md",
+      "sha256": "2cda839952b5d1c12a30dd7ef88aef10e1aea6d99e3e735e5033427a6822a2ef",
+      "source_count": 1,
+      "sources": [
+        {
+          "bytes": 10261,
+          "git_blob_sha": "c53fd8eafea6681441f036d0bc1411ce265e1522",
+          "id": "knowledge.openai_dcoir.artifact_authoring",
+          "path": "knowledge/Knowledge - OpenAI DCOIR - Artifact Authoring Guide.md",
+          "sha256": "d3f2573a8a35260fc7f5e07885ebc97a4b83c34789aacf78fa4ed27bad32201b"
+        }
+      ]
     }
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "fb798c2c9e694a2993a9c79e9dc842f7aadb0d371c0595c75fa4da1aa2610fe9",
+  "source_contract_sha256": "4477beccdf2e9ec6cd4343e419f3a0130622e5e1a8617c7f6cc07e83e8459f9b",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }

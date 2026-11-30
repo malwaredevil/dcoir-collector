@@ -283,6 +283,8 @@ def _webui_configuration_markdown(
     config: dict[str, Any],
     instructions_text: str,
     knowledge_names: list[str],
+    *,
+    runtime_dependent_capabilities: tuple[str, ...] = (),
 ) -> bytes:
     name = config.get("name") if isinstance(config.get("name"), str) else ""
     description = config.get("description") if isinstance(config.get("description"), str) else ""
@@ -328,7 +330,15 @@ def _webui_configuration_markdown(
     for key, value in capabilities.items():
         label = CAPABILITY_LABELS.get(key, key.replace("_", " ").title())
         state = "ON" if value is True else "OFF" if value is False else "UNSPECIFIED"
-        lines.append(f"- {label}: **{state}**")
+        if key in runtime_dependent_capabilities:
+            lines.append(
+                f"- {label}: **Runtime-dependent** (repository flag remains {state}; "
+                "not evidence of a live editor setting). Preserve the existing authorized editor setting; "
+                "do not enable or disable it from this flag. Use authoring tools only when actually "
+                "available and permitted."
+            )
+        else:
+            lines.append(f"- {label}: **{state}**")
     lines.extend(
         [
             "",
@@ -450,7 +460,10 @@ def _validate_and_copy_target(
     handoff_path = destination_root / HUMAN_WEBUI_FILENAME
     handoff_record: dict[str, Any] | None = None
     try:
-        handoff_bytes = _webui_configuration_markdown(config, instructions_text, knowledge_names)
+        handoff_bytes = _webui_configuration_markdown(
+            config, instructions_text, knowledge_names,
+            runtime_dependent_capabilities=target["runtime_dependent_capabilities"],
+        )
     except UnicodeEncodeError as exc:
         errors.append(
             f"{target['target_id']} WebUI configuration is not valid UTF-8: {exc}"

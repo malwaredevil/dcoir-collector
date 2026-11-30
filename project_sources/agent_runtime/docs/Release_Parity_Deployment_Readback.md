@@ -30,15 +30,15 @@ The workflow is a packaging convenience, not a deployment agent. A successful ru
 
 ## AFRICOM DCOIR Analyst manual deployment
 
-Use only the generated package under `project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/` and the seven Knowledge files enumerated by that package manifest.
+Use only the generated package under `project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/` and the eight Knowledge files enumerated by that package manifest.
 
 1. Confirm the approved commit and a passing static release/parity report.
 2. Run `python project_sources/agent_runtime/tools/build_openai_dcoir_analyst.py --check` immediately before deployment.
 3. Open the company OpenAI/ChatGPT WebUI and edit the existing `AFRICOM DCOIR Analyst` GPT. Do not create a replacement target unless the operator explicitly intends a new GPT.
-4. Open `GPT_WebUI_Configuration.md` in the `AFRICOM_DCOIR_Analyst` delivery folder and copy the Name, Description, four conversation starters, model/runtime selection, and capability states exactly as shown.
+4. Open `GPT_WebUI_Configuration.md` in the `AFRICOM_DCOIR_Analyst` delivery folder and copy the Name, Description, four conversation starters, model/runtime selection, and follow its capability guidance. Treat a runtime-dependent capability as a readback/preservation instruction, not a toggle command.
 5. Copy the complete Instructions block from that same Markdown sheet into the WebUI Instructions field. Do not hand-edit generated wording during the normal release lane.
-6. Remove stale Knowledge attachments and upload exactly the seven files listed in the sheet from its adjacent `Knowledge/` folder, preserving the listed filenames/order. Do not upload maintainer-only Gemini material.
-7. Verify that unsupported capabilities remain disabled: web search, Code Interpreter/Data Analysis, Canvas, image generation, Apps, Actions, live Elastic access, live collector execution, GitHub/Supabase connectors, and persistent cross-conversation memory unless a separately approved capability update changes the canonical contract.
+6. Remove stale Knowledge attachments and upload exactly the eight files listed in the sheet from its adjacent `Knowledge/` folder, preserving the listed filenames/order. Do not upload maintainer-only Gemini material.
+7. Keep unsupported capabilities disabled: web search, Canvas, image generation, Apps, Actions, live Elastic access, live collector execution, GitHub/Supabase connectors, and persistent cross-conversation memory unless a separately approved capability update changes the canonical contract. Code Interpreter/Data Analysis is runtime-dependent for DCOIR only. Its repository boolean remains false (not guaranteed by static configuration). Preserve the existing authorized editor setting; do not toggle it from this flag. The operator confirmed opening eleven synthetic formats on November 23, 2026; the exact editor state, raw file bytes, parser/renderer logs, and live toolchain remain unverified here. This is delivery evidence, not permission to enable tools or a claim of full format fidelity.
 8. Save/update the GPT.
 9. Perform the live readback steps below before claiming deployment or live parity complete.
 
@@ -67,7 +67,7 @@ Required readback:
 3. Model/runtime shown by the WebUI.
 4. Name, description, conversation starters, and capability-toggle state compared with `GPT_WebUI_Configuration.md` (or `GPT_Configuration.json`).
 5. Full Instructions readback compared with `GPT_WebUI_Configuration.md`. If the WebUI permits copying the full text back out, compare exact text or a locally computed SHA-256. If it does not, record that limitation and perform a complete visual/text review.
-6. Knowledge attachment filenames and count compared with the package manifest: seven for DCOIR Analyst and two for USB Reporting.
+6. Knowledge attachment filenames and count compared with the package manifest: eight for DCOIR Analyst and two for USB Reporting.
 7. A small live behavioral smoke set appropriate to the target. At minimum verify identity/scope, unsupported-capability truthfulness, evidence-versus-inference language, and the target-specific redirect/confirmation behavior represented by its offline cases.
 8. Any discrepancy, editor normalization, platform limitation, or unresolved behavior as an explicit gap rather than silently treating it as parity.
 

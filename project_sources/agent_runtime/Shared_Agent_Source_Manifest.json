@@ -74,7 +74,9 @@
         "github_supabase_connectors": false,
         "persistent_cross_conversation_memory": false
       },
-      "runtime_dependent_capabilities": [],
+      "runtime_dependent_capabilities": [
+        "code_interpreter_data_analysis"
+      ],
       "optional_future_capabilities": {
         "public_lookup": {
           "current_available": false,
@@ -178,6 +180,11 @@
       "id": "dcoir_osquery_reference",
       "target_id": "openai_dcoir_analyst",
       "purpose": "OSQuery table references."
+    },
+    {
+      "id": "dcoir_authoring",
+      "target_id": "openai_dcoir_analyst",
+      "purpose": "Authorized file authoring, safe saved-byte validation, and delivery fallback."
     },
     {
       "id": "usb_reporting_core",
@@ -2951,6 +2958,28 @@
       "openai_usb_projection_group": null,
       "source_boundary_hash_required": true,
       "duplicate_or_overlap_notes": "Validate headings and source-boundary markers during projection; do not silently deduplicate normative text.",
+      "consolidation_validation": [
+        "ordered_source_map",
+        "sha256_per_source",
+        "lossless_content_check",
+        "projection_file_count"
+      ]
+    },
+    {
+      "id": "knowledge.openai_dcoir.artifact_authoring",
+      "source_path": "knowledge/Knowledge - OpenAI DCOIR - Artifact Authoring Guide.md",
+      "source_git_blob_sha": "c53fd8eafea6681441f036d0bc1411ce265e1522",
+      "content_class": "runtime_reference",
+      "canonical": true,
+      "split_disposition": null,
+      "applies_to": [
+        "openai_dcoir_analyst"
+      ],
+      "gemini_attachment_disposition": "excluded",
+      "openai_dcoir_projection_group": "dcoir_authoring",
+      "openai_usb_projection_group": null,
+      "source_boundary_hash_required": true,
+      "duplicate_or_overlap_notes": "Target-specific file-authoring reference; preserve exact source boundaries and evidence/safety gates.",
       "consolidation_validation": [
         "ordered_source_map",
         "sha256_per_source",
