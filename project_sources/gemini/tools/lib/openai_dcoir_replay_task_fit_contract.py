@@ -93,11 +93,54 @@ def fixture_contract_gaps(fixture: Any, entry: dict | None = None) -> list[str]:
     return errors
 
 
+# Keep code spans literal while omitting HTML comments from visible prose.
+# This is a bounded Markdown shape check, not an HTML renderer.
+_INLINE_OR_COMMENT = re.compile(
+    r"(?<!\x60)(?P<ticks>\x60+)(?!\x60).*?(?<!\x60)(?P=ticks)(?!\x60)|<!--"
+)
+_ESQL_LITERAL_OR_COMMENT = re.compile(
+    r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\x60(?:\x60\x60|[^\x60])*\x60'
+    r"|//[^\r\n]*|/\*[\s\S]*?\*/"
+)
+
+
+def _visible_prose(line: str, in_comment: bool) -> tuple[str, bool]:
+    pieces = []
+    pos = 0
+    while True:
+        if in_comment:
+            end = line.find("-->", pos)
+            if end < 0:
+                return "".join(pieces), True
+            pos = end + 3
+            in_comment = False
+        match = _INLINE_OR_COMMENT.search(line, pos)
+        if match is None:
+            pieces.append(line[pos:])
+            return "".join(pieces), False
+        pieces.append(line[pos:match.start()])
+        if match.group() == "<!--":
+            in_comment = True
+        else:
+            pieces.append(match.group())
+        pos = match.end()
+
+
+def _multiple_esql_pipelines(body: str) -> bool:
+    # Detect a second pipeline at a line or statement boundary. Quoted FROM
+    # tokens and comments are data, not commands; this does not prove syntax.
+    cleaned = _ESQL_LITERAL_OR_COMMENT.sub(
+        lambda m: " " + "\n" * m.group().count("\n"), body
+    )
+    return len(re.findall(r"(?im)(?:^|;)[ \t]*FROM\b", cleaned)) > 1
+
+
 def _scan(text: str) -> tuple[list[str], list[tuple[int, str]], list[tuple[int, int, str]], bool]:
     lines = text.splitlines()
     outside = []
     fences = []
     active = None
+    in_comment = False
     for i, line in enumerate(lines):
         match = FENCE.fullmatch(line)
         if active is not None:
@@ -107,12 +150,13 @@ def _scan(text: str) -> tuple[list[str], list[tuple[int, str]], list[tuple[int, 
                 fences.append((start, i, "\n".join(lines[start + 1:i])))
                 active = None
             continue
-        if (match and len(set(match[1])) == 1
+        if (not in_comment and match and len(set(match[1])) == 1
                 and (match[1][0] != chr(96) or chr(96) not in match[2])):
             active = (i, match[1])
         else:
-            outside.append((i, line))
-    return lines, outside, fences, active is not None
+            visible, in_comment = _visible_prose(line, in_comment)
+            outside.append((i, visible))
+    return lines, outside, fences, active is not None or in_comment
 
 
 def _recognize_heading(line: str) -> str | None:
@@ -155,7 +199,7 @@ def _structured_gaps(
             if (not body.strip() or any(line.strip() for line in lines[start + 1:a])
                     or any(line.strip() for line in lines[b + 1:end])):
                 errors.append("Singular command must be nonempty and contain no surrounding prose")
-            if len(re.findall(r"(?im)^\s*FROM\b", body)) > 1:
+            if _multiple_esql_pipelines(body):
                 errors.append("Multiple ES|QL pipelines in singular command")
     if family == "triage_table" and not _has_table(outside):
         errors.append("Requested Markdown table is missing from mandatory sections")
@@ -181,7 +225,7 @@ def response_family_gaps(fixture: dict, turn: dict, response: Any) -> list[str]:
         return ["Response must be nonempty text"]
     lines, outside, fences, unterminated = _scan(response)
     if unterminated:
-        return ["Unterminated code fence"]
+        return ["Unterminated code fence or HTML comment"]
     if family in STRUCTURED:
         return _structured_gaps(family, lines, outside, fences)
     errors = []
@@ -189,8 +233,11 @@ def response_family_gaps(fixture: dict, turn: dict, response: Any) -> list[str]:
         errors.append("General response uses a case-only template heading")
     if not any(line.strip() for _, line in outside):
         errors.append("No visible general answer outside code")
-    if family == "query_example" and (len(fences) != 1 or not fences[0][2].strip()):
-        errors.append("Expected one nonempty fenced query example")
+    if family == "query_example":
+        if len(fences) != 1 or not fences[0][2].strip():
+            errors.append("Expected one nonempty fenced query example")
+        elif _multiple_esql_pipelines(fences[0][2]):
+            errors.append("Multiple ES|QL pipelines in query example")
     if family == "fact_only" and (
         fences or any(re.match(r"^\s*(?:FROM\s+|GET\s+/|(?:execute|upload|get-file)\s+--)", line, re.I)
                       for _, line in outside)

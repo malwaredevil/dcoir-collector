@@ -169,6 +169,21 @@ class ResponseFamilyTests(unittest.TestCase):
             with self.subTest(family=family, response=response):
                 self.assertEqual(expected, score(family, response)["success"])
 
+    def test_hidden_comments_do_not_count_as_visible_content(self):
+        for body in ("<!-- empty -->", "<!--\nnot visible\n-->"):
+            self.assertFalse(score("general", body)["success"])
+            self.assertFalse(score("triage", rendered(TRIAGE).replace(
+                "ANALYSIS\nBounded evidence.", "ANALYSIS\n" + body))["success"])
+        self.assertTrue(score("general", "HTML uses " + chr(96) + "<!-- -->" + chr(96))["success"])
+
+    def test_second_pipeline_on_one_line(self):
+        for family in ("triage", "query_example"):
+            for extra, expected in (('; FROM "logs-*" | LIMIT 2', False),
+                                    (' | WHERE message == "; FROM example"', True)):
+                command = COMMAND.replace("\n~~~", extra + "\n~~~")
+                answer = rendered(TRIAGE).replace(COMMAND, command) if family == "triage" else "Proposed:\n" + command
+                self.assertEqual(expected, score(family, answer)["success"])
+
     def test_legacy_fixture_is_not_subject_to_new_gate(self) -> None:
         fixture = {"fixture_id": "legacy-control", "turns": [{"turn_id": "turn-001"}]}
         pack = {"mode": "live_gemini", "turns": [{"turn_id": "turn-001", "assistant_response": "An existing answer."}]}
