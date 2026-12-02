@@ -53,7 +53,9 @@ def main() -> int:
     run_task_fit_selection_selftest(repo_root, FIXTURES_ROOT.resolve(), Path(__file__))
     run_task_fit_capture_selftest(repo_root, FIXTURES_ROOT.resolve())
     package = load_governed_openai_package(repo_root)
-    if package["model_id"] != OPENAI_MODEL_ID or len(package["knowledge_files"]) != 7:
+    if (package["model_id"] != OPENAI_MODEL_ID
+            or len(package["knowledge_files"]) != 8
+            or package["knowledge_files"][-1]["id"] != "dcoir_authoring"):
         raise SystemExit("Governed Terra package identity or Knowledge count is incorrect.")
 
     args = _args()

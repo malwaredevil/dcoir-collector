@@ -32,7 +32,7 @@ def test_combined_delivery_and_determinism() -> None:
         assert f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Instructions.md" not in names
         assert f"{module.DELIVERY_ROOT_NAME}/AFRICOM_USB_Reporting/Instructions.md" not in names
         assert f"{module.DELIVERY_ROOT_NAME}/delivery_manifest.json" in names
-        assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Knowledge/") for name in names) == 7
+        assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Knowledge/") for name in names) == 8
         assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_USB_Reporting/Knowledge/") for name in names) == 1
         manifest = json.loads(
             (repo / "project_sources/validation/out_a" / module.DELIVERY_ROOT_NAME / "delivery_manifest.json").read_text(
@@ -53,7 +53,7 @@ def test_combined_delivery_and_determinism() -> None:
         assert "AFRICOM DCOIR Analyst" in handoff
         assert "Character count: **4 / 300**" in handoff
         assert "Governed instructions." in handoff
-        assert handoff.index("01-knowledge-1.md") < handoff.index("07-knowledge-7.md")
+        assert handoff.index("01-knowledge-1.md") < handoff.index("08-knowledge-8.md")
     finally:
         td.cleanup()
 
@@ -154,7 +154,46 @@ def test_source_commit_mismatch_blocks_release() -> None:
     finally:
         td.cleanup()
 
+def test_dcoir_authoring_handoff_preserves_runtime_setting() -> None:
+    td, repo = stage_repo()
+    try:
+        errors, report = _build(repo, "out")
+        assert not errors, errors
+        root = repo / "project_sources/validation/out" / module.DELIVERY_ROOT_NAME
+        dcoir = (root / "AFRICOM_DCOIR_Analyst" / module.HUMAN_WEBUI_FILENAME).read_text(encoding="utf-8")
+        usb = (root / "AFRICOM_USB_Reporting" / module.HUMAN_WEBUI_FILENAME).read_text(encoding="utf-8")
+        assert "Code Interpreter / Data Analysis: **Runtime-dependent**" in dcoir
+        assert "Preserve the existing authorized editor setting" in dcoir
+        assert "Code Interpreter / Data Analysis: **OFF**" not in dcoir
+        assert "Code Interpreter / Data Analysis: **OFF**" in usb
+        assert "Web search: **OFF**" in dcoir
+    finally:
+        td.cleanup()
+
+def test_runtime_dependent_authoring_policy_rejects_drift() -> None:
+    for target_id, values in (
+        ("openai_dcoir_analyst", []),
+        ("openai_dcoir_analyst", ["code_interpreter_data_analysis", "web_search"]),
+        ("openai_dcoir_analyst", ["code_interpreter_data_analysis"] * 2),
+        ("openai_dcoir_analyst", "code_interpreter_data_analysis"),
+        ("openai_usb_reporting", ["code_interpreter_data_analysis"]),
+    ):
+        td, repo = stage_repo()
+        try:
+            path = repo / "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json"
+            source = json.loads(path.read_text(encoding="utf-8"))
+            target = next(item for item in source["targets"] if item["id"] == target_id)
+            target["runtime_dependent_capabilities"] = values
+            path.write_bytes(module._json_bytes(source))
+            errors, report = _build(repo, "out")
+            assert any(f"{target_id} runtime-dependent capability policy drift" in error for error in errors), errors
+            assert not report["success"] and report["zip_path"] is None
+        finally:
+            td.cleanup()
+
 TESTS = (
+    test_dcoir_authoring_handoff_preserves_runtime_setting,
+    test_runtime_dependent_authoring_policy_rejects_drift,
     test_combined_delivery_and_determinism,
     test_cross_checkout_root_determinism,
     test_human_markdown_tracks_json_and_instructions,

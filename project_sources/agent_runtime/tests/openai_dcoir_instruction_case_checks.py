@@ -30,3 +30,32 @@ class OpenAIDCOIRInstructionCaseChecks:
             encoding='utf-8',
         )
         self.assert_error_contains('required static contract marker', check=False)
+
+    def test_artifact_authoring_attachment_and_gate(self) -> None:
+        import json
+        self.materialize_valid()
+        base = self.repo / 'project_sources/agent_runtime/generated'
+        cfg = json.loads((base / 'packages/openai_dcoir_analyst/GPT_Configuration.json').read_text(encoding='utf-8'))
+        guides = [entry for entry in cfg['knowledge_files'] if entry['id'] == 'dcoir_authoring']
+        self.assertEqual(1, len(guides), 'DCOIR-only authoring guide must be delivered')
+        guide = (self.repo / guides[0]['path']).read_text(encoding='utf-8')
+        self.assertIn('08-dcoir-authoring-guide.md', self.instructions_path.read_text(encoding='utf-8'))
+        for marker in ('Reopen final saved bytes', 'Formula injection', 'Originals', 'Rendering', 'No-tool fallback', 'Runtime evidence'):
+            self.assertIn(marker, guide)
+
+    def test_missing_artifact_link_gate_fails(self) -> None:
+        path = self.instructions_path
+        path.write_text(path.read_text(encoding='utf-8').replace(
+            'no file link until required checks pass', 'offer a link on attempted creation'
+        ), encoding='utf-8')
+        self.assert_error_contains('artifact_delivery_gate missing Instructions marker', check=False)
+
+    def test_artifact_guide_isolated_from_gemini_inventory(self) -> None:
+        import json
+        from pathlib import Path
+        source = json.loads((self.repo / 'project_sources/agent_runtime/Shared_Agent_Source_Manifest.json').read_text(encoding='utf-8'))
+        item = next(i for i in source['knowledge_items'] if i['id'] == 'knowledge.openai_dcoir.artifact_authoring')
+        self.assertEqual(['openai_dcoir_analyst'], item['applies_to'])
+        self.assertEqual('excluded', item['gemini_attachment_disposition'])
+        self.assertIsNone(item['openai_usb_projection_group'])
+        self.assertEqual(Path('knowledge/openai_dcoir_analyst'), Path(item['source_path']).parent)
