@@ -12,3 +12,5 @@ project_sources/agent_runtime/provider_adapters/**/*.md text eol=lf
 project_sources/agent_runtime/provider_adapters/**/*.json text eol=lf
 project_sources/agent_runtime/generated/packages/**/*.md text eol=lf
 project_sources/agent_runtime/generated/packages/**/*.json text eol=lf
+# The shipped authoring guide embeds this reference byte-for-byte.
+project_sources/agent_runtime/tests/openai_dcoir_artifact_reference.py text eol=lf
