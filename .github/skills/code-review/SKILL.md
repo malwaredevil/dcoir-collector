@@ -14,8 +14,9 @@ Use this skill only for pull-request review. It narrows review behavior; it does
 5. Treat broken collector behavior, incorrect DCOIR outputs, corrupted or misplaced evidence, broken CI/validation, and bypassed repository governance as review findings when the PR concretely introduces them.
 6. Missing tests are findings only when the changed code leaves a confirmed high-impact behavior unvalidated. Validation output is evidence, not automatically a code-review finding.
 7. Anchor each finding to the changed line that introduces the defect and explain the observable failure or risk. Prefer the smallest safe repair and include an exact replacement when it is clear.
-8. Use the built-in read-only GitHub MCP context when repository facts materially affect the finding—for example, a PR-linked issue's acceptance criteria, relevant workflow/check evidence, or surrounding repository source. Verify such facts rather than guessing.
-9. Do not use Playwright MCP unless the correctness of the changed code genuinely depends on browser or rendered-UI behavior.
-10. Do not seek unrelated external MCP context or broaden the review into third-party systems merely because an MCP tool exists.
-11. Preserve reviewer independence. Do not use DCOIR Review comments or outputs from the same pull request as a source of findings; assess the code and authoritative repository context independently.
-12. If the evidence is insufficient to establish a concrete defect, do not publish it as a finding.
+8. Use the read-only GitHub MCP server (`github-mcp-server`) when repository facts materially affect the finding—for example, a PR-linked issue's acceptance criteria, workflow run/job results and logs for the PR head, open code scanning (CodeQL) alerts on touched files, or surrounding repository source. Verify such facts rather than guessing. Workflow or CodeQL results are evidence, not findings on their own; report them only when they prove a defect the PR introduces.
+9. Use the Microsoft Learn MCP server (`microsoft-learn`) to verify Windows PowerShell 5.1 cmdlet, parameter, and .NET Framework API availability when a compatibility finding depends on it. Search for the documentation that covers Windows PowerShell 5.1, not the PowerShell 7 docs, and cite what you confirmed. Do not raise a 5.1 compatibility finding from memory when the documentation can settle it.
+10. Do not use Playwright MCP unless the correctness of the changed code genuinely depends on browser or rendered-UI behavior.
+11. Do not use any other MCP server, seek unrelated external context, or broaden the review into third-party systems merely because an MCP tool exists.
+12. Preserve reviewer independence. Do not use DCOIR Review comments or outputs from the same pull request as a source of findings; assess the code and authoritative repository context independently.
+13. If the evidence is insufficient to establish a concrete defect, do not publish it as a finding.
