@@ -39,7 +39,19 @@
         {"part": "xl/drawings/drawing1.xml", "path": ".//c:chart", "attr": "r:id", "values": ["rId1"]},
         {"part": "xl/drawings/_rels/drawing1.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["/xl/charts/chart1.xml"]}
       ],
-      "visual_baseline": {"engine": "same local spreadsheet renderer", "scope": "input cell, dependent formula cells, chart; hidden control sheet unchanged", "cached_values_only_on_diagnostic_copy": true},
+      "visual_baseline": {
+        "profile": "xlsx-reviewed-raster-v1",
+        "engine": "reviewed same-renderer capture; no cross-renderer acceptance",
+        "settings": {"scale": 1.5, "headers": true, "format": "PNG", "pixel_mode": "RGB"},
+        "cached_values_only_on_diagnostic_copy": true,
+        "diagnostic_copy_template_preservation": false,
+        "sheets": {
+          "Evidence": {"range": "A1:L16", "size": [1524, 510], "allowed_regions": [[396, 60, 564, 90], [396, 120, 564, 150], [396, 150, 564, 180], [660, 60, 1342, 471]], "changed_pixels": 15746, "original_rgb_sha256": "b1097dabfe2e96fa9749ef34212d53bc891f34f764df934049290ed4c34590fb", "edited_rgb_sha256": "27a3203da9cede23d91da4b048e3311c19bee6e238bfe8516d995d8863d9d661"},
+          "Summary": {"range": "A1:B4", "size": [540, 150], "allowed_regions": [[372, 60, 540, 90]], "changed_pixels": 94, "original_rgb_sha256": "0bda87b9b9545510d38cea774e20053388151f55143956689bd98673f2ad3094", "edited_rgb_sha256": "97989217fa5d157896b932ffd6ff4734a433aad603e0ef573f367c94be6a7035"},
+          "Controls": {"range": "A1:B2", "size": [252, 90], "allowed_regions": [], "changed_pixels": 0, "original_rgb_sha256": "890c9f5e0bebec420e1139284e376411bb63a0d85c5a848c63c4ae56197baaae", "edited_rgb_sha256": "890c9f5e0bebec420e1139284e376411bb63a0d85c5a848c63c4ae56197baaae"}
+        },
+        "outside_changed_pixels": 0
+      },
       "expected_calculation": {"original": [10, 7, 10], "edited": [20, 9, 20], "formula_cells": ["Evidence!B4", "Evidence!B5", "Summary!B2"], "requires_real_engine": true}
     },
     "pptx": {
