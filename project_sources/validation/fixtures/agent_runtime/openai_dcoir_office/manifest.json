@@ -39,6 +39,14 @@
         {"part": "xl/drawings/drawing1.xml", "path": ".//c:chart", "attr": "r:id", "values": ["rId1"]},
         {"part": "xl/drawings/_rels/drawing1.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["/xl/charts/chart1.xml"]}
       ],
+      "diagnostic_baseline": {
+        "file": "diagnostic-original.xlsx",
+        "sha256": "8a9d6e43bd40eb713b27c1669d51898ff92f2b1d898d4d385b42d5a97a8d3515",
+        "part_count": 14,
+        "chart_part": "xl/drawings/charts/chart1.xml",
+        "native_chart_part": "xl/charts/chart1.xml",
+        "purpose": "Actual calculated diagnostic export inventory; never a preserved deliverable"
+      },
       "visual_baseline": {
         "profile": "xlsx-reviewed-raster-v1",
         "engine": "reviewed same-renderer capture; no cross-renderer acceptance",

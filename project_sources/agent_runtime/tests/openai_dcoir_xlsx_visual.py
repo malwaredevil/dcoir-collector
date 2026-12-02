@@ -27,7 +27,7 @@ DIAGNOSTIC_PARTS = frozenset((
     '[Content_Types].xml', '_rels/.rels', 'xl/workbook.xml', 'xl/styles.xml',
     'xl/theme/theme1.xml', 'xl/sharedStrings.xml', 'xl/worksheets/sheet1.xml',
     'xl/worksheets/sheet2.xml', 'xl/worksheets/sheet3.xml',
-    'xl/drawings/drawing1.xml', 'xl/charts/chart1.xml',
+    'xl/drawings/drawing1.xml', 'xl/drawings/charts/chart1.xml',
     'xl/drawings/_rels/drawing1.xml.rels', 'xl/_rels/workbook.xml.rels',
     'xl/worksheets/_rels/sheet1.xml.rels',
 ))

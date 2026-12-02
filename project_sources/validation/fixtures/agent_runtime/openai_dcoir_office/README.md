@@ -45,3 +45,14 @@ The comparison emits JSON diagnostics containing format, fixture, stage, reason,
 The test harnesses deliberately support only the small exact synthetic fixtures and explicit edits. They reject or defer malformed/ambiguous inputs, unknown/active package parts, external relationships, unsupported controls or embedded objects, protection/signatures, unsafe or unavailable destination names, formula/reference and layout regressions, missing validation and missing required renderers. They are **not** general hostile-upload sanitizers, redaction tools, universal Office editors, release authorization checks, or an end-user download service. Actual authoring and delivery still follow the target Artifact Authoring Guide from #664: validate the exact saved bytes and required content/fidelity, preserve originals, and withhold a validated link when required checks, permissions or delivery are unavailable. A file-open check, fixture pass, local path, diagnostic copy or successful calculation alone is not delivery proof.
 
 For release evidence, report the exact reviewed repository head, mandatory CI job/step results, optional native commands and renderer/calculation toolchain versions, actual saved-artifact/visual evidence, failure disposition and any unavailable checks separately. The production GPT's earlier basic download/open confirmation is not independent proof of current template fidelity. Hosted Preview/Work tool availability, actual live saved bytes, delivery and permitted live smoke tests remain separate; do not infer them from CI or require external transfers of workplace Office samples. No workflow changes or hosted deployment are included in this fixture lane.
+
+### Calculated diagnostic export inventory
+
+The diagnostic-original.xlsx file is the actual synthetic calculated export used for the
+reviewed capture, with its SHA-256 and exact package inventory bound by the
+manifest and mandatory structural test. Its chart part and drawing relationship
+use xl/drawings/charts/chart1.xml; the native fixture uses xl/charts/chart1.xml.
+Do not substitute one path for the other. The diagnostic fixture is evidence of
+the saved exporter format, not a native-preservation baseline, a fresh calculation
+claim, a general workbook parser, or a deliverable. No renderer or optional
+library is needed for the mandatory inventory regression.

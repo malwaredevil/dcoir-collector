@@ -102,6 +102,27 @@ class OpenAIDCOIROfficeStructuralChecks:
         with tempfile.TemporaryDirectory() as directory:
             self.office_pair('xlsx', Path(directory))
 
+    def test_xlsx_actual_diagnostic_export_inventory(self):
+        # The calculated export and native fixture have different chart paths.
+        # Test the actual saved export against the comparator's exact inventory.
+        from openai_dcoir_xlsx_visual import DIAGNOSTIC_PARTS
+        _, fixture, native = self.office_fixture('xlsx')
+        spec = fixture['diagnostic_baseline']
+        diagnostic = FIXTURE_ROOT / spec['file']
+        raw = diagnostic.read_bytes()
+        self.assertEqual(digest(raw), spec['sha256'])
+        with zipfile.ZipFile(diagnostic) as saved, zipfile.ZipFile(native) as source:
+            names = saved.namelist()
+            self.assertEqual(len(names), spec['part_count'])
+            self.assertEqual(len(names), len(set(names)))
+            self.assertIn(spec['chart_part'], names)
+            self.assertNotIn(spec['native_chart_part'], names)
+            self.assertIn(spec['native_chart_part'], source.namelist())
+            rels = ET.fromstring(saved.read('xl/drawings/_rels/drawing1.xml.rels'))
+            self.assertEqual([r.get('Target') for r in rels], ['/' + spec['chart_part']])
+            self.assertEqual(set(names), DIAGNOSTIC_PARTS)
+        self.assertEqual(digest(diagnostic.read_bytes()), spec['sha256'])
+
     def test_pptx_portable_saved_content_and_copy_edit(self):
         with tempfile.TemporaryDirectory() as directory:
             self.office_pair('pptx', Path(directory))
