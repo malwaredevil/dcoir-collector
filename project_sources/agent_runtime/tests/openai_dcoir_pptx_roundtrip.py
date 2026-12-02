@@ -62,7 +62,11 @@ def read_parts(data):
                     root = ET.fromstring(xml)
                     if lower.endswith('.rels'):
                         require(root.tag == REL + 'Relationships' and all(
-                            node.tag == REL + 'Relationship' and node.get('TargetMode', 'Internal') == 'Internal'
+                            node.tag == REL + 'Relationship' and
+                            node.get('TargetMode', 'Internal') == 'Internal' and
+                            bool(node.get('Target', '').strip()) and ':' not in node.get('Target', '') and
+                            '\\' not in node.get('Target', '') and
+                            not node.get('Target', '').startswith('//')
                             for node in root), 'external or unsupported relationship')
                     require(not any(node.tag in (P + 'oleObj', P + 'control', P + 'modifyVerifier')
                                     for node in root.iter()), 'unsupported protected or embedded object')

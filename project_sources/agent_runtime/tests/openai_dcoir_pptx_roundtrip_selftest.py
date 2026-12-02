@@ -115,7 +115,20 @@ class PptxRoundtripTests(unittest.TestCase):
         external = self.mutate('external', 'ppt/slides/_rels/slide1.xml.rels',
                                lambda x: x.replace(b'</Relationships>',
                                    b'<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.invalid/fixture" TargetMode="External"/></Relationships>'))
-        for name, path in (('corrupt', corrupt), ('active', extra), ('external', external)):
+        invalid_targets = []
+        for name, target_value in (('empty-target', ''), ('url-target', 'https://example.invalid/x'),
+                                   ('network-target', '//example.invalid/x'),
+                                   ('space-target', ' '), ('tab-target', '\t'),
+                                   ('backslash-target', r'..\slideLayouts\slideLayout1.xml')):
+            relationship = (
+                '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" '
+                f'Target="{target_value}"/></Relationships>'
+            ).encode()
+            invalid_targets.append((name, self.mutate(
+                name, 'ppt/slides/_rels/slide1.xml.rels',
+                lambda x, relationship=relationship: x.replace(b'</Relationships>', relationship))))
+        for name, path in (('corrupt', corrupt), ('active', extra), ('external', external),
+                           *invalid_targets):
             with self.subTest(case=name):
                 target = self.root / (name + '-refused.pptx')
                 with self.assertRaisesRegex(ValueError, 'PPTX qualification'):
