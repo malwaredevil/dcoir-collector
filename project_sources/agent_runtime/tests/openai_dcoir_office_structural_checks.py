@@ -140,6 +140,38 @@ class OpenAIDCOIROfficeStructuralChecks:
                 module.verify_structural_edit(original, bad, fixture['sha256'])
             self.assertEqual(digest(original.read_bytes()), fixture['sha256'])
 
+    def test_pptx_portable_rejects_malformed_package_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module, fixture, original, _, parts = self.office_pair('pptx', root)
+            rel = 'ppt/slides/_rels/slide1.xml.rels'
+            types = '[Content_Types].xml'
+            cases = []
+            for name, value in (
+                    ('empty', ''), ('url', 'https://example.invalid/x'),
+                    ('network', '//example.invalid/x'), ('whitespace', ' '),
+                    ('backslash', '..\\slideLayouts\\slideLayout6.xml'),
+                    ('dangling', '../slideLayouts/missing.xml'),
+                    ('spaced-network', ' //example.invalid/x')):
+                tree = ET.fromstring(parts[rel])
+                tree[0].set('Target', value)
+                cases.append((name, rel, ET.tostring(tree, encoding='utf-8')))
+            tree = ET.fromstring(parts[types])
+            main = next(n for n in tree if n.get('PartName') == '/ppt/presentation.xml')
+            main.set('ContentType', 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml')
+            cases.append(('active-type', types, ET.tostring(tree, encoding='utf-8')))
+            tree = ET.fromstring(parts[types])
+            main = next(n for n in tree if n.get('PartName') == '/ppt/presentation.xml')
+            tree.remove(main)
+            cases.append(('missing-main-type', types, ET.tostring(tree, encoding='utf-8')))
+            for name, part, raw in cases:
+                with self.subTest(case=name):
+                    bad = root / (name + '.pptx')
+                    write_copy(bad, dict(parts, **{part: raw}))
+                    with self.assertRaisesRegex(ValueError, 'PPTX qualification'):
+                        module.snapshot(bad)
+            self.assertEqual(digest(original.read_bytes()), fixture['sha256'])
+
     def test_pptx_portable_lost_object_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

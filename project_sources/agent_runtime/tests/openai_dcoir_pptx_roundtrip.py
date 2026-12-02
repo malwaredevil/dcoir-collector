@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+from openai_dcoir_pptx_package_metadata import check_package_metadata
+
 
 OLD = 'TEST-STATUS-OLD'
 NEW = 'TEST-STATUS-NEW'
@@ -60,17 +62,10 @@ def read_parts(data):
                     require('\x00' not in xml and '<!DOCTYPE' not in xml.upper()
                             and '<!ENTITY' not in xml.upper(), 'unsupported XML')
                     root = ET.fromstring(xml)
-                    if lower.endswith('.rels'):
-                        require(root.tag == REL + 'Relationships' and all(
-                            node.tag == REL + 'Relationship' and
-                            node.get('TargetMode', 'Internal') == 'Internal' and
-                            bool(node.get('Target', '').strip()) and ':' not in node.get('Target', '') and
-                            '\\' not in node.get('Target', '') and
-                            not node.get('Target', '').startswith('//')
-                            for node in root), 'external or unsupported relationship')
                     require(not any(node.tag in (P + 'oleObj', P + 'control', P + 'modifyVerifier')
                                     for node in root.iter()), 'unsupported protected or embedded object')
                 parts[name] = raw
+            check_package_metadata(parts)
             return parts
     except (OSError, UnicodeError, ET.ParseError, zipfile.BadZipFile, RuntimeError,
             NotImplementedError) as error:
