@@ -241,13 +241,12 @@ def edit(original, target):
     save_new(prs, target)
 
 
-def verify_edit(original, target, original_sha256):
+def verify_structural_edit(original, target, original_sha256):
+    """Shared dependency-free preservation check for the exact synthetic fixture."""
     require(not Path(original).samefile(target), 'original and edited file alias')
     old_data, a = snapshot(original)
     new_data, b = snapshot(target)
     require(digest(old_data) == original_sha256, 'original bytes changed')
-    check_content(old_data, a, OLD)
-    check_content(new_data, b, NEW)
     require(set(a) == set(b), 'unapproved package part inventory change')
     part = 'ppt/slides/slide1.xml'
     require(a[part].count(OLD.encode()) == 1, 'ambiguous serialized marker')
@@ -257,6 +256,19 @@ def verify_edit(original, target, original_sha256):
     require(b == expected, 'unapproved package part change')
     require(digest(snapshot(original)[0]) == original_sha256, 'original changed during readback')
     return {'original_sha256': original_sha256, 'edited_sha256': digest(new_data), 'changed_parts': changed}
+
+
+def verify_edit(original, target, original_sha256):
+    # Native checks retain their specific failure diagnostics; the portable
+    # preservation check subsequently binds those validated bytes.
+    old_data, a = snapshot(original)
+    new_data, b = snapshot(target)
+    check_content(old_data, a, OLD)
+    check_content(new_data, b, NEW)
+    result = verify_structural_edit(original, target, original_sha256)
+    require(digest(old_data) == result['original_sha256'] and
+            digest(new_data) == result['edited_sha256'], 'saved bytes changed between checks')
+    return result
 
 
 from openai_dcoir_pptx_visual import compare_renders, render

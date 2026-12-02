@@ -223,14 +223,13 @@ def normalized_core(raw):
     return ET.tostring(root)
 
 
-def verify_edit(original, edited, original_sha256):
+def verify_structural_edit(original, edited, original_sha256):
+    """Shared dependency-free preservation check for the exact synthetic fixture."""
     original, edited = Path(original), Path(edited)
     require(not original.samefile(edited), 'original and edited file alias')
     a, before = snapshot(original)
     b, after = snapshot(edited)
     require(digest(a) == original_sha256, 'original changed')
-    check_content(a, 2)
-    check_content(b, 4)
     changes = []
     for name in sorted(PARTS):
         old, new = before[name], after[name]
@@ -247,6 +246,17 @@ def verify_edit(original, edited, original_sha256):
             require(old == new, f'unapproved part change {name}')
     require(digest(snapshot(original)[0]) == original_sha256, 'original changed during verification')
     return {'changed_parts': changes, 'original_sha256': digest(a), 'edited_sha256': digest(b)}
+
+
+def verify_edit(original, edited, original_sha256):
+    result = verify_structural_edit(original, edited, original_sha256)
+    a, _ = snapshot(original)
+    b, _ = snapshot(edited)
+    check_content(a, 2)
+    check_content(b, 4)
+    require(digest(a) == original_sha256 and digest(b) == result['edited_sha256'],
+            'saved bytes changed between structural and native checks')
+    return result
 
 
 def edit(original, destination):
