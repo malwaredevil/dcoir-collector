@@ -123,6 +123,13 @@ class PptxRoundtripTests(unittest.TestCase):
                 self.assertFalse(target.exists())
         self.unchanged()
 
+    def test_refuses_reserved_native_output_name(self):
+        target = self.root / 'CON.pptx'
+        with self.assertRaisesRegex(ValueError, 'output name'):
+            self.f.edit(self.original, target)
+        self.assertFalse(target.exists())
+        self.unchanged()
+
     def test_rendered_slides_and_unapproved_visual_change(self):
         self.edit()
         f = self.f

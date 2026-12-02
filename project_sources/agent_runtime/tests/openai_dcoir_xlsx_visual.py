@@ -8,6 +8,7 @@ any download link. The checked-in manifest pins the reviewed raster profile.
 import hashlib
 import io
 import json
+import re
 import stat
 import sys
 import xml.etree.ElementTree as ET
@@ -90,6 +91,24 @@ def diagnostic_values(raw, count, formula_cells, expected):
             require('\0' not in xml and '<!DOCTYPE' not in xml.upper() and
                     '<!ENTITY' not in xml.upper(), 'unsupported diagnostic XML')
             root = ET.fromstring(xml)
+            if entry.filename.startswith('xl/worksheets/sheet') and entry.filename.endswith('.xml'):
+                # Native parsers may collapse duplicate coordinates or formula nodes.
+                # Check raw saved cells before trusting the projected formula inventory.
+                ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+                rows, cells = set(), set()
+                for row in root.findall(f'{ns}sheetData/{ns}row'):
+                    number = row.get('r', '')
+                    require(re.fullmatch(r'(?:[1-9]|1[0-6])', number) and number not in rows,
+                            'invalid or duplicate diagnostic row')
+                    rows.add(number)
+                    for cell in row.findall(ns + 'c'):
+                        address = cell.get('r', '')
+                        require(re.fullmatch(r'[A-L]' + number, address), 'invalid diagnostic cell coordinate')
+                        require(address not in cells, 'duplicate diagnostic cell')
+                        cells.add(address)
+                        require(len(cell.findall(ns + 'f')) <= 1 and len(cell.findall(ns + 'v')) <= 1,
+                                'ambiguous diagnostic formula or cached value')
+                require(len(cells) == len(list(root.iter(ns + 'c'))), 'unexpected diagnostic cell placement')
             if entry.filename.endswith('.rels'):
                 require(root.tag == REL + 'Relationships' and all(
                     e.tag == REL + 'Relationship' and not e.get('TargetMode') and

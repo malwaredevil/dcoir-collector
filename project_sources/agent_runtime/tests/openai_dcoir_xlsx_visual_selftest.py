@@ -143,6 +143,27 @@ class XlsxVisualTests(unittest.TestCase):
         path.write_text(json.dumps(bad), encoding='utf-8')
         self.failure('inventory')
 
+    def test_rejects_duplicate_diagnostic_cell_even_with_matching_cache(self):
+        import copy
+        import xml.etree.ElementTree as ET
+        ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+        path = self.root / 'edited-calculated-copy.xlsx'
+        new = self.root / 'duplicate.tmp'
+        with zipfile.ZipFile(path) as source, zipfile.ZipFile(new, 'x') as out:
+            for name in source.namelist():
+                raw = source.read(name)
+                if name == 'xl/worksheets/sheet1.xml':
+                    tree = ET.fromstring(raw)
+                    row = tree.find(f'.//{ns}row[@r="4"]')
+                    cell = row.find(f'{ns}c[@r="B4"]')
+                    self.assertIsNotNone(cell)
+                    row.append(copy.deepcopy(cell))
+                    raw = ET.tostring(tree, encoding='utf-8')
+                out.writestr(name, raw)
+        new.replace(path)
+        self.reseal_capture(path.name)
+        self.failure('duplicate diagnostic cell')
+
     def test_rejects_wrong_diagnostic_weight_and_additional_formula(self):
         import xml.etree.ElementTree as ET
         ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'

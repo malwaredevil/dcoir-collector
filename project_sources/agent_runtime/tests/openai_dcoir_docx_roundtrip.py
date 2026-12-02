@@ -7,6 +7,9 @@ this explicitly invoked qualification rather than silently passing.
 """
 import hashlib
 import io
+import posixpath
+import stat
+import xml.etree.ElementTree as ET
 import shutil
 import subprocess
 import zipfile
@@ -21,6 +24,15 @@ HEADER = 'Synthetic fixture only'
 ROW_COUNT = 44
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 MAX_BYTES = 4 * 1024 * 1024
+REL = '{http://schemas.openxmlformats.org/package/2006/relationships}'
+PARTS = frozenset((
+    '[Content_Types].xml', '_rels/.rels', 'docProps/core.xml', 'docProps/app.xml',
+    'word/document.xml', 'word/_rels/document.xml.rels', 'word/styles.xml',
+    'word/stylesWithEffects.xml', 'word/settings.xml', 'word/webSettings.xml',
+    'word/fontTable.xml', 'word/theme/theme1.xml', 'customXml/item1.xml',
+    'customXml/_rels/item1.xml.rels', 'customXml/itemProps1.xml', 'word/numbering.xml',
+    'word/header1.xml', 'word/footer1.xml', 'word/media/image1.png', 'docProps/thumbnail.jpeg',
+))
 
 
 def require(condition, reason):
@@ -34,23 +46,61 @@ def digest(data):
 
 def snapshot(path):
     path = Path(path)
-    require(path.suffix.lower() == '.docx' and path.is_file() and not path.is_symlink(),
-            'expected a regular synthetic DOCX')
-    with path.open('rb') as stream:
-        data = stream.read(MAX_BYTES + 1)
-    require(len(data) <= MAX_BYTES, 'fixture exceeds package limit')
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries = archive.infolist()
-        require(len(entries) <= 100 and sum(e.file_size for e in entries) <= 8 * MAX_BYTES,
-                'fixture exceeds expanded package limit')
-        names = [e.filename for e in entries]
-        require(len(names) == len(set(n.casefold() for n in names)), 'duplicate member')
-        return data, {e.filename: archive.read(e) for e in entries}
+    try:
+        require(path.suffix.lower() == '.docx' and stat.S_ISREG(path.lstat().st_mode),
+                'expected a regular synthetic DOCX')
+        with path.open('rb') as stream:
+            data = stream.read(MAX_BYTES + 1)
+        require(len(data) <= MAX_BYTES, 'fixture exceeds package limit')
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            require(sum(e.file_size for e in entries) <= 8 * MAX_BYTES,
+                    'fixture exceeds expanded package limit')
+            names = [e.filename for e in entries]
+            require(len(names) == len(set(n.casefold() for n in names)), 'duplicate member')
+            require(set(names) == PARTS, 'unsupported or missing package part')
+            parts = {}
+            for entry in entries:
+                name = entry.filename
+                require(not entry.is_dir() and not entry.flag_bits & 1 and
+                        entry.file_size <= MAX_BYTES, 'invalid fixture member')
+                raw = archive.read(entry)
+                if name.endswith(('.xml', '.rels')):
+                    xml = raw.decode('utf-8-sig', errors='strict')
+                    require('\0' not in xml and '<!DOCTYPE' not in xml.upper() and
+                            '<!ENTITY' not in xml.upper(), 'unsupported XML')
+                    root = ET.fromstring(xml)
+                    if name.endswith('.rels'):
+                        # Relationships belong to the directory of their owning part.
+                        base = posixpath.dirname(posixpath.dirname(name))
+                        require(root.tag == REL + 'Relationships' and all(
+                            node.tag == REL + 'Relationship' and
+                            node.get('TargetMode', 'Internal') == 'Internal' and
+                            bool(node.get('Target')) and ':' not in node.get('Target', '') and
+                            '\\' not in node.get('Target', '') and
+                            posixpath.normpath(posixpath.join(base, node.get('Target', ''))) in PARTS
+                            for node in root), 'external or unsupported relationship')
+                    unsupported = {W + x for x in ('documentProtection', 'writeProtection',
+                        'sdt', 'object', 'altChunk', 'control', 'attachedTemplate', 'instrText')}
+                    require(not any(node.tag in unsupported for node in root.iter()),
+                            'unsupported protected or control construct')
+                    require(all(node.get(W + 'instr') == 'PAGE' for node in root.iter(W + 'fldSimple')),
+                            'unsupported field instruction')
+                    if name == '[Content_Types].xml':
+                        require(not any(x in node.get('ContentType', '').casefold()
+                            for node in root for x in ('macroenabled', 'vba', 'activex',
+                                                       'signature', 'oleobject')),
+                            'unsupported active content type')
+                parts[name] = raw
+        return data, parts
+    except (OSError, UnicodeError, ET.ParseError, zipfile.BadZipFile, RuntimeError,
+            NotImplementedError) as error:
+        raise ValueError(f'DOCX qualification: invalid package: {error}') from error
 
 
 def save_new(document, path):
     path = Path(path)
-    require(path.suffix.lower() == '.docx', 'wrong output extension')
+    require(path.name in ('original.docx', 'edited.docx'), 'unsupported fixture output name')
     with path.open('xb') as stream:
         document.save(stream)
 
@@ -179,6 +229,7 @@ def verify_edit(original, target, original_sha256):
 
 def render(path, output_dir):
     """Render only generated synthetic fixture documents; no arbitrary inputs."""
+    data, _ = snapshot(path)
     exe = shutil.which('libreoffice') or shutil.which('soffice')
     if exe is None:
         raise RuntimeError('DOCX render qualification unavailable: LibreOffice missing')
@@ -193,6 +244,7 @@ def render(path, output_dir):
     pdf = output_dir / (path.stem + '.pdf')
     require(result.returncode == 0 and pdf.is_file() and pdf.stat().st_size > 0,
             'render failed: ' + (result.stderr + result.stdout)[-500:])
+    require(digest(snapshot(path)[0]) == digest(data), 'render changed source bytes')
     return pdf
 
 

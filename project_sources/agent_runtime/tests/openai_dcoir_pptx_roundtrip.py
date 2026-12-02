@@ -93,7 +93,7 @@ def snapshot(path):
 
 def save_new(presentation, path):
     path = Path(path)
-    require(path.suffix.lower() == '.pptx', 'wrong output extension')
+    require(path.name in ('original.pptx', 'edited.pptx'), 'unsupported fixture output name')
     with path.open('xb') as stream:
         presentation.save(stream)
 

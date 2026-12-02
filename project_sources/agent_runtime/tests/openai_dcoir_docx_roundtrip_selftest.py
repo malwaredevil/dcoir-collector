@@ -71,6 +71,60 @@ class DocxRoundtripTests(unittest.TestCase):
             f.verify_edit(self.original, lost, self.digest)
         self.assertEqual(hashlib.sha256(self.original.read_bytes()).hexdigest(), self.digest)
 
+    def test_refuses_unsupported_native_templates_before_edit(self):
+        import zipfile
+        f = self.fixture
+        with zipfile.ZipFile(self.original) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+        mutations = (
+            ('protected', 'word/settings.xml', b'</w:settings>',
+             b'<w:documentProtection w:edit="readOnly" w:enforcement="1"/></w:settings>'),
+            ('control', 'word/document.xml', b'<w:sectPr',
+             b'<w:sdt><w:sdtPr/><w:sdtContent><w:p/></w:sdtContent></w:sdt><w:sectPr'),
+            ('external', 'word/_rels/document.xml.rels', b'</Relationships>',
+             b'<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.invalid/fixture" TargetMode="External"/></Relationships>'),
+        )
+        for variant, name, old, new in mutations:
+            with self.subTest(variant=variant):
+                self.assertEqual(parts[name].count(old), 1)
+                modified = dict(parts)
+                modified[name] = modified[name].replace(old, new, 1)
+                bad = self.root / (variant + '.docx')
+                with zipfile.ZipFile(bad, 'x') as out:
+                    for part, raw in modified.items():
+                        out.writestr(part, raw)
+                before = bad.read_bytes()
+                folder = self.root / ('refused-' + variant)
+                folder.mkdir()
+                target = folder / 'edited.docx'
+                reason = 'external or unsupported relationship' if variant == 'external' else 'unsupported protected or control construct'
+                with self.assertRaisesRegex(ValueError, reason):
+                    f.edit(bad, target)
+                self.assertFalse(target.exists())
+                self.assertEqual(bad.read_bytes(), before)
+        self.assertEqual(hashlib.sha256(self.original.read_bytes()).hexdigest(), self.digest)
+
+    def test_refuses_unexpected_native_package_part(self):
+        import zipfile
+        f = self.fixture
+        bad = self.root / 'unknown.docx'
+        with zipfile.ZipFile(self.original) as source, zipfile.ZipFile(bad, 'x') as out:
+            for name in source.namelist():
+                out.writestr(name, source.read(name))
+            out.writestr('word/vbaProject.bin', b'SYNTHETIC-NOT-EXECUTABLE')
+        before = bad.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'unsupported or missing package part'):
+            f.edit(bad, self.edited)
+        self.assertFalse(self.edited.exists())
+        self.assertEqual(bad.read_bytes(), before)
+
+    def test_refuses_reserved_native_output_name(self):
+        target = self.root / 'CON.docx'
+        with self.assertRaisesRegex(ValueError, 'output name'):
+            self.fixture.edit(self.original, target)
+        self.assertFalse(target.exists())
+        self.assertEqual(hashlib.sha256(self.original.read_bytes()).hexdigest(), self.digest)
+
     def test_rendered_pages_and_unapproved_visual_change(self):
         f = self.fixture
         self.edit()
