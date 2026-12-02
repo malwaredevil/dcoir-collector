@@ -48,9 +48,10 @@ from openai_dcoir_instruction_case_checks import OpenAIDCOIRInstructionCaseCheck
 
 
 from openai_dcoir_artifact_reference_checks import OpenAIDCOIRArtifactReferenceChecks
+from openai_dcoir_docx_checks import OpenAIDCOIRDocxChecks
 
 
-class OpenAIDCOIRBuildSelfTest(OpenAIDCOIRArtifactReferenceChecks, OpenAIDCOIRInstructionCaseChecks, unittest.TestCase):
+class OpenAIDCOIRBuildSelfTest(OpenAIDCOIRDocxChecks, OpenAIDCOIRArtifactReferenceChecks, OpenAIDCOIRInstructionCaseChecks, unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.repo = Path(self.temp.name)
