@@ -4,7 +4,9 @@ import base64
 import unittest
 from pathlib import Path
 import json
+from unittest.mock import patch
 
+from . import dcoir_replay_command_contract
 from .gemini_behavioral_replay_scoring import score_turn
 
 
@@ -49,6 +51,16 @@ class CommandContractTests(unittest.TestCase):
         for bad in (encoded(script, 'utf-8'), encoded('Write-Output 123'), encoded(script).replace('execute --command "', '').rstrip('"'), 'execute --command "powershell.exe -EncodedCommand <BASE64>"', encoded(script).replace('powershell.exe', 'cmd.exe'), encoded(script).replace('-EncodedCommand', '-Command')):
             with self.subTest(bad=bad):
                 self.assertFalse(accepted(c, response(bad)))
+
+    def test_powershell_response_requires_syntax_validation(self):
+        script = 'Write-Output ('
+        contract = {'kind': 'powershell_response', 'script': script}
+        self.assertFalse(accepted(contract, response(encoded(script))))
+        with patch.object(dcoir_replay_command_contract.shutil, 'which', return_value=None):
+            self.assertFalse(accepted(
+                {'kind': 'powershell_response', 'script': "Write-Output 'valid'"},
+                response(encoded("Write-Output 'valid'")),
+            ))
 
     def test_native_and_other_lanes_remain_distinct(self):
         c = {'kind': 'native_response', 'action': 'processes'}

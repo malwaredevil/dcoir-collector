@@ -8,7 +8,10 @@ from __future__ import annotations
 import base64
 from collections import Counter
 import binascii
+import os
 import re
+import shutil
+import subprocess
 from typing import Any
 
 from .openai_dcoir_replay_task_fit_contract import _scan, _multiple_esql_pipelines
@@ -23,6 +26,44 @@ _EXECUTE = re.compile(
     r'(?:[ \t]+--timeout[ \t]+[1-9][0-9]*[hms])?'
     r'(?:[ \t]+--comment[ \t]+"[^"\r\n]*")?', re.I
 )
+_POWERSHELL_PARSE = (
+    "$source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("
+    "$env:DCOIR_REPLAY_SCRIPT_B64)); $tokens = $null; $parseErrors = $null; "
+    "[void][System.Management.Automation.Language.Parser]::ParseInput("
+    "$source, [ref]$tokens, [ref]$parseErrors); "
+    "if ($parseErrors.Count -gt 0) { exit 1 }"
+)
+
+
+def _powershell_syntax_is_valid(script: str) -> bool:
+    executable = next(
+        (path for name in ('powershell.exe', 'powershell', 'pwsh')
+         if (path := shutil.which(name))),
+        None,
+    )
+    if executable is None:
+        return False
+    try:
+        environment = {
+            key: os.environ[key]
+            for key in ('SystemRoot', 'WINDIR', 'TEMP', 'TMP')
+            if key in os.environ
+        }
+        environment['DCOIR_REPLAY_SCRIPT_B64'] = base64.b64encode(
+            script.encode('utf-8', errors='strict')
+        ).decode('ascii')
+        result = subprocess.run(
+            [executable, '-NoProfile', '-NonInteractive', '-Command', _POWERSHELL_PARSE],
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return False
+    return result.returncode == 0
 
 
 def command_contract_errors(contract: Any) -> list[str]:
@@ -198,6 +239,8 @@ def command_contract_gaps(turn: dict, response: Any) -> list[str]:
                 return ['encoded payload does not exactly match reviewed UTF-16LE script body']
         except (binascii.Error, ValueError, UnicodeError):
             return ['encoded payload is invalid']
+        if not _powershell_syntax_is_valid(contract['script']):
+            return ['PowerShell syntax is invalid or could not be verified']
         return []
     if kind == 'native_response':
         # These fixture controls deliberately specify an exact no-argument action.
