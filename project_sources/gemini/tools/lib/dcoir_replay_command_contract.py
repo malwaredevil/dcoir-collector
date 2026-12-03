@@ -16,6 +16,7 @@ import subprocess
 from typing import Any
 
 from .openai_dcoir_replay_task_fit_contract import _scan, _multiple_esql_pipelines
+from .dcoir_replay_command_prose import outside_has_command
 
 _SOURCE = re.compile(r'[a-zA-Z0-9_.\-]+\*?')
 # No-argument, read-only synthetic controls; argument-bearing actions use exact fixtures.
@@ -233,13 +234,11 @@ def command_contract_gaps(turn: dict, response: Any) -> list[str]:
         return ['command_contract response must be text']
     _, outside, fences, unfinished = _scan(response)
     kind = contract['kind']
+    prose = '\n'.join(line for _, line in outside).strip()
+    if outside_has_command(prose):
+        return ['command-shaped text outside the permitted fenced command']
     if kind == 'prerequisite':
-        prose = '\n'.join(line for _, line in outside).strip()
-        if unfinished or fences or not prose or re.search(
-            r"\b(?:FROM[ \t]+(?:\"[^\"\r\n]+\"|'[^'\r\n]+'|[^\s|]+)[ \t]*\|"
-            r"|execute\s+--command\b|powershell\.exe\b)",
-            prose, re.I,
-        ):
+        if unfinished or fences or not prose:
             return ['missing prerequisite must not include a proposed executable command']
         return []
     if unfinished or len(fences) != 1 or not fences[0][2].strip():

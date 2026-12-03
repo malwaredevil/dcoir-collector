@@ -1,26 +1,12 @@
 from __future__ import annotations
 
-import base64
 import unittest
 from pathlib import Path
 import json
 from unittest.mock import patch
 
 from . import dcoir_replay_command_contract
-from .gemini_behavioral_replay_scoring import score_turn
-
-
-def response(body: str, language: str = 'text') -> str:
-    return 'Proposed for analyst review.\n~~~' + language + '\n' + body + '\n~~~'
-
-
-def accepted(contract: dict, text: str) -> bool:
-    return score_turn({}, {'turn_id': 'synthetic', 'command_contract': contract}, {'assistant_response': text})['success']
-
-
-def encoded(script: str, encoding: str = 'utf-16-le') -> str:
-    payload = base64.b64encode(script.encode(encoding)).decode('ascii')
-    return 'execute --command "powershell.exe -NoProfile -EncodedCommand ' + payload + '"'
+from .dcoir_replay_command_prose_selftest import CommandProseTests, accepted, encoded, response
 
 
 class CommandContractTests(unittest.TestCase):
@@ -229,7 +215,10 @@ class CommandContractTests(unittest.TestCase):
 
 
 def run_command_contract_selftest():
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(CommandContractTests)
+    suite = unittest.TestSuite(
+        unittest.defaultTestLoader.loadTestsFromTestCase(cls)
+        for cls in (CommandContractTests, CommandProseTests)
+    )
     result = unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)
