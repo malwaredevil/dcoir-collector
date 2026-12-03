@@ -2995,7 +2995,7 @@
     {
       "id": "knowledge.openai_dcoir.web_research",
       "source_path": "knowledge/openai_dcoir_analyst/Web_Research_Guide.md",
-      "source_git_blob_sha": "139b00decf04007410e1cc28eeeccba5be5942a8",
+      "source_git_blob_sha": "180c91906e8e12363d496eae673158ac699a26f5",
       "content_class": "runtime_reference",
       "canonical": true,
       "split_disposition": null,
