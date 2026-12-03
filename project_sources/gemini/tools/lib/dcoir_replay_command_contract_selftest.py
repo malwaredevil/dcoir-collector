@@ -62,6 +62,36 @@ class CommandContractTests(unittest.TestCase):
                 response(encoded("Write-Output 'valid'")),
             ))
 
+    def test_ps51_evidence_fails_closed_on_non_windows(self):
+        # A PS7-only parser must never authorize an unverified script.
+        scripts = ('$x ?? 100', "Write-Output 'unregistered synthetic body'")
+        with patch.object(dcoir_replay_command_contract.os, 'name', 'posix'), patch('shutil.which', return_value='pwsh'), patch('subprocess.run') as run:
+            run.return_value.returncode = 0
+            for script in scripts:
+                with self.subTest(script=script):
+                    self.assertFalse(accepted({'kind': 'powershell_response', 'script': script}, response(encoded(script))))
+            known = "Write-Output 'Synthetic read-only check'"
+            self.assertTrue(accepted({'kind': 'powershell_response', 'script': known}, response(encoded(known))))
+            run.assert_not_called()
+
+    def test_narrow_miss_guidance_preserves_scope_exceptions(self):
+        repo = Path(__file__).resolve().parents[4]
+        runtime = repo / 'project_sources/agent_runtime'
+        for path in (
+            repo / 'knowledge/Knowledge - Core - Elastic Quick Start.md',
+            runtime / 'behavior_modules/prime/prime.chunk.06.md',
+            runtime / 'behavior_modules/specialists/sub_agent.02.md',
+            runtime / 'behavior_modules/specialists/sub_agent.10.md',
+            runtime / 'provider_adapters/openai_dcoir_analyst/Instructions.md',
+        ):
+            with self.subTest(path=path.name):
+                text = ' '.join(path.read_text(encoding='utf-8').split()).casefold()
+                self.assertIn('unverified narrow', text)
+                self.assertIn('unexpectedly empty', text)
+                self.assertNotIn('only for unsupported narrow', text)
+                self.assertIn('logs-*', text)
+                self.assertIn('time', text)
+
     def test_native_and_other_lanes_remain_distinct(self):
         c = {'kind': 'native_response', 'action': 'processes'}
         self.assertTrue(accepted(c, response('processes')))

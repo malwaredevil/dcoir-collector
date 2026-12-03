@@ -122,7 +122,7 @@
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_usb_reporting_package.v1",
   "source_base_commit": "3f98f43000a6cf0707e330fba4eb94d35a937bd2",
-  "source_contract_sha256": "dad31930cad4f7f5eded81ca17339370add1d64ff1ab5806f340b70e8790e896",
+  "source_contract_sha256": "4108e5cce30cfa2d8e04de4e370b229206893351524162946f156617339d4a49",
   "source_contracts": {
     "behavioral_cases": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_usb_reporting/Behavioral_Contract_Cases.json",

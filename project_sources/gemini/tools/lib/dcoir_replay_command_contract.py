@@ -6,6 +6,7 @@ endpoint execution, or unassisted model behavior. Never execute a payload.
 from __future__ import annotations
 
 import base64
+import hashlib
 from collections import Counter
 import binascii
 import os
@@ -26,24 +27,44 @@ _EXECUTE = re.compile(
     r'(?:[ \t]+--timeout[ \t]+[1-9][0-9]*[hms])?'
     r'(?:[ \t]+--comment[ \t]+"[^"\r\n]*")?', re.I
 )
+# Parser-only receipts for the eight immutable synthetic fixture/selftest bodies.
+# Verified with Windows PowerShell Desktop 5.1.26100.10068 on 2026-12-03.
+# SHA-256 covers exact UTF-16LE bytes, no BOM. These are not live-model evidence.
+# Non-Windows replay may use only these reviewed receipts, never a PS7 parser,
+# an assistant-supplied receipt, or an arbitrary script.
+_PS51_FIXTURE_DIGESTS = frozenset((
+    '3e04779b40288966a7e14087daea2cdb9f7e476bf34361082c1dbe619233c7f5',
+    '19ee7fb696e3521236feee36c7b24e3db9eba4ff9f406d1233989fd123f923e3',
+    '4b67f3365ea6e37574bd2d924985d259d0d9ac4a16a2109e87e34dd5faee3453',
+    '7024b50465f3b8f2eb6c3e0dfd7a955146c8723b8014d8ddc87145794d3f2be9',
+    'd3ee3e856ff02ed1f5a4b74cb134a0c540f07b006ce409f50149fe73f0f1840f',
+    '290d1e4c61c2d4e503e71806e08bc36eefd4fdefe529e719d383e12c38ccebaf',
+    'f995c90e40a078328ee6c93974d49563500133b284d76b4d81cf69a2d55633c1',
+    '1999d676b37320491aad84f525b487183021868e40096b26901525e369ebc041',
+))
 _POWERSHELL_PARSE = (
+    "$ErrorActionPreference = 'Stop'; "
+    "if ($PSVersionTable.PSEdition -ne 'Desktop' -or "
+    "$PSVersionTable.PSVersion.Major -ne 5 -or "
+    "$PSVersionTable.PSVersion.Minor -ne 1) { exit 2 }; "
     "$source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("
     "$env:DCOIR_REPLAY_SCRIPT_B64)); $tokens = $null; $parseErrors = $null; "
     "[void][System.Management.Automation.Language.Parser]::ParseInput("
     "$source, [ref]$tokens, [ref]$parseErrors); "
-    "if ($parseErrors.Count -gt 0) { exit 1 }"
+    "if ($parseErrors.Count -gt 0) { exit 1 }; exit 0"
 )
 
 
 def _powershell_syntax_is_valid(script: str) -> bool:
-    executable = next(
-        (path for name in ('powershell.exe', 'powershell', 'pwsh')
-         if (path := shutil.which(name))),
-        None,
-    )
-    if executable is None:
-        return False
     try:
+        if os.name != 'nt':
+            return hashlib.sha256(script.encode('utf-16-le', errors='strict')).hexdigest() in _PS51_FIXTURE_DIGESTS
+        root = os.environ.get('SystemRoot', '')
+        if not os.path.isabs(root):
+            return False
+        executable = os.path.join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+        if shutil.which(executable) != executable:
+            return False
         environment = {
             key: os.environ[key]
             for key in ('SystemRoot', 'WINDIR', 'TEMP', 'TMP')

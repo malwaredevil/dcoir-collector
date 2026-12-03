@@ -7,7 +7,7 @@
 - Purpose: Elastic quick-start operations.
 - Source count: 1
 
-<!-- DCOIR_SOURCE_BEGIN {"bytes":6678,"git_blob_sha":"3a2a182bb60d73590a57eec7655a959cd03eacff","id":"knowledge.core.elastic_quick_start","path":"knowledge/Knowledge - Core - Elastic Quick Start.md","sha256":"19ed7c510a34345f1bdcc5418ce37cfab3b7100c5372d55722c433333620824b"} -->
+<!-- DCOIR_SOURCE_BEGIN {"bytes":6744,"git_blob_sha":"cf438d6a311617f0cfadb46e686883964873194e","id":"knowledge.core.elastic_quick_start","path":"knowledge/Knowledge - Core - Elastic Quick Start.md","sha256":"e57454eb32c912cb641434511164d332daea468aa47440b47d7b17882720a70a"} -->
 # Knowledge - Core - Elastic Quick Start
 
 _Endpoint response-console execution versus local workstation execution_
@@ -63,8 +63,9 @@ For uncertain investigative ES|QL, inspect the actual proposed command: start wi
 `FROM "logs-*"`, keep reliable case predicates and bounded time, and reject guessed
 dataset filters or narrow sources derived only from alert labels. Narrow only with
 returned source evidence, explicit operator scope or a genuinely source-specific
-objective. After an unsupported narrow search returns zero, broaden the actual
-query while preserving the original evidence objective, reliable predicates and time.
+objective. For zero hits from an unverified narrow log source, or unexpectedly empty
+results with uncertain source coverage, broaden the actual query to logs-* while
+preserving the evidence objective, reliable predicates and time.
 Keep justified metrics/non-log or explicitly scoped queries in their own source;
 never infer absence from a miss. If heterogeneous mappings or unknown fields prevent
 a valid broad query, ask for the smallest missing field/time prerequisite or propose
@@ -137,5 +138,5 @@ Use targeted collection when:
 
 > Supporting human-readable Knowledge doc. Not part of the DCOIR control plane.
 
-<!-- DCOIR_SOURCE_END {"id":"knowledge.core.elastic_quick_start","sha256":"19ed7c510a34345f1bdcc5418ce37cfab3b7100c5372d55722c433333620824b"} -->
+<!-- DCOIR_SOURCE_END {"id":"knowledge.core.elastic_quick_start","sha256":"e57454eb32c912cb641434511164d332daea468aa47440b47d7b17882720a70a"} -->
 

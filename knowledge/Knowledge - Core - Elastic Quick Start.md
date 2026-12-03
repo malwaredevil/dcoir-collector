@@ -53,8 +53,9 @@ For uncertain investigative ES|QL, inspect the actual proposed command: start wi
 `FROM "logs-*"`, keep reliable case predicates and bounded time, and reject guessed
 dataset filters or narrow sources derived only from alert labels. Narrow only with
 returned source evidence, explicit operator scope or a genuinely source-specific
-objective. After an unsupported narrow search returns zero, broaden the actual
-query while preserving the original evidence objective, reliable predicates and time.
+objective. For zero hits from an unverified narrow log source, or unexpectedly empty
+results with uncertain source coverage, broaden the actual query to logs-* while
+preserving the evidence objective, reliable predicates and time.
 Keep justified metrics/non-log or explicitly scoped queries in their own source;
 never infer absence from a miss. If heterogeneous mappings or unknown fields prevent
 a valid broad query, ask for the smallest missing field/time prerequisite or propose

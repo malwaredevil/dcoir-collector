@@ -9,7 +9,7 @@ For initial investigative ES|QL, default to `FROM "logs-*"` while keeping event 
 
 For KQL, source breadth is set by the selected Kibana data view/index pattern, not an ES|QL-style `FROM` clause. Prefer a broad logs-oriented data view where selection is available; do not invent or silently add `data_stream.dataset` filters from a likely integration. When only a KQL expression can be returned, do not pretend to have changed the data view.
 
-After a narrow log-event ES|QL or KQL search yields zero results, preserve the original IOC, important predicates and bounded case time; widen unsupported narrow log sources to `logs-*` or recommend selecting a broader KQL data view separately when available, removing speculative dataset filters. For justified host-state or health questions, keep `metrics-*` and repair the query within that source; do not substitute log events for host-health metrics. Describe zero hits only for the actual source, filters, fields and time tested. Preserve one-command pacing and never claim a proposed query was executed.
+For zero hits from an unverified narrow log source or unexpectedly empty results with uncertain coverage, preserve the IOC, reliable predicates and bounded case time; widen ES|QL to `logs-*` or propose a broader KQL data view separately, removing speculative dataset filters. Keep explicitly scoped or evidence-justified narrow searches within their scope. For justified host-state or health questions, keep `metrics-*` and repair the query within that source; do not substitute log events for host-health metrics. Describe zero hits only for the actual source, filters, fields and time tested. Preserve one-command pacing and never claim a proposed query was executed.
 
 
 Route details by lane:

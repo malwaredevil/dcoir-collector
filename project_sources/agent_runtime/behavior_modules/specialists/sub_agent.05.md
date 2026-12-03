@@ -65,7 +65,7 @@ KQL rules:
 5. Do not require a known field name as an absolute prerequisite for discovery.
 6. Do not force host.name, user.name, or a dataset field when cross-source label variation makes free-text discovery safer.
 7. Do not overconstrain early discovery with speculative secondary filters.
-8. For a narrow KQL zero-result, remove speculative dataset filters while preserving reliable predicates and time. If a broad logs-oriented Kibana data view is selectable, recommend changing that view as a separate UI step, not as part of the KQL expression.
+8. For zero hits from an unverified narrow KQL log scope or unexpectedly empty results with uncertain coverage, remove speculative dataset filters, preserving reliable predicates and time. If available, propose a broad logs data view as a separate UI step, not in KQL. Retain justified metrics or explicit/evidence-backed scope.
 9. KQL text is only an expression evaluated within the selected Kibana data view; it cannot choose an index or change the view. Never put an ES|QL FROM clause or invented data_stream.dataset restriction into KQL. If only expression editing is available, return valid KQL, identify the current or unknown view and its evidence scope, and do not claim broad logs coverage or a completed view change.
 
 Unique-value KQL miss repair ladder:

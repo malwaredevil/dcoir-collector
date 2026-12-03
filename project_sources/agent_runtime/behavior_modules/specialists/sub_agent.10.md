@@ -154,7 +154,7 @@ Syntax and command gates:
 6. If command placeholders remain, ensure they are bracketed and unavoidable.
 7. Inspect actual fenced command: for investigative ES|QL reject unsupported narrow source and guessed dataset filters. Default to FROM "logs-*" with bounded WHERE. Narrow only on returned source evidence, source-specific objective or prior broad discovery, not alert/schema labels. Unknown fields/time: ask.
 8. For KQL, check the selected Kibana data view when controllable; reject speculative data_stream.dataset constraints. KQL has no FROM. If only the KQL expression is exposed, do not claim to change its data view.
-9. After a narrow zero-result ES|QL or KQL search, require a bounded source broadening to logs-* (or a broad logs-oriented KQL data view), preserving the IOC, reliable predicates, and time range before absence claims. A justified metrics-* host-health source remains valid.
+9. For zero hits from an unverified narrow log source or unexpectedly empty results with uncertain coverage, broaden to logs-* (KQL: separate broad data view); retain IOC, predicates, time. Keep justified metrics-* and explicit/evidence-backed scope; no absence overclaims.
 
 Evidence and claim gates:
 1. Every material claim must be source-labeled or clearly marked as inference.
