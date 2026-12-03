@@ -93,7 +93,7 @@ def test_stage_target_uses_webui_safe_counts_for_non_bmp() -> None:
             webui_name="AFRICOM DCOIR Analyst",
             package_dir="project_sources/agent_runtime/generated/packages/openai_dcoir_analyst",
             knowledge_dir="project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst",
-            knowledge_count=8,
+            knowledge_count=9,
             instructions_text=instructions_text,
             description=description,
         )

@@ -75,6 +75,13 @@
       "order": 7,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md",
       "sha256": "98ecf3c131796d2977d0d15362e79e361ffacb90ef8d4fdd38650a2e5e7fe9b2"
+    },
+    {
+      "bytes": 8320,
+      "id": "dcoir_web",
+      "order": 8,
+      "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md",
+      "sha256": "f249a859778a15032d8a96965af7a115de9945ee47aafc62dafb6b4f0f6bcd3a"
     }
   ],
   "name": "AFRICOM DCOIR Analyst",

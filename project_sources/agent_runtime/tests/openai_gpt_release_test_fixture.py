@@ -97,7 +97,7 @@ def stage_repo() -> tuple[tempfile.TemporaryDirectory, Path]:
         webui_name="AFRICOM DCOIR Analyst",
         package_dir="project_sources/agent_runtime/generated/packages/openai_dcoir_analyst",
         knowledge_dir="project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst",
-        knowledge_count=8,
+        knowledge_count=9,
     )
     _stage_target(
         repo,
