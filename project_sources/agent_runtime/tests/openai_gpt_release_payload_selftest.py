@@ -32,7 +32,7 @@ def test_combined_delivery_and_determinism() -> None:
         assert f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Instructions.md" not in names
         assert f"{module.DELIVERY_ROOT_NAME}/AFRICOM_USB_Reporting/Instructions.md" not in names
         assert f"{module.DELIVERY_ROOT_NAME}/delivery_manifest.json" in names
-        assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Knowledge/") for name in names) == 8
+        assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_DCOIR_Analyst/Knowledge/") for name in names) == 9
         assert sum(name.startswith(f"{module.DELIVERY_ROOT_NAME}/AFRICOM_USB_Reporting/Knowledge/") for name in names) == 1
         manifest = json.loads(
             (repo / "project_sources/validation/out_a" / module.DELIVERY_ROOT_NAME / "delivery_manifest.json").read_text(
@@ -53,7 +53,7 @@ def test_combined_delivery_and_determinism() -> None:
         assert "AFRICOM DCOIR Analyst" in handoff
         assert "Character count: **4 / 300**" in handoff
         assert "Governed instructions." in handoff
-        assert handoff.index("01-knowledge-1.md") < handoff.index("08-knowledge-8.md")
+        assert handoff.index("01-knowledge-1.md") < handoff.index("09-knowledge-9.md")
     finally:
         td.cleanup()
 

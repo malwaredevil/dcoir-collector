@@ -30,7 +30,7 @@ The workflow is a packaging convenience, not a deployment agent. A successful ru
 
 ## AFRICOM DCOIR Analyst manual deployment
 
-Use only the generated package under `project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/` and the eight Knowledge files enumerated by that package manifest.
+Use only the generated package under `project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/` and the nine Knowledge files enumerated by that package manifest. The ninth is the DCOIR-only public-web reference. The repository web-search flag is false; it does not establish deployed availability, permission or successful execution. Do not change deployed capability settings or attempt public egress on this basis.
 
 1. Confirm the approved commit and a passing static release/parity report.
 2. Run `python project_sources/agent_runtime/tools/build_openai_dcoir_analyst.py --check` immediately before deployment.

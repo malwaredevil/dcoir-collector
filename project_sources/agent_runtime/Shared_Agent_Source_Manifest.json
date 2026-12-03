@@ -131,7 +131,7 @@
     {
       "id": "adapter.openai_dcoir",
       "owner": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst plus build_openai_dcoir_analyst.py",
-      "purpose": "Flatten all 30 applicable shared behavior responsibilities into one static WebUI Instructions surface, bind exactly eight consolidated Knowledge files, and fail on shared-source or generated-target drift."
+      "purpose": "Flatten all 30 applicable shared behavior responsibilities into one static WebUI Instructions surface, bind exactly nine consolidated Knowledge files, and fail on shared-source or generated-target drift."
     },
     {
       "id": "adapter.openai_usb",
@@ -185,6 +185,11 @@
       "id": "dcoir_authoring",
       "target_id": "openai_dcoir_analyst",
       "purpose": "Authorized file authoring, safe saved-byte validation, and delivery fallback."
+    },
+    {
+      "id": "dcoir_web",
+      "target_id": "openai_dcoir_analyst",
+      "purpose": "Authorized public-only web research, provenance, injection resistance and honest fallback."
     },
     {
       "id": "usb_reporting_core",
@@ -2980,6 +2985,28 @@
       "openai_usb_projection_group": null,
       "source_boundary_hash_required": true,
       "duplicate_or_overlap_notes": "Target-specific file-authoring reference; preserve exact source boundaries and evidence/safety gates.",
+      "consolidation_validation": [
+        "ordered_source_map",
+        "sha256_per_source",
+        "lossless_content_check",
+        "projection_file_count"
+      ]
+    },
+    {
+      "id": "knowledge.openai_dcoir.web_research",
+      "source_path": "knowledge/openai_dcoir_analyst/Web_Research_Guide.md",
+      "source_git_blob_sha": "139b00decf04007410e1cc28eeeccba5be5942a8",
+      "content_class": "runtime_reference",
+      "canonical": true,
+      "split_disposition": null,
+      "applies_to": [
+        "openai_dcoir_analyst"
+      ],
+      "gemini_attachment_disposition": "excluded",
+      "openai_dcoir_projection_group": "dcoir_web",
+      "openai_usb_projection_group": null,
+      "source_boundary_hash_required": true,
+      "duplicate_or_overlap_notes": "DCOIR-only conditional public-web reference; no other target or case-data egress authority.",
       "consolidation_validation": [
         "ordered_source_map",
         "sha256_per_source",
