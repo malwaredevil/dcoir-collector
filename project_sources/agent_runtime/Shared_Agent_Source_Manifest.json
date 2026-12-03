@@ -2409,7 +2409,7 @@
     {
       "id": "knowledge.core.elastic_quick_start",
       "source_path": "knowledge/Knowledge - Core - Elastic Quick Start.md",
-      "source_git_blob_sha": "c79e681fc694dfa3cbf19a2d7a0d9d3be765d0c5",
+      "source_git_blob_sha": "3a2a182bb60d73590a57eec7655a959cd03eacff",
       "content_class": "runtime_reference",
       "canonical": true,
       "split_disposition": null,

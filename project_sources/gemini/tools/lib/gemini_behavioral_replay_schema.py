@@ -152,6 +152,10 @@ def validate_turn(turn: Any) -> List[ValidationMessage]:
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             messages.append(ValidationMessage("error", "turn maximum_anomaly_count must be a non-negative integer"))
 
+    if "command_contract" in turn:
+        from .dcoir_replay_command_contract import command_contract_errors
+        messages.extend(ValidationMessage("error", gap) for gap in command_contract_errors(turn["command_contract"]))
+
     anomaly_checks = turn.get("anomaly_checks")
     if isinstance(anomaly_checks, list):
         unknown_checks = sorted({item for item in anomaly_checks if isinstance(item, str) and item.strip()} - SUPPORTED_ANOMALY_CHECKS)

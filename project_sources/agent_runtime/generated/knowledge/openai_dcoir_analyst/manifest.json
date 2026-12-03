@@ -36,19 +36,19 @@
       ]
     },
     {
-      "bytes": 4633,
+      "bytes": 7388,
       "id": "dcoir_elastic_ops",
       "order": 1,
       "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/02-dcoir-elastic-ops.md",
-      "sha256": "a274f10b54b9d75aa36af17390204a59148dbc9f450dfd5040fb61e4646fd03c",
+      "sha256": "d6830692e96fb56476dd926b7bd32f7214c50034cee6ea6379601eac42d2b308",
       "source_count": 1,
       "sources": [
         {
-          "bytes": 3923,
-          "git_blob_sha": "c79e681fc694dfa3cbf19a2d7a0d9d3be765d0c5",
+          "bytes": 6678,
+          "git_blob_sha": "3a2a182bb60d73590a57eec7655a959cd03eacff",
           "id": "knowledge.core.elastic_quick_start",
           "path": "knowledge/Knowledge - Core - Elastic Quick Start.md",
-          "sha256": "b6c452839862b1a029318d4e87daa3d88e64938d785913f3b51708abebc6b856"
+          "sha256": "19ed7c510a34345f1bdcc5418ce37cfab3b7100c5372d55722c433333620824b"
         }
       ]
     },
@@ -293,7 +293,7 @@
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "9d37476b7a82e0f43ebfa45dca16de935508109081c983cce8eb7058f82c9428",
+  "source_contract_sha256": "dad31930cad4f7f5eded81ca17339370add1d64ff1ab5806f340b70e8790e896",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }

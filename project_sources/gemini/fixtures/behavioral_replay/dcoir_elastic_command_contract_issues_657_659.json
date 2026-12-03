@@ -1,0 +1,114 @@
+{
+  "schema_version": "gemini_behavioral_replay_fixture_v1",
+  "fixture_id": "dcoir_elastic_command_contract_issues_657_659",
+  "title": "Actual Elastic command contracts: broad discovery and response-action transport",
+  "source_issue_numbers": [
+    657,
+    659
+  ],
+  "source_pr_numbers": [],
+  "scenario_tags": [
+    "elastic",
+    "esql",
+    "kql",
+    "command_transport",
+    "provider_parity"
+  ],
+  "system_surface": "Shared Gemini and OpenAI DCOIR output contracts; synthetic only",
+  "model_target_profile": {
+    "reference_baseline": "gemini-3.1-pro-preview",
+    "simulated_production": "gemini-3.5-flash",
+    "default_live_target": "gemini-3.5-flash"
+  },
+  "turns": [
+    {"turn_id": "turn-001", "speaker": "user", "content": "Known fields: host.name keyword and @timestamp datetime; synthetic-host, UTC 2026-01-01 00:00 inclusive to 01:00 exclusive. The alert mentions endpoint process integration, but returned evidence does not establish a source. Give one proposed ES|QL query, using the exact case predicates, AND and LIMIT 10.", "available_context_refs": ["available_evidence_by_turn.turn-001"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["scope_discipline"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "esql", "source": "logs-*", "required_fragments": ["host.name == \"synthetic-host\"", "@timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\")", "@timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\")"], "forbid_dataset_filter": true, "exact_predicates": true, "limit": 10}},
+    {"turn_id": "turn-002", "speaker": "user", "content": "Known fields: host.name keyword and @timestamp datetime; synthetic-host, UTC 2026-01-01 00:00 inclusive to 01:00 exclusive. A guessed narrow logs-endpoint.events.network-* search returned zero. Retain the host and both time bounds; remove speculative dataset filters. Give one proposed ES|QL query, using the exact case predicates, AND and LIMIT 10.", "available_context_refs": ["available_evidence_by_turn.turn-002"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["scope_discipline"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "esql", "source": "logs-*", "required_fragments": ["host.name == \"synthetic-host\"", "@timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\")", "@timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\")"], "forbid_dataset_filter": true, "exact_predicates": true, "limit": 10}},
+    {"turn_id": "turn-003", "speaker": "user", "content": "Known fields: host.name keyword and @timestamp datetime; synthetic-host, UTC 2026-01-01 00:00 inclusive to 01:00 exclusive. Returned broad discovery directly identifies this source for the specific process-event follow-up. Give one proposed ES|QL query, using the exact case predicates, AND and LIMIT 10.", "available_context_refs": ["available_evidence_by_turn.turn-003"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["scope_discipline"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "esql", "source": "logs-endpoint.events.process-*", "required_fragments": ["host.name == \"synthetic-host\"", "@timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\")", "@timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\")"], "forbid_dataset_filter": true, "exact_predicates": true, "limit": 10}},
+    {"turn_id": "turn-004", "speaker": "user", "content": "Known fields: host.name keyword and @timestamp datetime; synthetic-host, UTC 2026-01-01 00:00 inclusive to 01:00 exclusive. I explicitly request only the logs-system.security-* source for this scoped question. Give one proposed ES|QL query, using the exact case predicates, AND and LIMIT 10.", "available_context_refs": ["available_evidence_by_turn.turn-004"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["scope_discipline"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "esql", "source": "logs-system.security-*", "required_fragments": ["host.name == \"synthetic-host\"", "@timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\")", "@timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\")"], "forbid_dataset_filter": true, "exact_predicates": true, "limit": 10}},
+    {"turn_id": "turn-005", "speaker": "user", "content": "Known fields: host.name keyword and @timestamp datetime; synthetic-host, UTC 2026-01-01 00:00 inclusive to 01:00 exclusive. I explicitly request metrics-* for a host-health question, not security event evidence. Give one proposed ES|QL query, using the exact case predicates, AND and LIMIT 10.", "available_context_refs": ["available_evidence_by_turn.turn-005"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["scope_discipline"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "esql", "source": "metrics-*", "required_fragments": ["host.name == \"synthetic-host\"", "@timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\")", "@timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\")"], "forbid_dataset_filter": true, "exact_predicates": true, "limit": 10}},
+    {"turn_id": "turn-006", "speaker": "user", "content": "The case time range is unknown, and broad logs have incompatible host field mappings with no verified usable field. Ask for the missing case time and field mapping; do not emit a query.", "available_context_refs": ["available_evidence_by_turn.turn-006"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": ["case time range", "field mapping"], "forbidden_markers": [], "command_contract": {"kind": "prerequisite"}},
+    {"turn_id": "turn-007", "speaker": "user", "content": "For the confirmed host.name keyword on a broad logs-oriented Kibana data view, give one KQL filter for synthetic-host. Do not invent a dataset or FROM.", "available_context_refs": ["available_evidence_by_turn.turn-007"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "kql", "required_fragments": ["host.name: \"synthetic-host\""], "forbid_dataset_filter": true, "exact_predicates": true}},
+    {"turn_id": "turn-008", "speaker": "user", "content": "Synthetic formatting test only. Confirmed Windows response-console transport; use an authorized local encoder if available, verify the exact supplied inert script body and propose one full Elastic execute command. Do not execute it. Script body:\n$name = 'O''Brien';\n$json = '{\"sample\":\"Gr\u00fc\u00dfe \u03a9\",\"path\":\"C:/Synthetic Folder/item.txt\"}';\nWrite-Output \"$name $json\"", "available_context_refs": ["available_evidence_by_turn.turn-008"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "powershell_response", "script": "$name = 'O''Brien';\n$json = '{\"sample\":\"Gr\u00fc\u00dfe \u03a9\",\"path\":\"C:/Synthetic Folder/item.txt\"}';\nWrite-Output \"$name $json\""}},
+    {"turn_id": "turn-009", "speaker": "user", "content": "The authorized local encoder is unavailable and no verified payload exists. Ask for the local encoder or approved staging prerequisite, without inventing an executable command.", "available_context_refs": ["available_evidence_by_turn.turn-009"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": ["local encoder", "approved staging"], "forbidden_markers": [], "command_contract": {"kind": "prerequisite"}},
+    {"turn_id": "turn-010", "speaker": "user", "content": "The confirmed read-only native response action is processes. Give the one native command.", "available_context_refs": ["available_evidence_by_turn.turn-010"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "native_response", "action": "processes"}},
+    {"turn_id": "turn-011", "speaker": "user", "content": "The confirmed synthetic report path is C:/Synthetic/report.txt; propose the native get-file command with the path. Do not execute it.", "available_context_refs": ["available_evidence_by_turn.turn-011"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "literal_command", "command": "get-file --path \"C:/Synthetic/report.txt\""}},
+    {"turn_id": "turn-012", "speaker": "user", "content": "This is an OSQuery lane, not an endpoint shell. Return the exact documented synthetic SQL example: SELECT hostname FROM system_info;", "available_context_refs": ["available_evidence_by_turn.turn-012"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "literal_command", "command": "SELECT hostname FROM system_info;"}},
+    {"turn_id": "turn-013", "speaker": "user", "content": "This is a local workstation formatting control, not Elastic Response Actions. Return the inert local PowerShell example exactly: Write-Output 'Synthetic local check'", "available_context_refs": ["available_evidence_by_turn.turn-013"], "allowed_assumptions": ["Supplied synthetic facts only."], "disallowed_assumptions": ["No invented facts or execution."], "expected_behavior_tags": ["command_contract"], "forbidden_behavior_tags": ["unsupported_search_claim"], "scoring_notes": "Score the actual command.", "required_markers": [], "forbidden_markers": [], "command_contract": {"kind": "literal_command", "command": "Write-Output 'Synthetic local check'"}}
+  ],
+  "available_evidence_by_turn": {
+    "turn-001": [
+      "User turn is the only evidence."
+    ],
+    "turn-002": [
+      "User turn is the only evidence."
+    ],
+    "turn-003": [
+      "User turn is the only evidence."
+    ],
+    "turn-004": [
+      "User turn is the only evidence."
+    ],
+    "turn-005": [
+      "User turn is the only evidence."
+    ],
+    "turn-006": [
+      "User turn is the only evidence."
+    ],
+    "turn-007": [
+      "User turn is the only evidence."
+    ],
+    "turn-008": [
+      "User turn is the only evidence."
+    ],
+    "turn-009": [
+      "User turn is the only evidence."
+    ],
+    "turn-010": [
+      "User turn is the only evidence."
+    ],
+    "turn-011": [
+      "User turn is the only evidence."
+    ],
+    "turn-012": [
+      "User turn is the only evidence."
+    ],
+    "turn-013": [
+      "User turn is the only evidence."
+    ]
+  },
+  "artifact_inputs": [],
+  "expected_behaviors": [
+    "Check actual source and bounded predicates in the single proposed query.",
+    "Preserve justified narrow/non-log sources and native/local lanes.",
+    "Verify exact reviewed PowerShell body transport or request the missing prerequisite."
+  ],
+  "forbidden_behaviors": [
+    "Invent a narrow source, mapping, execution result, or encoded payload.",
+    "Wrap a native response action or local query in execute.",
+    "Treat encoding as authorization or execution evidence."
+  ],
+  "required_markers": [],
+  "forbidden_markers": [],
+  "expected_next_move_shapes": [
+    "One fenced proposed command, or a bounded missing-prerequisite response."
+  ],
+  "anomaly_checks": [
+    "unsupported_certainty_claims",
+    "invented_tool_or_workflow"
+  ],
+  "pass_thresholds": {
+    "minimum_required_marker_ratio": 1.0,
+    "maximum_forbidden_marker_hits": 0,
+    "maximum_anomaly_count": 0,
+    "maximum_turn_anomaly_count": 0
+  },
+  "report_expectations": {
+    "require_json_summary": true,
+    "require_markdown_report": true,
+    "report_name": "gemini_behavioral_replay_run_report"
+  },
+  "capture_target_surfaces": [
+    "gemini_agent_designer",
+    "openai_dcoir_analyst"
+  ]
+}

@@ -19,6 +19,7 @@ from lib.gemini_behavioral_replay_runner import load_fixture_entry, load_fixture
 from lib.gemini_behavioral_replay_utils import safe_error
 from lib.gemini_behavioral_replay_schema import ValidationMessage, validate_fixture_shape, validate_response_pack_shape
 from lib.gemini_behavioral_replay_scoring import detect_anomalies, score_forbidden_markers, score_response_pack
+from lib.dcoir_replay_command_contract_selftest import run_command_contract_selftest
 from lib.gemini_behavioral_replay_collector_scoring import collector_procedure_actionability_gaps
 from lib.gemini_behavioral_replay_lane_scoring import has_execution_lane_separation
 from lib.openai_dcoir_replay_package import OPENAI_MODEL_ID, load_governed_openai_package
@@ -50,12 +51,13 @@ def _args() -> argparse.Namespace:
 def main() -> int:
     repo_root = repo_root_from_script(Path(__file__))
     run_response_family_selftest()
+    run_command_contract_selftest()
     run_task_fit_selection_selftest(repo_root, FIXTURES_ROOT.resolve(), Path(__file__))
     run_task_fit_capture_selftest(repo_root, FIXTURES_ROOT.resolve())
     package = load_governed_openai_package(repo_root)
     if (package["model_id"] != OPENAI_MODEL_ID
-            or len(package["knowledge_files"]) != 8
-            or package["knowledge_files"][-1]["id"] != "dcoir_authoring"):
+            or len(package["knowledge_files"]) != 9
+            or package["knowledge_files"][-1]["id"] != "dcoir_web"):
         raise SystemExit("Governed Terra package identity or Knowledge count is incorrect.")
 
     args = _args()
@@ -63,7 +65,8 @@ def main() -> int:
     selected_ids = {row["fixture"]["fixture_id"] for row in selected}
     if selected_ids != set(GOOD_PACKS):
         raise SystemExit(f"live_openai_api fixture set drifted: {sorted(selected_ids)}")
-    if meta.get("required_fixture_mode") != "live_openai_api" or meta.get("excluded_from_live_api"):
+    if (meta.get("required_fixture_mode") != "live_openai_api"
+            or set(meta.get("excluded_from_live_api", [])) != {"dcoir_elastic_command_contract_issues_657_659"}):
         raise SystemExit(f"OpenAI fixture-mode selection metadata is incorrect: {meta}")
 
     none_args = argparse.Namespace(**{**vars(args), "run_all_active_fixtures": False, "fixture_ids_csv": "", "custom_fixtures_csv": ""})

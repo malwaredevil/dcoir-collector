@@ -10,6 +10,7 @@ from pathlib import Path
 
 from lib.gemini_behavioral_replay_selection import resolve_fixtures
 from lib.gemini_behavioral_replay_scoring import duplicate_final_sections
+from lib.dcoir_replay_command_contract_selftest import run_command_contract_selftest
 from lib.gemini_behavioral_replay_capture_controls import (
     AGENT_DESIGNER_CAPTURE_BAD,
     AGENT_DESIGNER_CAPTURE_GOOD,
@@ -46,6 +47,7 @@ from lib.gemini_behavioral_replay_fixture_schema_precision import run_fixture_sc
 SUPPORT = Path("project_sources/gemini/fixtures/behavioral_replay/supporting_artifacts")
 
 KNOWN_GOOD = [
+    ("dcoir_elastic_command_contract_issues_657_659", SUPPORT / "dcoir_elastic_command_contract_issues_657_659_known_good_response_pack.json", "run_good_issues_657_659"),
     ("dcoir_broad_logs_scope_issue_612", SUPPORT / "dcoir_broad_logs_scope_issue_612_known_good_response_pack.json", "run_good_issue_612"),
     (
         "dcoir_operator_state_first_issue_124",
@@ -267,6 +269,7 @@ def main() -> int:
     )
     run_fixture_mode_selection_selftests(args.fixtures_root)
     run_fixture_schema_precision_selftest()
+    run_command_contract_selftest()
     # Only validated real blind scenarios contribute coverage, not legacy matrix rows.
     run([sys.executable, "project_sources/gemini/tools/gemini_production_like_harness_blind_selftest.py"])
     # Keep entrypoint fixture loading and validation messages owned by shared library helpers.

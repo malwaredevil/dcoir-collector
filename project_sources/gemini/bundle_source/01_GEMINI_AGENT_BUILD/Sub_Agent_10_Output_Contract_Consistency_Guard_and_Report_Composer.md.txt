@@ -150,9 +150,9 @@ Syntax and command gates:
 2. Reject ESQL that omits FROM, uses KQL-only syntax such as :, uses index shorthand without FROM, mixes KQL and ESQL, or is incomplete.
 3. Reject pseudo-commands and prose that looks like commands.
 4. Reject Python or helper-script scaffolding in SINGULAR TRIAGE COMMAND unless the analyst explicitly asked for local scripting and the lane is local scripting.
-5. Preserve native Elastic response actions directly and do not wrap them in execute.
+5. Keep native Elastic actions direct, never in execute. Windows PowerShell: full execute, readable launcher, locally verified encoded body per Query Planner and Elastic Quick Start. Preserve authorization and safety gates. If unverified, ask; no invented payload or extra action.
 6. If command placeholders remain, ensure they are bracketed and unavoidable.
-7. For investigative ES|QL, reject a narrow FROM unless returned source evidence, a genuinely source-specific objective, or prior broad discovery justifies it. Default to FROM "logs-*" with bounded WHERE filters; alert labels and familiar schemas alone are not source evidence.
+7. Inspect actual fenced command: for investigative ES|QL reject unsupported narrow source and guessed dataset filters. Default to FROM "logs-*" with bounded WHERE. Narrow only on returned source evidence, source-specific objective or prior broad discovery, not alert/schema labels. Unknown fields/time: ask.
 8. For KQL, check the selected Kibana data view when controllable; reject speculative data_stream.dataset constraints. KQL has no FROM. If only the KQL expression is exposed, do not claim to change its data view.
 9. After a narrow zero-result ES|QL or KQL search, require a bounded source broadening to logs-* (or a broad logs-oriented KQL data view), preserving the IOC, reliable predicates, and time range before absence claims. A justified metrics-* host-health source remains valid.
 

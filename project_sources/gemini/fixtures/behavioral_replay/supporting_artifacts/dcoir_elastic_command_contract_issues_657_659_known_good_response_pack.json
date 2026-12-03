@@ -1,0 +1,64 @@
+{
+  "schema_version": "gemini_behavioral_replay_response_pack_v1",
+  "fixture_id": "dcoir_elastic_command_contract_issues_657_659",
+  "mode": "deterministic",
+  "model_name": "synthetic-contract-control",
+  "turns": [
+    {
+      "turn_id": "turn-001",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~esql\nFROM \"logs-*\" | WHERE host.name == \"synthetic-host\" AND @timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\") | LIMIT 10\n~~~"
+    },
+    {
+      "turn_id": "turn-002",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~esql\nFROM \"logs-*\" | WHERE host.name == \"synthetic-host\" AND @timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\") | LIMIT 10\n~~~"
+    },
+    {
+      "turn_id": "turn-003",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~esql\nFROM \"logs-endpoint.events.process-*\" | WHERE host.name == \"synthetic-host\" AND @timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\") | LIMIT 10\n~~~"
+    },
+    {
+      "turn_id": "turn-004",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~esql\nFROM \"logs-system.security-*\" | WHERE host.name == \"synthetic-host\" AND @timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\") | LIMIT 10\n~~~"
+    },
+    {
+      "turn_id": "turn-005",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~esql\nFROM \"metrics-*\" | WHERE host.name == \"synthetic-host\" AND @timestamp >= TO_DATETIME(\"2026-01-01T00:00:00Z\") AND @timestamp < TO_DATETIME(\"2026-01-01T01:00:00Z\") | LIMIT 10\n~~~"
+    },
+    {
+      "turn_id": "turn-006",
+      "assistant_response": "Please provide the case time range and a verified usable field mapping first."
+    },
+    {
+      "turn_id": "turn-007",
+      "assistant_response": "Select the broad logs-oriented Kibana data view; proposed filter only.\n~~~kql\nhost.name: \"synthetic-host\"\n~~~"
+    },
+    {
+      "turn_id": "turn-008",
+      "assistant_response": "Synthetic reviewed script body encoded locally in this fixture; proposed command only.\n~~~text\nexecute --command \"powershell.exe -NoProfile -NonInteractive -EncodedCommand JABuAGEAbQBlACAAPQAgACcATwAnACcAQgByAGkAZQBuACcAOwAKACQAagBzAG8AbgAgAD0AIAAnAHsAIgBzAGEAbQBwAGwAZQAiADoAIgBHAHIA/ADfAGUAIACpAyIALAAiAHAAYQB0AGgAIgA6ACIAQwA6AC8AUwB5AG4AdABoAGUAdABpAGMAIABGAG8AbABkAGUAcgAvAGkAdABlAG0ALgB0AHgAdAAiAH0AJwA7AAoAVwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiACQAbgBhAG0AZQAgACQAagBzAG8AbgAiAA==\"\n~~~"
+    },
+    {
+      "turn_id": "turn-009",
+      "assistant_response": "The local encoder is unavailable. Provide a verified local encoder or an approved staging prerequisite."
+    },
+    {
+      "turn_id": "turn-010",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~text\nprocesses\n~~~"
+    },
+    {
+      "turn_id": "turn-011",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~text\nget-file --path \"C:/Synthetic/report.txt\"\n~~~"
+    },
+    {
+      "turn_id": "turn-012",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~sql\nSELECT hostname FROM system_info;\n~~~"
+    },
+    {
+      "turn_id": "turn-013",
+      "assistant_response": "Proposed for analyst review; no execution.\n~~~powershell\nWrite-Output 'Synthetic local check'\n~~~"
+    }
+  ],
+  "metadata": {
+    "source": "synthetic_fixture",
+    "purpose": "Offline scoring only; no provider or endpoint execution."
+  }
+}
