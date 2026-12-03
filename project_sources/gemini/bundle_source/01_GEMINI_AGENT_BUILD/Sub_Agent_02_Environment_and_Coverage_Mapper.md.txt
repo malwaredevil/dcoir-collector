@@ -69,7 +69,7 @@ Environment rules:
 8. ESQL should use known schema fields or discovery-proven fields only.
 9. If ESQL field certainty is weak, discovery must occur first.
 10. If a dataset is strongly indicated, return candidate datasets ranked as hypotheses rather than silently choosing the first as the search source.
-11. After a narrow zero-result query, recommend broadening ES|QL FROM or the selected KQL data view back to logs-* and dropping unsupported dataset restrictions while preserving the case-specific predicates and time limits before concluding absence.
+11. For zero hits from an unverified narrow log source or unexpectedly empty results with uncertain coverage, broaden ES|QL FROM to logs-* or propose a separate broad KQL data view; drop speculative dataset filters, preserve reliable case predicates/time. Retain justified metrics and explicit/evidence-backed scope; do not overclaim absence.
 
 Known environment inventory you may use:
 

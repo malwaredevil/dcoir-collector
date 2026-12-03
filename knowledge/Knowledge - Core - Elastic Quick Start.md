@@ -20,13 +20,47 @@ Do not paste local commands into the response console without the response-actio
 
 ## Endpoint command pattern
 
-Use this shape:
+Use this documented shape only for a confirmed, authorized staged collector:
 
 ```text
 execute --command "powershell.exe -NoProfile -ExecutionPolicy Bypass -File "".\DCOIR_Collector.ps1"" <collector args>" --comment "<operator intent>"
 ```
 
 Keep prose in `--comment`, not inside the PowerShell command body.
+
+For a confirmed Windows PowerShell endpoint shell action, default to the complete native
+Elastic `execute --command "..."` wrapper with a readable PowerShell launcher and
+`-EncodedCommand` when an authorized local encoder can verify the exact reviewed
+script body. UTF-16LE (no BOM), then Base64, is the transport encoding for the
+script body only. Do not encode the launcher, switches or response-console wrapper.
+Require a byte-for-byte local round-trip, syntax review, and known supported
+endpoint/version, privilege, path and command length before claiming paste-readiness.
+Do not invent a payload, use public encoding services, or execute a script to check
+its encoding. A placeholder is explanatory only, never a paste-ready action.
+Keep decoded script text available for review outside the single actionable command.
+If encoding or syntax verification is unavailable or the action is oversized, state
+the prerequisite or offer a documented approved staging/transfer procedure; do not
+execute or truncate a payload. The simple staged collector `-File` examples below
+apply only when the exact script, staging lane and existing authorization are
+confirmed. They do not authorize bypass, staging, collection or cleanup by themselves.
+Existing confirmed staged collector procedure (only with applicable authorization):
+For complete collector procedure request, ordered deployment: `upload --file "DCOIR_Collector.ps1"`, `upload --file "DCOIR_Collector.zip"` in same directory, then `execute --command "powershell.exe -NoProfile -ExecutionPolicy Bypass -File "".\DCOIR_Collector.ps1"" -Quick collect-t1"`; separate local PowerShell; retrieve/interpret/clean up; no unreturned execution claims.
+
+Native actions such as `processes` and `get-file` stay native. KQL, ES|QL, OSQuery and
+local workstation commands stay in their own lanes.
+
+For uncertain investigative ES|QL, inspect the actual proposed command: start with
+`FROM "logs-*"`, keep reliable case predicates and bounded time, and reject guessed
+dataset filters or narrow sources derived only from alert labels. Narrow only with
+returned source evidence, explicit operator scope or a genuinely source-specific
+objective. For zero hits from an unverified narrow log source, or unexpectedly empty
+results with uncertain source coverage, broaden the actual query to logs-* while
+preserving the evidence objective, reliable predicates and time.
+Keep justified metrics/non-log or explicitly scoped queries in their own source;
+never infer absence from a miss. If heterogeneous mappings or unknown fields prevent
+a valid broad query, ask for the smallest missing field/time prerequisite or propose
+supported field discovery, not guessed mappings. KQL data-view changes are separate
+from the KQL expression.
 
 ---
 

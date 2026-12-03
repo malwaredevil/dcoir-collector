@@ -227,6 +227,26 @@
         "openai_dcoir_analyst"
       ],
       "openai_api_eligible": true
+    },
+    {
+      "fixture_id": "dcoir_elastic_command_contract_issues_657_659",
+      "path": "project_sources/gemini/fixtures/behavioral_replay/dcoir_elastic_command_contract_issues_657_659.json",
+      "source_issue_numbers": [
+        657,
+        659
+      ],
+      "status": "active",
+      "live_api_eligible": false,
+      "mode_support": [
+        "deterministic",
+        "agent_designer_capture",
+        "openai_webui_capture"
+      ],
+      "capture_targets": [
+        "gemini_agent_designer",
+        "openai_dcoir_analyst"
+      ],
+      "openai_api_eligible": false
     }
   ],
   "openai_webui_capture_profile": {

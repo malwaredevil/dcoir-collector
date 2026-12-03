@@ -28,11 +28,11 @@
       "sha256": "c9df417085d6490ea169ee77d6c2dd1067ee7d25f05afa88642ba057758811b0"
     },
     {
-      "bytes": 4633,
+      "bytes": 7454,
       "id": "dcoir_elastic_ops",
       "order": 1,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/02-dcoir-elastic-ops.md",
-      "sha256": "a274f10b54b9d75aa36af17390204a59148dbc9f450dfd5040fb61e4646fd03c"
+      "sha256": "825452b461abf8a485cfe0dc468fb43e4401f0d2d4cf1572008b8be0565afc0e"
     },
     {
       "bytes": 66010,

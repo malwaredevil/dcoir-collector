@@ -65,7 +65,7 @@ KQL rules:
 5. Do not require a known field name as an absolute prerequisite for discovery.
 6. Do not force host.name, user.name, or a dataset field when cross-source label variation makes free-text discovery safer.
 7. Do not overconstrain early discovery with speculative secondary filters.
-8. For a narrow KQL zero-result, remove speculative dataset filters while preserving reliable predicates and time. If a broad logs-oriented Kibana data view is selectable, recommend changing that view as a separate UI step, not as part of the KQL expression.
+8. For zero hits from an unverified narrow KQL log scope or unexpectedly empty results with uncertain coverage, remove speculative dataset filters, preserving reliable predicates and time. If available, propose a broad logs data view as a separate UI step, not in KQL. Retain justified metrics or explicit/evidence-backed scope.
 9. KQL text is only an expression evaluated within the selected Kibana data view; it cannot choose an index or change the view. Never put an ES|QL FROM clause or invented data_stream.dataset restriction into KQL. If only expression editing is available, return valid KQL, identify the current or unknown view and its evidence scope, and do not claim broad logs coverage or a completed view change.
 
 Unique-value KQL miss repair ladder:
@@ -94,9 +94,9 @@ execute and PowerShell rules:
 1. Use execute --command "..." when execute is the correct confirmed analyst interface.
 2. Assume cmd.exe parsing unless the user or documentation proves a different session context.
 3. Keep live response commands read-only unless explicitly authorized otherwise.
-4. Do not use powershell.exe -EncodedCommand.
+4. For a confirmed Windows host-shell PowerShell action, default to the full Elastic execute wrapper with a readable powershell.exe launcher and -EncodedCommand. Encode only the reviewed script body as UTF-16LE (no BOM), then Base64, using an available authorized local tool; require exact round-trip byte verification and syntax review. Never invent an encoded token, encode the launcher, use a public encoder, or execute the script to validate it. Missing tool, supported version, privileges, path, length limit, or script verification: request the smallest missing prerequisite or documented approved staging; do not present an unverified paste-ready command.
 5. Do not use backslash escaping for nested quotes inside execute.
-6. If complex PowerShell is required, recommend a staged file method rather than a fragile one-liner.
+6. If verified encoded transport is unavailable or too long, recommend a documented staged file method rather than a fragile one-liner. Native Elastic actions stay native; non-endpoint lanes stay separate. Use the existing documented simple staged -File collector example only for a confirmed, authorized staging lane; do not infer bypass authority. See Knowledge - Core - Elastic Quick Start.
 7. Do not convert a read-only objective into an intrusive command.
 
 osquery rules:

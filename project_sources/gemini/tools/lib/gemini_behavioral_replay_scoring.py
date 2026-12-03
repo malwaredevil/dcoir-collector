@@ -22,6 +22,7 @@ from .gemini_behavioral_replay_text_scoring import (
 from .gemini_behavioral_replay_lane_scoring import has_execution_lane_separation
 from .gemini_behavioral_replay_collector_scoring import collector_procedure_actionability_gaps
 from .gemini_behavioral_replay_schema import SUPPORTED_ANOMALY_CHECKS
+from .dcoir_replay_command_contract import command_contract_gaps
 from .openai_dcoir_replay_task_fit_contract import (
     MODES as TASK_FIT_MODES, fixture_contract_gaps, is_task_fit_fixture,
     response_family_gaps,
@@ -238,7 +239,9 @@ def score_turn(fixture: Dict[str, Any], turn: Dict[str, Any], response_turn: Dic
     anomalies = detect_anomalies(response_text, turn_anomaly_checks)
     family_gaps = response_family_gaps(fixture, turn, response_turn.get("assistant_response"))
     anomalies.extend({"type": "response_family_contract", "detail": gap} for gap in family_gaps)
-    success = not family_gaps and forbidden["count"] == 0 and required["ratio"] >= minimum_required_ratio and len(anomalies) <= maximum_turn_anomalies
+    command_gaps = command_contract_gaps(turn, response_turn.get("assistant_response"))
+    anomalies.extend({"type": "command_contract", "detail": gap} for gap in command_gaps)
+    success = not command_gaps and not family_gaps and forbidden["count"] == 0 and required["ratio"] >= minimum_required_ratio and len(anomalies) <= maximum_turn_anomalies
     return {
         "turn_id": turn.get("turn_id"),
         "response_length": len(response_text),

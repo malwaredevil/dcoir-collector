@@ -108,12 +108,12 @@
       "kind": "prime_chunk",
       "order": 6,
       "source_path": "project_sources/agent_runtime/behavior_modules/prime/prime.chunk.06.md",
-      "sha256": "e471c941a888ae068d82b903621ef0d3b899ce2f2e70ded05ceac0ea5e4dd64d",
+      "sha256": "554dc50869ca7d28efeed8526585e82c192ab3de23473d3abb7e3e66a51dbf55",
       "projections": {
         "gemini_dcoir_agent": {
           "output_path": "project_sources/gemini/bundle_source/01_GEMINI_AGENT_BUILD/prime_agent_chunks/Prime_Agent_Functional_Chunk_06_Zero_Result_Retrieval_Misses_And_Web_Intel.md.txt",
           "projection_mode": "byte_identity",
-          "sha256": "e471c941a888ae068d82b903621ef0d3b899ce2f2e70ded05ceac0ea5e4dd64d"
+          "sha256": "554dc50869ca7d28efeed8526585e82c192ab3de23473d3abb7e3e66a51dbf55"
         }
       }
     },
@@ -332,12 +332,12 @@
       "kind": "specialist",
       "order": 2,
       "source_path": "project_sources/agent_runtime/behavior_modules/specialists/sub_agent.02.md",
-      "sha256": "120c57c1464db6f7c17d87995f5dd22fa148a8c4e335c144b960b81550628da1",
+      "sha256": "c73c442bcb73c58c3b47d761583d591ba8f2b15c8e1f3ff1eba87dfec417bb49",
       "projections": {
         "gemini_dcoir_agent": {
           "output_path": "project_sources/gemini/bundle_source/01_GEMINI_AGENT_BUILD/Sub_Agent_02_Environment_and_Coverage_Mapper.md.txt",
           "projection_mode": "byte_identity",
-          "sha256": "120c57c1464db6f7c17d87995f5dd22fa148a8c4e335c144b960b81550628da1"
+          "sha256": "c73c442bcb73c58c3b47d761583d591ba8f2b15c8e1f3ff1eba87dfec417bb49"
         }
       }
     },
@@ -374,12 +374,12 @@
       "kind": "specialist",
       "order": 5,
       "source_path": "project_sources/agent_runtime/behavior_modules/specialists/sub_agent.05.md",
-      "sha256": "e652f2d2d507e125a0b2b791ea59120c455de04c3b27467e4ed21c890df7315e",
+      "sha256": "25579e3d4961fb61e88b42ff918d677d94e825ec024ab1275706cac11237a7e9",
       "projections": {
         "gemini_dcoir_agent": {
           "output_path": "project_sources/gemini/bundle_source/01_GEMINI_AGENT_BUILD/Sub_Agent_05_Query_Planner_and_Syntax_Guard.md.txt",
           "projection_mode": "byte_identity",
-          "sha256": "e652f2d2d507e125a0b2b791ea59120c455de04c3b27467e4ed21c890df7315e"
+          "sha256": "25579e3d4961fb61e88b42ff918d677d94e825ec024ab1275706cac11237a7e9"
         }
       }
     },
@@ -444,12 +444,12 @@
       "kind": "specialist",
       "order": 10,
       "source_path": "project_sources/agent_runtime/behavior_modules/specialists/sub_agent.10.md",
-      "sha256": "c56987316a18ef5d879b28edee1214581420e9dbe7d09151aa0e4701e9e2ddad",
+      "sha256": "d06a6f06c8893ed01fce1822f5a4f1ed2994e3ffdbe70711c6c1d5fbd9176d8c",
       "projections": {
         "gemini_dcoir_agent": {
           "output_path": "project_sources/gemini/bundle_source/01_GEMINI_AGENT_BUILD/Sub_Agent_10_Output_Contract_Consistency_Guard_and_Report_Composer.md.txt",
           "projection_mode": "byte_identity",
-          "sha256": "c56987316a18ef5d879b28edee1214581420e9dbe7d09151aa0e4701e9e2ddad"
+          "sha256": "d06a6f06c8893ed01fce1822f5a4f1ed2994e3ffdbe70711c6c1d5fbd9176d8c"
         }
       }
     },

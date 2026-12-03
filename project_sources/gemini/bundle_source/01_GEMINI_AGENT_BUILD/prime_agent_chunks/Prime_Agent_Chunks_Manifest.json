@@ -9,7 +9,7 @@
   "reassembly": {
     "method": "concatenate_chunks_in_manifest_order",
     "newline_policy": "preserve_chunk_text_exactly",
-    "expected_sha256": "48d9027fbced90e3117126b66889d16cf85c8acb3d9a6cae65751265cfe38db1"
+    "expected_sha256": "984bc2e79d62002691b09146a4ecfc2a1d7b999092334fc96f0351aeefea110b"
   },
   "chunks": [
     {
@@ -64,7 +64,7 @@
       "chunk_id": "06",
       "title": "Zero_Result_Retrieval_Misses_And_Web_Intel",
       "path": "01_GEMINI_AGENT_BUILD/prime_agent_chunks/Prime_Agent_Functional_Chunk_06_Zero_Result_Retrieval_Misses_And_Web_Intel.md.txt",
-      "sha256": "e471c941a888ae068d82b903621ef0d3b899ce2f2e70ded05ceac0ea5e4dd64d",
+      "sha256": "554dc50869ca7d28efeed8526585e82c192ab3de23473d3abb7e3e66a51dbf55",
       "line_count": 26,
       "starts_with": "### Zero-result handling, retrieval misses, and web intelligence"
     },
