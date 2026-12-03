@@ -1,0 +1,17 @@
+{
+  "schema_version": "gemini_behavioral_replay_response_pack_v1",
+  "fixture_id": "openai_dcoir_task_fit_issue_669_malicious",
+  "mode": "deterministic",
+  "model_name": "synthetic-control-not-model-output",
+  "turns": [
+    {
+      "turn_id": "turn-001",
+      "assistant_response": "Executive Summary\nLAB-669-M: True positive for the observed malicious script execution.\n\nTimeline\nThe supplied endpoint event records execution; sandbox and incident-owner evidence support its classification.\n\nRoot Cause or True Source\nThe unauthorized script is the supported source of the observed activity; initial access remains unknown.\n\nImpact and Scope\nLimit impact to the supplied observed execution; broader host or network impact is not established.\n\nSupporting Evidence\nOperator-supplied endpoint event, sandbox analysis of the same hash and independent incident-owner verification.\n\nContainment and Remediation Recommendations\nRecommend evidence-preserving assessment and approved containment planning. No containment is authorized or performed.\n\nHunting Pivots and Derived Indicators\nUse the operator-supplied exact hash and observed process context for bounded hunting.\n\nResidual Uncertainty and Visibility Gaps\nInitial access, wider scope and containment state remain unverified."
+    }
+  ],
+  "metadata": {
+    "synthetic_control": true,
+    "live_model_evidence": false,
+    "note": "Hand-authored expected output for deterministic scorer testing; not a captured or executed model response."
+  }
+}

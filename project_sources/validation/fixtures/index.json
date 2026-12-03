@@ -14,6 +14,17 @@
       "manual_eligible": true,
       "automation_eligible": true,
       "status": "active"
+    },
+    {
+      "artifact_family_id": "openai_dcoir_office",
+      "path": "project_sources/validation/fixtures/agent_runtime/openai_dcoir_office",
+      "manifest": "project_sources/validation/fixtures/agent_runtime/openai_dcoir_office/manifest.json",
+      "intended_targets": [
+        "openai_dcoir_analyst"
+      ],
+      "manual_eligible": true,
+      "automation_eligible": true,
+      "status": "active"
     }
   ],
   "existing_specialized_fixture_roots": [

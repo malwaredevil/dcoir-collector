@@ -9,47 +9,7 @@ function Get-RepoRelativePath([string]$fullPath) {
   return $fullPath.Replace('\', '/')
 }
 
-function ConvertTo-MarkdownTableCell([object]$value) {
-  if ($null -eq $value) {
-    return ''
-  }
-  $text = [string]$value
-  $text = $text -replace "`r?`n", ' '
-  $text = $text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;')
-  $text = $text.Replace('|', '&#124;').Replace('`', '&#96;')
-  return $text
-}
-
-function Resolve-CollectorReportPath([string]$pathValue, [string]$label, [string]$expectedSuffix) {
-  if ([string]::IsNullOrWhiteSpace($pathValue)) {
-    throw "$label output path is required."
-  }
-  $rawNormalized = $pathValue.Replace('\', '/')
-  if ($rawNormalized -match '[\x00-\x1F\x7F]') {
-    throw "$label output path must not contain control characters: $pathValue"
-  }
-  $normalized = $rawNormalized.Trim()
-  if ($normalized.StartsWith('/') -or $normalized -match '^[A-Za-z]:') {
-    throw "$label output path must be repo-relative: $pathValue"
-  }
-  if ($normalized -match '(^|/)\.\.($|/)') {
-    throw "$label output path must not contain traversal: $pathValue"
-  }
-  if (-not $normalized.StartsWith('project_sources/collector/', [System.StringComparison]::Ordinal)) {
-    throw "$label output path must stay under project_sources/collector/: $pathValue"
-  }
-  if (-not $normalized.EndsWith($expectedSuffix, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "$label output path must end with ${expectedSuffix}: $pathValue"
-  }
-  $resolved = [System.IO.Path]::GetFullPath((Join-Path -Path (Get-Location).Path -ChildPath $normalized))
-  if (-not $resolved.StartsWith($repoRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "$label output path resolves outside the repository: $pathValue"
-  }
-  return [pscustomobject]@{
-    FullPath     = $resolved
-    RelativePath = $normalized
-  }
-}
+. (Join-Path -Path $PSScriptRoot -ChildPath 'DuplicateFunctionCheck.Paths.ps1')
 
 $jsonOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_JSON 'JSON' '.json'
 $markdownOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_MARKDOWN 'Markdown' '.md'
@@ -57,17 +17,17 @@ if ($jsonOutput.RelativePath -eq $markdownOutput.RelativePath) {
   throw 'Duplicate-function JSON and Markdown outputs must be different paths.'
 }
 
-# Discover collector PS1 source files (same set as PSScriptAnalyzer).
+# Discover the exact runtime wrapper and the 44-file validation scan set.
+# The PowerShell AST helper is the only owner of the collector part list.
 $sourceFiles = [System.Collections.Generic.List[string]]::new()
 $collectorPs1 = 'project_sources/collector/source/DCOIR_Collector.ps1'
-if (Test-Path -LiteralPath $collectorPs1) {
-  $sourceFiles.Add((Resolve-Path -LiteralPath $collectorPs1).Path)
+if (-not (Test-Path -LiteralPath $collectorPs1 -PathType Leaf)) {
+  throw "Collector wrapper is missing: $collectorPs1"
 }
-$partsDir = 'project_sources/collector/source/parts'
-if (Test-Path -LiteralPath $partsDir -PathType Container) {
-  foreach ($f in Get-ChildItem -LiteralPath $partsDir -Filter '*.ps1' -Recurse) {
-    $sourceFiles.Add($f.FullName)
-  }
+$sourceFiles.Add((Resolve-Path -LiteralPath $collectorPs1).Path)
+. (Join-Path (Get-Location).Path '.github/scripts/Get-CollectorSourcePartFiles.ps1')
+foreach ($filePath in @(Get-CollectorSourcePartFiles -RepositoryRoot (Get-Location).Path -ForValidation)) {
+  $sourceFiles.Add($filePath)
 }
 $sourceFiles = @($sourceFiles | Select-Object -Unique)
 if ($sourceFiles.Count -eq 0) {
@@ -168,10 +128,9 @@ $report = [ordered]@{
   }
 }
 
-$jsonDir = Split-Path -Parent $jsonOutput.FullPath
-if ($jsonDir -and -not (Test-Path -LiteralPath $jsonDir)) {
-  New-Item -ItemType Directory -Force -Path $jsonDir | Out-Null
-}
+$jsonOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_JSON 'JSON' '.json'
+$null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($jsonOutput.FullPath))
+$jsonOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_JSON 'JSON' '.json'
 $report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $jsonOutput.FullPath -Encoding utf8
 
 $markdownLines = [System.Collections.Generic.List[string]]::new()
@@ -223,10 +182,9 @@ if ($duplicates.Count -gt 0) {
   $markdownLines.Add('')
 }
 
-$markdownDir = Split-Path -Parent $markdownOutput.FullPath
-if ($markdownDir -and -not (Test-Path -LiteralPath $markdownDir)) {
-  New-Item -ItemType Directory -Force -Path $markdownDir | Out-Null
-}
+$markdownOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_MARKDOWN 'Markdown' '.md'
+$null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($markdownOutput.FullPath))
+$markdownOutput = Resolve-CollectorReportPath $env:DUPLICATE_FUNCTION_OUTPUT_MARKDOWN 'Markdown' '.md'
 ($markdownLines -join [Environment]::NewLine) + [Environment]::NewLine |
   Set-Content -LiteralPath $markdownOutput.FullPath -Encoding utf8
 
@@ -268,10 +226,5 @@ foreach ($entry in $duplicates) {
 
 Write-Host "$($duplicates.Count) duplicate function name(s) found across $($sourceFiles.Count) file(s)."
 
-if ($env:FAIL_ON_DUPLICATES -ne 'false') {
-  Write-Error 'Duplicate function definitions found. Resolve overrides before merging.'
-  exit 1
-} else {
-  Write-Warning 'Duplicate function definitions found (fail-on-duplicates=false; not blocking).'
-  exit 0
-}
+Write-Warning 'Duplicate function definitions found; the central static analysis validation gate enforces blocking policy.'
+exit 0

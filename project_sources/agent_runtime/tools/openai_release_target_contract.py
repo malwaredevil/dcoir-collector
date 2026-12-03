@@ -80,6 +80,12 @@ def bind_release_targets(
             for capability in CAPABILITY_KEYS:
                 if capabilities[capability] is not False:
                     errors.append(f'{target_id} source unsupported capability must be false: {capability}')
+        runtime_dependent = source_target.get('runtime_dependent_capabilities')
+        expected_runtime_dependent = (
+            ['code_interpreter_data_analysis'] if target_id == 'openai_dcoir_analyst' else []
+        )
+        if runtime_dependent != expected_runtime_dependent:
+            errors.append(f'{target_id} runtime-dependent capability policy drift')
         model = source_target.get('runtime_model')
         if (
             not isinstance(model, str) or not model.strip()
@@ -116,6 +122,8 @@ def bind_release_targets(
         ]
         if source_group_ids != group_ids:
             errors.append(f'{target_id} cross-manifest Knowledge projection group drift')
-        specs.append({**target, 'runtime_model': model, 'knowledge_count': count, 'knowledge_file_ceiling': policy_limit})
+        specs.append({**target, 'runtime_model': model, 'knowledge_count': count,
+                      'knowledge_file_ceiling': policy_limit,
+                      'runtime_dependent_capabilities': tuple(expected_runtime_dependent)})
 
     return tuple(specs) if not errors and len(specs) == len(target_templates) else ()

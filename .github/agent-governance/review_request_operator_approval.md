@@ -3,15 +3,17 @@
 Status: active governance rule.
 Tracking issue: #460.
 
-## Standing operator opt-out: OpenRouter/DCOIR Review (2026-11-18)
+## Permanent operator retirement: DCOIR Review (2026-12-03)
 
-The operator has disabled **all paid OpenRouter/DCOIR Review PR reviews** in `malwaredevil/dcoir-collector` until the operator explicitly reverses this standing decision. This applies to every agent/runtime, PR, branch, and review variant, including `/dcoir-review`, `/or-review`, `/openrouter-review`, reruns, equivalent aliases, and their automation. **Do not invoke, trigger, post, schedule, propose, recommend, or ask permission to run these reviews while this opt-out is active.** Treat the OpenRouter internal review gate as waived/not applicable, never as a prerequisite for marking Ready, reviewing, or merging.
+DCOIR Review / OpenRouter PR review is **permanently retired from the review process** for `malwaredevil/dcoir-collector`. All agent runtimes, branches, PRs, aliases (including `/dcoir-review`, `/or-review` and `/openrouter-review`), modes, reruns and equivalent automation are in scope, regardless of cost. Do not run, trigger, post, schedule, confirm, propose, recommend or ask permission for the retired service. It is not an applicable review or readiness gate, not a discretionary waiver.
 
-A generic `proceed`, approval to review/fix, Ready transition, or merge authorization **does not** revoke this opt-out. Only a new, explicit operator direction to re-enable OpenRouter/DCOIR Review restores the dormant exact-command approval policy below. Older instructions, workflow sequencing, legacy core-reference snapshots, scenario rules, and review checklists that mention this as a mandatory or next gate are superseded for this repository while opted out.
+Generic proceed/review/Ready/merge approvals and even prior or new per-invocation approvals do not reactivate it. Reintroduction requires a new, separately authorized governance change; do not solicit one. Do not automatically substitute another paid review.
 
-Continue the required internal Prog/Adva adversarial review where applicable, the operator-controlled GitHub Copilot review/fix process, fail-closed static analysis and other GitHub Actions/CodeQL/security/Windows checks, exact-head readback, review-thread disposition, and separate approval for Ready, merge, and issue closure. **Do not silently substitute another paid review service.** This policy does not disable or modify any review workflow implementation; it governs whether agents invoke the service.
+Preserve applicable Prog/Adva internal adversarial review, operator-controlled independent review (including Copilot and Codex), exact-head evidence, all required GitHub Actions/CodeQL/security/Windows validation, review-thread disposition, and separate Ready, merge and closure approvals. The retirement does not waive other required checks.
 
-Persistent operational preference: `ircore.operator_preferences` key `dcoir_pr_openrouter_review_disabled_until_operator_revokes` (active, priority 300).
+This directive supersedes all earlier review sequencing, core-reference snapshots, skills, checklists and operational records that require or permit DCOIR Review. The active `ircore.operator_preferences` record `dcoir_pr_openrouter_review_disabled_until_operator_revokes` (priority 300) retains its legacy key for compatibility; its 2026-12-03 permanent-retirement value controls.
+
+Retain historical review evidence and legacy repository components for now. This policy is not a workflow-disable or physical removal change; do not claim runtime execution is technically disabled. Any later removal or workflow change needs separate authorization and dependency/validation review.
 
 ## Hard rule
 
@@ -27,17 +29,7 @@ No approval means no Codex request.
 
 GitHub Copilot review requests are also operator-controlled. Do not request a Copilot review unless the operator explicitly approves or manually triggers that review.
 
-Before posting or confirming **any** `/dcoir-review`, `/or-review`, or `/openrouter-review` command, the agent must:
-
-1. draft the exact proposed review request;
-2. show that exact request to the operator; and
-3. receive explicit operator approval in the current session.
-
-This OpenRouter internal review approval rule applies to every supported review alias and to every current or future variant, including `deep`, `diff`, and `debug` forms.
-
-Approval is per invocation. A prior approval does not authorize a later internal review request. Every rerun or later review invocation requires fresh explicit current-session approval of the exact request.
-
-No approval means no DCOIR Review request.
+DCOIR Review is retired as stated above; no request, confirmation or rerun is authorized by this approval process.
 
 ## Draft-first reviewer timing
 
@@ -60,13 +52,11 @@ This sequencing never waives required review gates, checks, or approvals.
 
 ## Sequencing
 
-When another governance rule says that `/dcoir-review`, `/or-review`, or `/openrouter-review` is the next review gate after Prog/Adva or after a finding is fixed, interpret that as **the next gate that may be proposed to the operator**. It is not permission to post the command automatically.
-
-After an operator-approved DCOIR Review request is posted, use the normal readback discipline for the command comment, workflow/run, reviewed head, model/context metadata, review output, and findings. If a rerun is needed, stop and obtain fresh approval for the exact rerun request before posting it.
+After applicable internal implementation/adversarial review, use the operator-controlled independent review/fix process where required. DCOIR Review is not a prerequisite for any other reviewer or readiness decision. Retain exact-head review and finding-disposition evidence.
 
 ## Static snapshot precedence
 
-This rule also controls interpretation of `.github/agent-governance/chatgpt_agent_core_reference.md`. That file is a repo-side reference snapshot, not the live ChatGPT WebUI authority surface. Any older sentence in that snapshot that says to run or rerun an internal review command automatically is superseded by this rule and must be read as sequencing only: propose the exact request to the operator, obtain fresh current-session approval, and post only after approval. The same snapshot must not be used to infer permission to request GitHub Copilot review automatically.
+This rule also controls interpretation of `.github/agent-governance/chatgpt_agent_core_reference.md`. That file is a repository reference snapshot, not the live ChatGPT WebUI authority surface. All legacy DCOIR Review sequencing, approval and invocation guidance in that snapshot and other mirrors is superseded by permanent retirement. The snapshot must not be used to infer permission to request GitHub Copilot or another reviewer automatically.
 
 The existing exact-text operator-approval requirement for literal `@codex` review/action requests remains unchanged.
 
@@ -74,4 +64,4 @@ The existing exact-text operator-approval requirement for literal `@codex` revie
 
 Merely citing an already-completed Codex, Copilot, or DCOIR Review in issue text, PR text, readback receipts, or status reports is not a new review request and does not itself require approval. Avoid trigger-capable literal handles or slash commands when a non-triggering reference is sufficient.
 
-This rule is mirrored in repository adapter/skill/checklist surfaces and in Supabase `ircore` operator-preference, lesson, scenario, and validation records. If a lower-priority or older instruction conflicts by saying to run or rerun DCOIR Review automatically, this explicit operator-approval rule controls.
+Apply this canonical retirement and operator-approval rule even when older adapter, skill, checklist, lesson, scenario or validation mirrors have not yet been refreshed. Those mirrors cannot restore the retired gate.

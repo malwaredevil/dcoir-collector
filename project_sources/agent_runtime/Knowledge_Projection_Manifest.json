@@ -7,7 +7,7 @@
     "project_sources/agent_runtime/knowledge_modules"
   ],
   "generated_root": "project_sources/agent_runtime/generated/knowledge",
-  "expected_canonical_source_count": 28,
+  "expected_canonical_source_count": 30,
   "expected_projection_source_count": 1,
   "strict_file_count_ceiling": 20,
   "targets": {
@@ -19,7 +19,7 @@
     "openai_dcoir_analyst": {
       "mode": "consolidated_projection",
       "target_manifest_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "expected_projection_count": 7,
+      "expected_projection_count": 9,
       "projection_groups": [
         {
           "id": "dcoir_core",
@@ -55,6 +55,16 @@
           "id": "dcoir_osquery_reference",
           "order": 6,
           "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/07-dcoir-osquery-reference.md"
+        },
+        {
+          "id": "dcoir_authoring",
+          "order": 7,
+          "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md"
+        },
+        {
+          "id": "dcoir_web",
+          "order": 8,
+          "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md"
         }
       ]
     },

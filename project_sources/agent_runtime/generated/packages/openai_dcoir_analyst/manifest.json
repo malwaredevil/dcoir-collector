@@ -259,7 +259,7 @@
   ],
   "behavior_coverage_count": 30,
   "behavior_source_snapshot_sha256": "eb1da8556387aa0bd95676451482ec4488b0be0df133156369d1f78fe1fea573",
-  "behavioral_case_count": 22,
+  "behavioral_case_count": 36,
   "behavioral_case_ids": [
     "elastic_alert_triage",
     "missing_evidence_readiness",
@@ -282,27 +282,41 @@
     "benign_conclusion_schema",
     "malicious_conclusion_schema",
     "unresolved_conclusion_schema",
-    "complete_collector_operator_procedure"
+    "complete_collector_operator_procedure",
+    "general_nontriage_keyword_boundary",
+    "general_query_or_file_help",
+    "general_capability_audit",
+    "same_case_followup",
+    "interim_and_fact_only",
+    "task_fit_tables",
+    "conversation_mode_transition",
+    "ambiguous_or_injected_case",
+    "artifact_delivery_gate",
+    "artifact_no_tool_or_validation_failure",
+    "artifact_visual_fidelity",
+    "artifact_untrusted_paths_and_cells",
+    "artifact_copy_on_write_and_code",
+    "artifact_interim_case"
   ],
   "description_character_ceiling": 300,
   "description_character_count": 188,
   "direct_target_edits_require_reverse_reconciliation": true,
   "generated_files": [
     {
-      "bytes": 7872,
+      "bytes": 7957,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/Instructions.md",
-      "sha256": "c10bacb63ae4c26d70b1bd654337ef68baf971837bd6b19946bf4d91fd274fd0"
+      "sha256": "adc8eda82bd2cf9d8f8165da6fc23eeed34c1de604bce4729bb1793fd98aa1f8"
     },
     {
-      "bytes": 3218,
+      "bytes": 3772,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json",
-      "sha256": "01469da391515ab99edb3c0f9ffa2fd9c4bd7edb931f64c0ec3ec52e1d2cee84"
+      "sha256": "27ed10e99f8eda0768e20e271a15b11441dd7f6cb32634b0dfc5a9300842b1fe"
     }
   ],
   "generated_outputs_are_canonical": false,
   "instruction_character_ceiling": 8000,
-  "instruction_character_count": 7872,
-  "knowledge_file_count": 7,
+  "instruction_character_count": 7957,
+  "knowledge_file_count": 9,
   "knowledge_files": [
     {
       "bytes": 14200,
@@ -352,13 +366,27 @@
       "order": 6,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/07-dcoir-osquery-reference.md",
       "sha256": "2f1f80f77395650cc19e247551e3ef2d38bfdf799c2cbdfa743d54598981102b"
+    },
+    {
+      "bytes": 21952,
+      "id": "dcoir_authoring",
+      "order": 7,
+      "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md",
+      "sha256": "98ecf3c131796d2977d0d15362e79e361ffacb90ef8d4fdd38650a2e5e7fe9b2"
+    },
+    {
+      "bytes": 14920,
+      "id": "dcoir_web",
+      "order": 8,
+      "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md",
+      "sha256": "027d4502f2eefb0c02516040672ef681dfe1d188ac96ef273ef2428311875f87"
     }
   ],
   "live_webui_validation_performed": false,
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_dcoir_package.v1",
   "source_base_commit": "bd69c7a5e5f236e03774a0aedf93a3d818650d81",
-  "source_contract_sha256": "fb798c2c9e694a2993a9c79e9dc842f7aadb0d371c0595c75fa4da1aa2610fe9",
+  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
   "source_contracts": {
     "behavior_module_manifest": {
       "path": "project_sources/agent_runtime/Behavior_Module_Manifest.json",
@@ -366,23 +394,23 @@
     },
     "behavioral_cases": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst/Behavioral_Contract_Cases.json",
-      "sha256": "adfd891a93d7538b5b7fdf03d5ea089021f7bbf995b8994e924dc06d93dafe6d"
+      "sha256": "153b8932aac3995956a20e1274820f126e1c221265673d5c179de6589fc82360"
     },
     "canonical_instructions_source": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst/Instructions.md",
-      "sha256": "c10bacb63ae4c26d70b1bd654337ef68baf971837bd6b19946bf4d91fd274fd0"
+      "sha256": "adc8eda82bd2cf9d8f8165da6fc23eeed34c1de604bce4729bb1793fd98aa1f8"
     },
     "knowledge_projection_manifest": {
       "path": "project_sources/agent_runtime/Knowledge_Projection_Manifest.json",
-      "sha256": "0231ebbdd3c036bc59690a75b0aacc39075b1a986bf36193ed75deb90ccfe535"
+      "sha256": "46bc395ca747d40692357f2e01371c5bdd1adae098636e0f6fd2eedb17017358"
     },
     "knowledge_target_manifest": {
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "sha256": "dcd0de43cd32b9412435b0b20fa64d8136bf94dd4c942d0470dc0f9ee2586598"
+      "sha256": "54424d10b87091ec23b8b3f5e4614516a38b8377a7e8252108debdddb1aca7d2"
     },
     "source_contract": {
       "path": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-      "sha256": "fb798c2c9e694a2993a9c79e9dc842f7aadb0d371c0595c75fa4da1aa2610fe9"
+      "sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c"
     }
   },
   "strict_knowledge_file_ceiling": 20,

@@ -21,17 +21,18 @@ if SPEC is None or SPEC.loader is None:
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
-MANIFEST_REL = Path(
-    'project_sources/agent_runtime/provider_adapters/'
-    'openai_dcoir_analyst/Adapter_Manifest.json'
-)
+RUNTIME_REL = Path('project_sources/agent_runtime')
+ADAPTER_REL = RUNTIME_REL / 'provider_adapters/openai_dcoir_analyst'
+MANIFEST_REL = ADAPTER_REL / 'Adapter_Manifest.json'
+GENERATED_REL = RUNTIME_REL / 'generated/packages/openai_dcoir_analyst'
+KNOWLEDGE_REL = RUNTIME_REL / 'generated/knowledge/openai_dcoir_analyst'
 COPY_PATHS = (
-    Path('project_sources/agent_runtime/Shared_Agent_Source_Manifest.json'),
-    Path('project_sources/agent_runtime/Behavior_Module_Manifest.json'),
-    Path('project_sources/agent_runtime/Knowledge_Projection_Manifest.json'),
-    Path('project_sources/agent_runtime/behavior_modules'),
-    Path('project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst'),
-    Path('project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst'),
+    RUNTIME_REL / 'Shared_Agent_Source_Manifest.json',
+    RUNTIME_REL / 'Behavior_Module_Manifest.json',
+    RUNTIME_REL / 'Knowledge_Projection_Manifest.json',
+    RUNTIME_REL / 'behavior_modules',
+    ADAPTER_REL,
+    KNOWLEDGE_REL,
 )
 
 
@@ -43,7 +44,15 @@ def _write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
+from openai_dcoir_instruction_case_checks import OpenAIDCOIRInstructionCaseChecks
+
+
+from openai_dcoir_artifact_reference_checks import OpenAIDCOIRArtifactReferenceChecks
+from openai_dcoir_docx_checks import OpenAIDCOIRDocxChecks
+from openai_dcoir_office_structural_checks import OpenAIDCOIROfficeStructuralChecks
+
+
+class OpenAIDCOIRBuildSelfTest(OpenAIDCOIROfficeStructuralChecks, OpenAIDCOIRDocxChecks, OpenAIDCOIRArtifactReferenceChecks, OpenAIDCOIRInstructionCaseChecks, unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.repo = Path(self.temp.name)
@@ -56,6 +65,7 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
             else:
                 shutil.copy2(source, target)
         self.manifest_path = self.repo / MANIFEST_REL
+        self.instructions_path = self.manifest_path.with_name('Instructions.md')
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -80,24 +90,20 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertTrue(report['success'])
         self.assertEqual(30, report['behavior_coverage_count'])
-        self.assertEqual(22, report['behavioral_case_count'])
-        self.assertEqual(7, report['knowledge_file_count'])
+        self.assertEqual(36, report['behavioral_case_count'])
+        self.assertEqual(9, report['knowledge_file_count'])
         self.assertEqual(3, report['generated_file_count'])
 
     def test_repeated_materialization_is_deterministic(self) -> None:
         self.materialize_valid()
-        generated = self.repo / (
-            'project_sources/agent_runtime/generated/packages/openai_dcoir_analyst'
-        )
+        generated = self.repo / GENERATED_REL
         first = {path.name: path.read_bytes() for path in generated.iterdir()}
         self.materialize_valid()
         second = {path.name: path.read_bytes() for path in generated.iterdir()}
         self.assertEqual(first, second)
 
     def test_behavior_source_drift_fails(self) -> None:
-        path = self.repo / (
-            'project_sources/agent_runtime/behavior_modules/prime/prime.chunk.00.md'
-        )
+        path = self.repo / RUNTIME_REL / 'behavior_modules/prime/prime.chunk.00.md'
         path.write_text(path.read_text(encoding='utf-8') + '\ndrift\n', encoding='utf-8')
         self.assert_error_contains('Behavior source hash drift', check=False)
         self.assert_error_contains('Behavior source snapshot drift', check=False)
@@ -117,9 +123,7 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
         self.assert_error_contains('Behavior coverage must exactly match', check=False)
 
     def test_behavior_disposition_owner_drift_fails(self) -> None:
-        source_path = self.repo / (
-            'project_sources/agent_runtime/Shared_Agent_Source_Manifest.json'
-        )
+        source_path = self.repo / RUNTIME_REL / 'Shared_Agent_Source_Manifest.json'
         source = _read_json(source_path)
         disposition = source['behavior_items'][0]['target_dispositions'][
             'openai_dcoir_analyst'
@@ -129,9 +133,7 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
         self.assert_error_contains('disposition owner drift', check=False)
 
     def test_behavior_disposition_output_drift_fails(self) -> None:
-        source_path = self.repo / (
-            'project_sources/agent_runtime/Shared_Agent_Source_Manifest.json'
-        )
+        source_path = self.repo / RUNTIME_REL / 'Shared_Agent_Source_Manifest.json'
         source = _read_json(source_path)
         disposition = source['behavior_items'][0]['target_dispositions'][
             'openai_dcoir_analyst'
@@ -152,33 +154,8 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
         _write_json(self.manifest_path, manifest)
         self.assert_error_contains('exactly the governed keys', check=False)
 
-    def test_missing_behavioral_marker_fails(self) -> None:
-        path = self.repo / (
-            'project_sources/agent_runtime/provider_adapters/'
-            'openai_dcoir_analyst/Instructions.md'
-        )
-        path.write_text(
-            path.read_text(encoding='utf-8').replace('bounded absence', 'empty result'),
-            encoding='utf-8',
-        )
-        self.assert_error_contains('zero_result missing Instructions marker', check=False)
-
-    def test_missing_action_state_marker_fails(self) -> None:
-        path = self.repo / (
-            'project_sources/agent_runtime/provider_adapters/'
-            'openai_dcoir_analyst/Instructions.md'
-        )
-        path.write_text(
-            path.read_text(encoding='utf-8').replace('planned action:', 'planned:'),
-            encoding='utf-8',
-        )
-        self.assert_error_contains('required static contract marker', check=False)
-
     def test_provider_topology_leak_fails(self) -> None:
-        path = self.repo / (
-            'project_sources/agent_runtime/provider_adapters/'
-            'openai_dcoir_analyst/Instructions.md'
-        )
+        path = self.instructions_path
         path.write_text(
             path.read_text(encoding='utf-8') + '\nYou are the Prime Agent.\n',
             encoding='utf-8',
@@ -186,28 +163,19 @@ class OpenAIDCOIRBuildSelfTest(unittest.TestCase):
         self.assert_error_contains('Provider-topology leakage', check=False)
 
     def test_knowledge_projection_drift_fails(self) -> None:
-        path = self.repo / (
-            'project_sources/agent_runtime/generated/knowledge/'
-            'openai_dcoir_analyst/01-dcoir-core.md'
-        )
+        path = self.repo / KNOWLEDGE_REL / '01-dcoir-core.md'
         path.write_bytes(path.read_bytes() + b'drift')
         self.assert_error_contains('Knowledge projection drift', check=False)
 
     def test_generated_instruction_drift_fails(self) -> None:
         self.materialize_valid()
-        path = self.repo / (
-            'project_sources/agent_runtime/generated/packages/'
-            'openai_dcoir_analyst/Instructions.md'
-        )
+        path = self.repo / GENERATED_REL / 'Instructions.md'
         path.write_bytes(path.read_bytes() + b'drift')
         self.assert_error_contains('Generated package drift')
 
     def test_stale_generated_file_fails(self) -> None:
         self.materialize_valid()
-        path = self.repo / (
-            'project_sources/agent_runtime/generated/packages/'
-            'openai_dcoir_analyst/stale.txt'
-        )
+        path = self.repo / GENERATED_REL / 'stale.txt'
         path.write_text('stale', encoding='utf-8')
         self.assert_error_contains('Stale generated package files')
 

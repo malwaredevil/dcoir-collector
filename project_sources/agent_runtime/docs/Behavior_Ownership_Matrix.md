@@ -215,6 +215,11 @@ All behavior rows require a source map and a reverse-reconciliation path. Genera
 
 The four Gemini-specific knowledge documents are deliberately classified: three are maintainer-only and one has a split disposition. They remain Gemini attachments until a later validated packaging change says otherwise.
 
+<!-- contract-knowledge-id:knowledge.openai_dcoir.artifact_authoring -->
+| `knowledge.openai_dcoir.artifact_authoring` | `knowledge/openai_dcoir_analyst/Artifact_Authoring_Guide.md` | runtime_reference | excluded | `dcoir_authoring` | `excluded` | Preserve ordered source boundary and SHA-256; Target-specific file-authoring reference; preserve exact source boundaries and evidence/safety gates. |
+<!-- contract-knowledge-id:knowledge.openai_dcoir.web_research -->
+| `knowledge.openai_dcoir.web_research` | `knowledge/openai_dcoir_analyst/Web_Research_Guide.md` | runtime_reference | excluded | `dcoir_web` | `excluded` | Preserve ordered source boundary and SHA-256; DCOIR-only conditional public-web reference; no other target or case-data egress authority. |
+
 ## Stale Behavioral Authority References
 
 | Stable id | Missing path | Status | Replacement authority | Runtime action |

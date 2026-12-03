@@ -4,126 +4,126 @@
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "16ea6e1de89ce04db6f36b6ae3b4355046579b73cafc654f532c8d2f0878057d",
+      "fingerprint": "93e310e2833bf2316f101a791f60782ed0de5b74997bf6f09b413c03a1f022f5",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 257. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "247a4e59a784798e029556e4af6e40783f5e848502770494aa564fb33f178ed2",
+      "fingerprint": "4a1eca3a4862ce508efb8a1e2f038c828d9d134f55f320b1f1d3afc2ee23105b",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 234. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "278850f6b7a21c2ff09881497ec62afa3e055701b6afd9ddd853ecac903aea1e",
+      "fingerprint": "614f62a5ea80761bb110924dacd068b3ba6a02c8c7f080018f944882f5b8c173",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 244. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "2fa7ebcb1f6825df82de242f54ac6ed9710626925c80502360895e68b504f954",
+      "fingerprint": "142727b8e32449770862fca6346fa4c6e46a95b006d7782f1498b5d3b1aed8f3",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 264. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "33647a30d8fb16367c09a0a0280845875769bd220522935f2719560b8f610144",
+      "fingerprint": "4fcaf38101bc340d6402dddb6f3d9c9bb9e3851745ca08ac685475405a12168c",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 256. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "358195536216e5bf2ad6e2c503545057e7f704580fec1d6a171dc4f8d24a120e",
+      "fingerprint": "41aabc3a4d39a494aa661cb9836578c2b7d57ad86ffdbd7555abc0614ad4c416",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 259. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "4fa10003e39ca50604914de760c0a0d2134f12624f3894cfb5585bef6b015efd",
+      "fingerprint": "4b76a049a47dc127fe99b0c1fd5dee661fe524d07ad1e4700da023ccbd5ed4f5",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 239. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "54dd5c09a65dd12f4953cf0a696caada4ce5b6b276f5a2a2d927408a4955aeb0",
+      "fingerprint": "e371ae86047de4a801ada5306d98cee9401f0fa76fae50918e6fb8002d902ee9",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 233. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "5fba5a8340956084a6b1c43f7114ef5497c84073ae64ff39d28c15adc851f54e",
+      "fingerprint": "f9cdd800f86abd42572cea027394061349ec4c066b6e41de44fed10ccb73d3ef",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 242. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "61938ffc1dd32c67be445666792d0bbf8907eae7734556e2f47f2e9cc9a377b5",
+      "fingerprint": "ce2563b5f69a634039789b4f10ac74c4abb865a5e73ea30bc7f6fe19fa221ecb",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 266. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "74b7df60eeb982e7e9eaaf8601aa142e1003845e7745ce38b58952373242a86e",
+      "fingerprint": "2c5eda3ed31e52b612c618c72ce18ac106ff28a3c90f6ad6b3256f0d04e04819",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 262. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "987b36aca014d6a8c9761cc2153609c1680ace3380623364dfee20af63f319ac",
+      "fingerprint": "2b33c304caa5a431553fa13869035ac9bae51176c7edfeefb99dd97ddddc21aa",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 254. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "9b61eca9ee737da7a7e5b9d2bab82cb2f9c1b477d747ce850e60b2c28c34c053",
+      "fingerprint": "0f1fda60f6b432c9cd34a4d76076e1122553d924d3dc08dbe700566872b66bce",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 240. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "a6b7504afd9111911266551d057ba1888456c5e18b7e02d6ce26954cc40d858f",
+      "fingerprint": "4eaf9e5d77f89d38e245b76a84c74e19a5c8808ff6abc3585e29a660c9707afd",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 255. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "ab23fbc5d445d9ae6110b29ea3ca5588e96cbc488a3ccf768113efd57bf0387e",
+      "fingerprint": "be00e9ced720c08601152d300ca024ab1e230dedd8b2e3ee09b51b75f1542ccf",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 241. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "b070fbfa40507c4b579af155c9eb95dc42e2c8ffc236bfe44527f78315c34e2c",
+      "fingerprint": "ab49afb40c5a1cdf3c670507ccf6fce6247d2cd00935345604241773d0c8994b",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 250. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "be69f0c75ed2ff20ffd1b699750d0eb4f9202df758f656873f24e430cd9aebfe",
+      "fingerprint": "37b9aba43483542bc74e55df6eb5523feea217b951fa7d7399632f0704d4726d",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 238. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "c0a072b13ec4c8662a3bf238d80e9aa99d61a21a5ff073a95b986874d0289b69",
+      "fingerprint": "17f793b4a6a7e88cb0a60f10de076585a1e9b206059a75845a92e1034127f5fa",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 258. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     }

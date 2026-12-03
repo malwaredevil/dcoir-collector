@@ -1,0 +1,97 @@
+{
+  "schema_version": "openai_dcoir_office_fixture_v1",
+  "artifact_family_id": "openai_dcoir_office",
+  "intended_targets": ["openai_dcoir_analyst"],
+  "provenance": "Synthetic native-library originals from issue 665; all original package parts retained byte-for-byte, repacked with fixed ZIP timestamps and stored compression for reproducibility. No operational evidence. Binary assets are exempt from the maintained-source 15000-byte connector limit.",
+  "fixtures": {
+    "xlsx": {
+      "file": "original.xlsx",
+      "sha256": "c59d52a9a88e410c7e8b9bdef3b53ff23e85014d09130e9230404f5abc3fefd0",
+      "native_source_sha256": "43eceac8dfcb1e7e0410eebd73b5992057d3403b489f3954da8007dd46940f6e",
+      "part_count": 15,
+      "edit": {"part": "xl/worksheets/sheet1.xml", "old": "<c r=\"B2\" s=\"2\" t=\"n\"><v>2</v></c>", "new": "<c r=\"B2\" s=\"2\" t=\"n\"><v>4</v></c>"},
+      "assertions": [
+        {"part": "xl/workbook.xml", "path": ".//s:sheet", "attr": "name", "values": ["Evidence", "Summary", "Controls"]},
+        {"part": "xl/workbook.xml", "path": ".//s:sheet", "attr": "state", "values": ["visible", "visible", "hidden"]},
+        {"part": "xl/workbook.xml", "path": ".//s:definedName", "values": ["'Evidence'!$B$2", "'Evidence'!$A$1:$J$16"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B2']/s:v", "values": ["2"], "edited_values": ["4"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B3']/s:v", "values": ["5"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:f", "values": ["B2*B3", "SUM(B2:B3)"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B4']/s:f", "values": ["B2*B3"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B5']/s:f", "values": ["SUM(B2:B3)"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B4']/s:v", "values": [null]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='B5']/s:v", "values": [null]},
+        {"part": "xl/worksheets/sheet2.xml", "path": ".//s:f", "values": ["Evidence!B4"]},
+        {"part": "xl/worksheets/sheet2.xml", "path": ".//s:c[@r='B2']/s:f", "values": ["Evidence!B4"]},
+        {"part": "xl/worksheets/sheet2.xml", "path": ".//s:c[@r='B2']/s:v", "values": [null]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='A7']", "attr": "t", "values": ["inlineStr"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:c[@r='A7']/s:is/s:t", "values": ["=TEST-LITERAL"]},
+        {"part": "xl/worksheets/sheet3.xml", "path": ".//s:t", "values": ["SYNTHETIC CONTROL"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:pane", "attr": "topLeftCell", "values": ["B2"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:pane", "attr": "state", "values": ["frozen"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:dataValidation", "attr": "sqref", "values": ["B2"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:dataValidation/s:formula1", "values": ["0"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:dataValidation/s:formula2", "values": ["10"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:conditionalFormatting", "attr": "sqref", "values": ["B2:B3"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:cfRule/s:formula", "values": ["3"]},
+        {"part": "xl/worksheets/sheet1.xml", "path": ".//s:pageSetup", "attr": "orientation", "values": ["landscape"]},
+        {"part": "xl/charts/chart1.xml", "path": ".//c:ser//c:f", "values": ["'Evidence'!$A$2:$A$3", "'Evidence'!$B$2:$B$3"]},
+        {"part": "xl/drawings/drawing1.xml", "path": ".//c:chart", "attr": "r:id", "values": ["rId1"]},
+        {"part": "xl/drawings/_rels/drawing1.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["/xl/charts/chart1.xml"]}
+      ],
+      "diagnostic_baseline": {
+        "file": "diagnostic-original.xlsx",
+        "sha256": "8a9d6e43bd40eb713b27c1669d51898ff92f2b1d898d4d385b42d5a97a8d3515",
+        "part_count": 14,
+        "chart_part": "xl/drawings/charts/chart1.xml",
+        "native_chart_part": "xl/charts/chart1.xml",
+        "purpose": "Actual calculated diagnostic export inventory; never a preserved deliverable"
+      },
+      "visual_baseline": {
+        "profile": "xlsx-reviewed-raster-v1",
+        "engine": "reviewed same-renderer capture; no cross-renderer acceptance",
+        "settings": {"scale": 1.5, "headers": true, "format": "PNG", "pixel_mode": "RGB"},
+        "cached_values_only_on_diagnostic_copy": true,
+        "diagnostic_copy_template_preservation": false,
+        "sheets": {
+          "Evidence": {"range": "A1:L16", "size": [1524, 510], "allowed_regions": [[396, 60, 564, 90], [396, 120, 564, 150], [396, 150, 564, 180], [660, 60, 1342, 471]], "changed_pixels": 15746, "original_rgb_sha256": "b1097dabfe2e96fa9749ef34212d53bc891f34f764df934049290ed4c34590fb", "edited_rgb_sha256": "27a3203da9cede23d91da4b048e3311c19bee6e238bfe8516d995d8863d9d661"},
+          "Summary": {"range": "A1:B4", "size": [540, 150], "allowed_regions": [[372, 60, 540, 90]], "changed_pixels": 94, "original_rgb_sha256": "0bda87b9b9545510d38cea774e20053388151f55143956689bd98673f2ad3094", "edited_rgb_sha256": "97989217fa5d157896b932ffd6ff4734a433aad603e0ef573f367c94be6a7035"},
+          "Controls": {"range": "A1:B2", "size": [252, 90], "allowed_regions": [], "changed_pixels": 0, "original_rgb_sha256": "890c9f5e0bebec420e1139284e376411bb63a0d85c5a848c63c4ae56197baaae", "edited_rgb_sha256": "890c9f5e0bebec420e1139284e376411bb63a0d85c5a848c63c4ae56197baaae"}
+        },
+        "outside_changed_pixels": 0
+      },
+      "expected_calculation": {"original": [10, 7, 10], "edited": [20, 9, 20], "formula_cells": ["Evidence!B4", "Evidence!B5", "Summary!B2"], "requires_real_engine": true}
+    },
+    "pptx": {
+      "file": "original.pptx",
+      "sha256": "793b7c74352e8e66cc27f7c4f0cda6cdfcfb7aa18172fe830ca92a63e3012df3",
+      "native_source_sha256": "a4043a188c8354d37dfe46b249514b230eaeaf7541730c543852377142c7b733",
+      "part_count": 55,
+      "edit": {"part": "ppt/slides/slide1.xml", "old": "TEST-STATUS-OLD", "new": "TEST-STATUS-NEW"},
+      "assertions": [
+        {"part": "ppt/presentation.xml", "path": ".//p:sldId", "attr": "id", "values": ["256", "257", "258"]},
+        {"part": "ppt/presentation.xml", "path": ".//p:sldMasterId", "attr": "id", "values": ["2147483648"]},
+        {"part": "ppt/presentation.xml", "path": "p:sldSz", "attr": "cx", "values": ["12192000"]},
+        {"part": "ppt/presentation.xml", "path": "p:sldSz", "attr": "cy", "values": ["6858000"]},
+        {"part": "ppt/slides/slide1.xml", "path": ".//a:t", "values": ["Synthetic investigation briefing", "INTERIM - NOT A FINAL CASE DISPOSITION", "TEST-STATUS-OLD", "Synthetic training data only."], "edited_values": ["Synthetic investigation briefing", "INTERIM - NOT A FINAL CASE DISPOSITION", "TEST-STATUS-NEW", "Synthetic training data only."]},
+        {"part": "ppt/slides/slide1.xml", "path": ".//p:cNvPr", "attr": "name", "values": ["", "Slide title", "Disposition", "Status marker", "Fixed context"]},
+        {"part": "ppt/slides/slide2.xml", "path": ".//p:cNvPr", "attr": "name", "values": ["", "Slide title", "Evidence table", "Evidence chart"]},
+        {"part": "ppt/slides/slide2.xml", "path": ".//a:tbl//a:t", "values": ["Category", "Count", "Alpha", "7", "Beta", "3"]},
+        {"part": "ppt/slides/slide2.xml", "path": ".//c:chart", "attr": "r:id", "values": ["rId3"]},
+        {"part": "ppt/slides/slide3.xml", "path": ".//p:cNvPr", "attr": "name", "values": ["", "Slide title", "Evidence image", "Image caption"]},
+        {"part": "ppt/slides/slide3.xml", "path": ".//p:pic//a:blip", "attr": "r:embed", "values": ["rId3"]},
+        {"part": "ppt/slides/slide3.xml", "path": ".//a:t", "values": ["Synthetic evidence image", "Synthetic image; no operational evidence."]},
+        {"part": "ppt/slides/_rels/slide1.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["../slideLayouts/slideLayout6.xml", "../notesSlides/notesSlide1.xml"]},
+        {"part": "ppt/slides/_rels/slide2.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["../slideLayouts/slideLayout7.xml", "../notesSlides/notesSlide2.xml", "../charts/chart1.xml"]},
+        {"part": "ppt/slides/_rels/slide3.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["../slideLayouts/slideLayout7.xml", "../notesSlides/notesSlide3.xml", "../media/image1.png"]},
+        {"part": "ppt/notesSlides/notesSlide1.xml", "path": ".//a:t", "values": ["Synthetic notes: interim only."]},
+        {"part": "ppt/notesSlides/notesSlide2.xml", "path": ".//a:t", "values": ["Synthetic notes: chart and table."]},
+        {"part": "ppt/notesSlides/notesSlide3.xml", "path": ".//a:t", "values": ["Synthetic notes: preserve image and layout."]},
+        {"part": "ppt/charts/chart1.xml", "path": ".//c:ser//c:f", "values": ["Sheet1!$B$1", "Sheet1!$A$2:$A$3", "Sheet1!$B$2:$B$3"]},
+        {"part": "ppt/charts/chart1.xml", "path": ".//c:val//c:pt/c:v", "values": ["7", "3"]},
+        {"part": "ppt/charts/_rels/chart1.xml.rels", "path": ".//rel:Relationship", "attr": "Target", "values": ["../embeddings/Microsoft_Excel_Sheet1.xlsx"]}
+      ],
+      "visual_baseline": {"engine": "LibreOffice 25.2.3.2 / PyMuPDF 1.26.7", "dpi": 144, "allowed_slide": 1, "allowed_region_pdf_points": [42.77199935913086, 153.08084106445312, 346.77199935913086, 187.87489318847656], "unchanged_slides": [2, 3], "outside_changed_pixels": 0}
+    }
+  }
+}

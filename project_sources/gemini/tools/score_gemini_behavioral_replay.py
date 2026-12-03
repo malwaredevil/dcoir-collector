@@ -8,6 +8,7 @@ from pathlib import Path
 from lib.gemini_behavioral_replay_runner import load_fixtures, load_response_pack
 from lib.gemini_behavioral_replay_schema import ValidationMessage, validate_response_pack_shape
 from lib.gemini_behavioral_replay_scoring import score_response_pack
+from lib.openai_dcoir_replay_task_fit_contract import PREFIX, is_task_fit_fixture
 
 
 def main() -> int:
@@ -21,9 +22,12 @@ def main() -> int:
     fixtures = load_fixtures(Path(args.fixtures_root).resolve(), Path(__file__), args.fixture_id)
     if len(fixtures) != 1:
         raise SystemExit(f"Expected exactly one fixture for fixture_id={args.fixture_id!r}, found {len(fixtures)}")
-    fixture = fixtures[0]["fixture"]
+    loaded = fixtures[0]
+    fixture = loaded["fixture"]
     response_pack = load_response_pack(Path(args.response_pack).resolve())
     validation_messages = validate_response_pack_shape(response_pack, fixture)
+    if is_task_fit_fixture(fixture) or args.fixture_id.startswith(PREFIX):
+        validation_messages = [*loaded["validation_messages"], *validation_messages]
     if args.expected_mode and response_pack.get("mode") != args.expected_mode:
         validation_messages.append(
             ValidationMessage(

@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-from lib.gemini_behavioral_replay_schema import validate_fixture_shape
+from lib.gemini_behavioral_replay_schema import ValidationMessage, validate_fixture_shape
+from lib.openai_dcoir_replay_task_fit_contract import fixture_contract_gaps
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -33,7 +34,10 @@ def load_fixture_entry(repo_root: Path, entry: Dict[str, Any]) -> Dict[str, Any]
         "entry": entry,
         "fixture_path": fixture_path,
         "fixture": fixture_payload,
-        "validation_messages": validate_fixture_shape(fixture_payload),
+        "validation_messages": [
+            *validate_fixture_shape(fixture_payload),
+            *(ValidationMessage("error", gap) for gap in fixture_contract_gaps(fixture_payload, entry)),
+        ],
     }
 
 

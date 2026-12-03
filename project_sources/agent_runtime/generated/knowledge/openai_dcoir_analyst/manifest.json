@@ -1,6 +1,6 @@
 {
   "projection_contract_version": "1.0.0",
-  "projection_file_count": 7,
+  "projection_file_count": 9,
   "projections": [
     {
       "bytes": 14200,
@@ -248,11 +248,45 @@
           "sha256": "41e811032dd90b6388964208207f322a3359ee4c6c24c65c0a83ffb5ad111f2d"
         }
       ]
+    },
+    {
+      "bytes": 21952,
+      "id": "dcoir_authoring",
+      "order": 7,
+      "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/08-dcoir-authoring-guide.md",
+      "sha256": "98ecf3c131796d2977d0d15362e79e361ffacb90ef8d4fdd38650a2e5e7fe9b2",
+      "source_count": 1,
+      "sources": [
+        {
+          "bytes": 21176,
+          "git_blob_sha": "e02db0315c257efd96b246ddd03c05a5cdf0ff87",
+          "id": "knowledge.openai_dcoir.artifact_authoring",
+          "path": "knowledge/openai_dcoir_analyst/Artifact_Authoring_Guide.md",
+          "sha256": "71baa7ce44d30ea3e5eacfd58a558220de3117672d1cb10c1e9b3cee871efc91"
+        }
+      ]
+    },
+    {
+      "bytes": 14920,
+      "id": "dcoir_web",
+      "order": 8,
+      "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md",
+      "sha256": "027d4502f2eefb0c02516040672ef681dfe1d188ac96ef273ef2428311875f87",
+      "source_count": 1,
+      "sources": [
+        {
+          "bytes": 14155,
+          "git_blob_sha": "180c91906e8e12363d496eae673158ac699a26f5",
+          "id": "knowledge.openai_dcoir.web_research",
+          "path": "knowledge/openai_dcoir_analyst/Web_Research_Guide.md",
+          "sha256": "3a712c2b318d231dc2eedad7f73e2fca4acaece99f23573c594cc2d9cb2c249e"
+        }
+      ]
     }
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "fb798c2c9e694a2993a9c79e9dc842f7aadb0d371c0595c75fa4da1aa2610fe9",
+  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }
