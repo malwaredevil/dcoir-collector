@@ -3013,6 +3013,28 @@
         "lossless_content_check",
         "projection_file_count"
       ]
+    },
+    {
+      "id": "knowledge.openai_dcoir.ioc_evidence_pivot",
+      "source_path": "knowledge/openai_dcoir_analyst/IOC_Evidence_Pivot_Guide.md",
+      "source_git_blob_sha": "941b93d4cab9a3973fb13508e8229d7b5eeb2243",
+      "content_class": "runtime_reference",
+      "canonical": true,
+      "split_disposition": null,
+      "applies_to": [
+        "openai_dcoir_analyst"
+      ],
+      "gemini_attachment_disposition": "excluded",
+      "openai_dcoir_projection_group": "dcoir_ioc_enrichment",
+      "openai_usb_projection_group": null,
+      "source_boundary_hash_required": true,
+      "duplicate_or_overlap_notes": "DCOIR-only local evidence pivot and vendor research; existing Web Research Guide and primary Instructions govern authorization and response families.",
+      "consolidation_validation": [
+        "ordered_source_map",
+        "sha256_per_source",
+        "lossless_content_check",
+        "projection_file_count"
+      ]
     }
   ],
   "stale_source_references": [

@@ -129,12 +129,12 @@
       ]
     },
     {
-      "bytes": 2823,
+      "bytes": 14905,
       "id": "dcoir_ioc_enrichment",
       "order": 4,
       "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/05-dcoir-ioc-enrichment.md",
-      "sha256": "4b4a6efe1d263f384507c35d66a8eaef377f068b2af58bbdcfd922f43c3d4815",
-      "source_count": 1,
+      "sha256": "352310fe5f75fa0a226afe1de848b3e593a7ec159a016b2d785980e9cabf121e",
+      "source_count": 2,
       "sources": [
         {
           "bytes": 2073,
@@ -142,6 +142,13 @@
           "id": "knowledge.core.ioc_public_sources",
           "path": "knowledge/Knowledge - Core - IOC Enrichment and Public Sources.md",
           "sha256": "16e1078ad2166ddf8df09dcfd65b3cd1d76258f0b5b4fab2bf40de804d68e361"
+        },
+        {
+          "bytes": 11632,
+          "git_blob_sha": "941b93d4cab9a3973fb13508e8229d7b5eeb2243",
+          "id": "knowledge.openai_dcoir.ioc_evidence_pivot",
+          "path": "knowledge/openai_dcoir_analyst/IOC_Evidence_Pivot_Guide.md",
+          "sha256": "e02f2f85d730d3af30b9a5565e33c6790dd725aa139902c46bbd5ae3c8bc4e39"
         }
       ]
     },
@@ -286,7 +293,7 @@
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
+  "source_contract_sha256": "9d37476b7a82e0f43ebfa45dca16de935508109081c983cce8eb7058f82c9428",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }

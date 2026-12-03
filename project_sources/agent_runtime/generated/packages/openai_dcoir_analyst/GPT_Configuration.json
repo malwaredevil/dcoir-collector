@@ -49,11 +49,11 @@
       "sha256": "98c7726e846189980cb1adb63cbad50b9e9b09feaca60a526d6b4497e5dcd42a"
     },
     {
-      "bytes": 2823,
+      "bytes": 14905,
       "id": "dcoir_ioc_enrichment",
       "order": 4,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/05-dcoir-ioc-enrichment.md",
-      "sha256": "4b4a6efe1d263f384507c35d66a8eaef377f068b2af58bbdcfd922f43c3d4815"
+      "sha256": "352310fe5f75fa0a226afe1de848b3e593a7ec159a016b2d785980e9cabf121e"
     },
     {
       "bytes": 79712,
