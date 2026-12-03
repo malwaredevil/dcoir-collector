@@ -300,7 +300,7 @@ jobs:
           MISSION_READINESS_JSON_OUTPUT: ${{ inputs.mission_readiness_json_output }}
           MISSION_READINESS_MARKDOWN_OUTPUT: ${{ inputs.mission_readiness_markdown_output }}
         run: |
-          .\.github\dcoir_review\scripts\test-collector-fullregression-mission-readiness.ps1 `
+          .\.github\scripts\validation\test-collector-fullregression-mission-readiness.ps1 `
             -HarnessOutputRoot $env:HARNESS_OUTPUT_ROOT `
             -SelectedSuite $env:SELECTED_HARNESS_SUITE `
             -JsonOutputPath $env:MISSION_READINESS_JSON_OUTPUT `

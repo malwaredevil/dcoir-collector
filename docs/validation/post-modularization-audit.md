@@ -5,6 +5,8 @@ modularization PRs #361 through #368. The audit is deliberately bounded: it
 removes proven migration residue and strengthens structural validation without
 reopening working modules for aesthetic refactoring.
 
+**Historical audit:** the reviewer-specific decisions and loader evidence below describe the audit at the time. The reviewer was permanently retired on 2026-12-03; do not restore these components.
+
 ## Decision summary
 
 | Classification | Surface | Decision and evidence |
@@ -21,7 +23,7 @@ reopening working modules for aesthetic refactoring.
 
 ## Loader integrity
 
-The DCOIR Review module loader owns 111 Python segment paths. The audit found:
+At the time of the audit, the DCOIR Review module loader owned 111 Python segment paths. The audit found:
 
 - no missing registered segment;
 - no duplicate registration;
@@ -29,7 +31,7 @@ The DCOIR Review module loader owns 111 Python segment paths. The audit found:
 - no segment above the 15 KB maintained-source policy;
 - stable wrapper exports covered by the existing loader selftest.
 
-The selftest now compares the complete on-disk segment set with the registry so
+The historical selftest compared the complete on-disk segment set with the registry so
 future migration residue cannot silently become an orphan module.
 
 ## Follow-up disposition
@@ -43,8 +45,7 @@ proposed independently with its own dependency and parity evidence.
 ## Validation commands
 
 ```bash
-python .github/dcoir_review/scripts/dcoir_review_runtime_module_loader_selftest.py
 python .github/github_actions/tools/check_workflow_modularization_contracts.py
 python .github/github_actions/tools/check_workflow_consistency_drift.py
-python .github/dcoir_review/scripts/audit_generated_evidence.py --check
+python .github/scripts/validation/audit_generated_evidence.py --check
 ```

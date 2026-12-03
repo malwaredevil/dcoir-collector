@@ -41,7 +41,7 @@ The baseline did not include `shellcheck`, `shfmt`, `yamllint`, `bandit`, `pwsh`
 
 Use:
 
-`bash .github/dcoir_review/scripts/validate-codex-local.sh`
+`bash .github/scripts/validation/validate-codex-local.sh`
 
 with explicit changed-file paths for bounded tasks when practical.
 

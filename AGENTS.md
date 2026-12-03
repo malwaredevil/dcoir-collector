@@ -16,7 +16,7 @@ This file is the repository/workspace adapter. It keeps local bootstrapping and 
 * Codex Cloud tasks use the native GitHub integration and operator-mediated task publish controls for repository write-back. Task-local commits and diffs are not GitHub source truth until the intended branch is published and read back from GitHub. Do not restore persisted PATs, custom Git credential helpers, wrapped `gh`, or legacy repository-specific `codex-*` push helpers unless a separately governed change demonstrates they are required.
 * Before posting or confirming any PR comment that invokes the literal `@codex` handle and asks Codex to review, act, fix, patch, implement, update, or otherwise perform PR-related work, draft the exact comment text, show it to the operator, and receive explicit operator approval in the current session. No approval means no post. When citing prior Codex evidence in issue, PR, closure, or parent-tracker text, use non-triggering wording such as `External Codex review` unless the operator explicitly approves a live invocation.
 * GitHub Copilot review requests are operator-controlled. Do not request a Copilot review unless the operator explicitly approves the request or manually triggers that review.
-* **Permanent operator retirement (2026-12-03): DCOIR Review / OpenRouter PR review is retired from this repository's review process across all runtimes.** Do not run, propose, request, recommend, post, trigger, schedule, confirm, or rerun any of its aliases, modes, or equivalent automation. The gate is not applicable and never blocks readiness. Neither generic nor per-invocation approval reactivates it. Reintroduction requires a new, separately authorized governance change; do not solicit one. This rule supersedes all older review sequencing, core-reference snapshots, skills, checklists, and operational records. Do not automatically substitute another paid review. Preserve applicable Prog/Adva, operator-controlled independent review, required CI/security validation, readback and separate Ready/merge/closure approvals. See `.github/agent-governance/review_request_operator_approval.md` and active `ircore` preference `dcoir_pr_openrouter_review_disabled_until_operator_revokes` (legacy key retained for compatibility). Physical removal of legacy components is separate; do not infer that executable workflows are disabled.
+* **Permanent operator retirement (2026-12-03): DCOIR Review / OpenRouter PR review is retired from this repository's review process across all runtimes.** Do not run, propose, request, recommend, post, trigger, schedule, confirm, or rerun any of its aliases, modes, or equivalent automation. The gate is not applicable and never blocks readiness. Neither generic nor per-invocation approval reactivates it. Reintroduction requires a new, separately authorized governance change; do not solicit one. This rule supersedes all older review sequencing, core-reference snapshots, skills, checklists, and operational records. Do not automatically substitute another paid review. Preserve applicable Prog/Adva, operator-controlled independent review, required CI/security validation, readback and separate Ready/merge/closure approvals. See `.github/agent-governance/review_request_operator_approval.md` and active `ircore` preference `dcoir_pr_openrouter_review_disabled_until_operator_revokes` (legacy key retained for compatibility). The #681/#677 removal branch deletes reviewer-only components after preserving shared tools. Confirm the default-branch merge and GitHub settings before claiming technical removal is live.
 
 ## Mandatory small-batch execution (all agent runtimes)
 
@@ -58,7 +58,7 @@ For DCOIR architecture/refactor work, especially issue #550 / PR #553 and follow
 * Credit a consolidation slice only when it produces measurable structural improvement, such as fewer override chains, duplicate/superseded callable installations, stored-original shims, numbered final owners, or historical source paths, while preserving required behavior.
 * Apply the maintainer test: a professional engineer unfamiliar with the issue history should be able to locate the authoritative implementation, understand the active path, and make a future fix without walking backward through `_v##` files or PR chronology. If not, the responsibility is not fully consolidated.
 
-The detailed DCOIR-specific architecture contract is in `.github/dcoir_review/ARCHITECTURE.md`; live issue #550 and PR #553 carry the same operator acceptance standard for the active migration.
+The responsibility-first maintainer standard above remains authoritative; issue #550 and PR #553 are historical migration evidence.
 
 ## Canonical connector targets
 
@@ -288,7 +288,7 @@ This section defines the enforced workspace rules without duplicating the enviro
 * GitHub remains source truth for PR branch, head SHA, files, commits, and checks.
 * A Codex Cloud checkout may use a task-local branch such as `work` and may have no configured Git remote. Do not add or rewrite a remote merely to make the cloud task resemble a conventional local checkout.
 * Before editing for an approved PR task, confirm the expected PR branch and exact head SHA. Stop as stale if either differs.
-* Use `bash .github/dcoir_review/scripts/validate-codex-local.sh` with explicit changed-file paths when practical for repository-native local validation.
+* Use `bash .github/scripts/validation/validate-codex-local.sh` with explicit changed-file paths when practical for repository-native local validation.
 * Missing optional local tools do not justify an environment change unless a demonstrated repository requirement needs them.
 * Use the existing `windows-powershell-51.yml` GitHub Actions workflow for exact Windows PowerShell 5.1 evidence. Linux PowerShell is not equivalent.
 * A task-side diff or commit is provisional. Do not report it as GitHub-persisted state before publish.
@@ -311,11 +311,11 @@ Do not add PowerShell to the Codex Cloud environment merely to impersonate Windo
 
 ## Codex cloud validation
 
-Use `bash .github/dcoir_review/scripts/validate-codex-local.sh` for repository-native Codex validation. Pass explicit changed-file paths for bounded tasks when practical.
+Use `bash .github/scripts/validation/validate-codex-local.sh` for repository-native Codex validation. Pass explicit changed-file paths for bounded tasks when practical.
 
-Use `.github/dcoir_review/scripts/validate-windows-powershell-51.ps1` only where its local parser role is applicable, and rely on `windows-powershell-51.yml` for exact Windows PowerShell 5.1 workflow evidence.
+Use `.github/scripts/validation/validate-windows-powershell-51.ps1` only where its local parser role is applicable, and rely on `windows-powershell-51.yml` for exact Windows PowerShell 5.1 workflow evidence.
 
-Use `python3 .github/dcoir_review/scripts/validate-codeql-security-workflow.py` after approved CodeQL workflow changes to validate the expected repository-local workflow shape.
+Use `python3 .github/scripts/validation/validate-codeql-security-workflow.py` after approved CodeQL workflow changes to validate the expected repository-local workflow shape.
 
 ## Review guidelines
 
@@ -412,7 +412,7 @@ Before claiming a review finding or conversation is addressed or reasonably dism
 
 ## Validation and readback
 
-* For governed GitHub PR post-publication readback, use `.github/dcoir_review/scripts/read-pr-validation-state.py` or an equivalent connector readback that covers the same surfaces. Do **not** infer PR validation from Actions workflow runs alone. At minimum read the exact PR head and mergeability, the complete commit `check-runs` collection, Actions workflow runs/jobs, legacy commit statuses, unresolved review threads, and failed-check annotations when available. Treat a separate GitHub Advanced Security result check such as `CodeQL` as an independent gate: successful CodeQL analysis jobs do not clear the PR when the GHAS result check reports new alerts. Also read required platform-specific evidence such as exact-head Windows PowerShell 5.1 when the changed scope requires it.
+* For governed GitHub PR post-publication readback, use `.github/scripts/validation/read-pr-validation-state.py` or an equivalent connector readback that covers the same surfaces. Do **not** infer PR validation from Actions workflow runs alone. At minimum read the exact PR head and mergeability, the complete commit `check-runs` collection, Actions workflow runs/jobs, legacy commit statuses, unresolved review threads, and failed-check annotations when available. Treat a separate GitHub Advanced Security result check such as `CodeQL` as an independent gate: successful CodeQL analysis jobs do not clear the PR when the GHAS result check reports new alerts. Also read required platform-specific evidence such as exact-head Windows PowerShell 5.1 when the changed scope requires it.
 * Report skipped or unavailable checks explicitly instead of silently converting them to pass. Any failed, cancelled, timed-out, action-required, stale, startup-failure, pending, or unresolved required validation remains a readiness gap until dispositioned.
 * When editing code or workflows, run the closest available validation and report any gaps.
 * When editing documentation, scan for stale path references and mismatched authority claims before finishing.

@@ -305,7 +305,7 @@ class BasicAndShapeFailureTests(InventoryTestCase):
             root = Path(temp)
             staging_rel = ".github/chatgpt_staging/exec_scripts/run.ps1"
             operator_rel = ".github/operator_tools/github_desktop_lane/scripts/Invoke-Test.ps1"
-            review_rel = ".github/dcoir_review/scripts/Invoke-Review.ps1"
+            review_rel = ".github/scripts/validation/Invoke-Validation.ps1"
             write(root / staging_rel)
             write(root / operator_rel)
             write(root / review_rel)

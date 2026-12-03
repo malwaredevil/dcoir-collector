@@ -12,7 +12,7 @@
 # Trigger model:
 # - pull_request types: opened, reopened, synchronize, ready_for_review; scoped paths include maintained collector, shared agent-runtime, Gemini, knowledge, GitHub intake, operator patch tooling, validation, and governed workflow sources.
 # - A separate unfiltered workflow handles converted_to_draft cancellation.
-# - workflow_dispatch runs from the trusted selected branch and is consumed by /dcoir-review only when the run is from the repository default branch.
+# - workflow_dispatch runs from the trusted selected branch for operator-requested validation.
 # Required inputs:
 # - none
 # Required secrets/config:
@@ -21,7 +21,7 @@
 # - Uses syntax checks, the thirteen-command shared agent-runtime contract, harness assembly parity, required surface list, path-safety self-tests, Gemini packaging smoke build, validation fixtures, documentation validation, collector runtime packaging, and the Core harness suite.
 # Expected outputs/readback:
 # - PR validation artifacts including the agent-runtime JSON receipt, job summary, ChatGPT workflow report section artifact, and repo-workflows report.
-# - Default-branch workflow_dispatch runs produce the trusted baseline validate-on-pr-results artifact used by /dcoir-review static context lookup.
+# - Default-branch workflow_dispatch runs produce validate-on-pr-results for governed validation evidence.
 # Safety notes:
 # - Run the fast deterministic gate on all PR states; skip heavy validation for Draft, and fail closed on fast-gate failure for Ready.
 # - workflow_dispatch baseline artifacts are trusted review context only when produced from the repository default branch.

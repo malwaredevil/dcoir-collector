@@ -198,12 +198,12 @@ jobs:
             throw 'Duplicate-function action contract tests failed.'
           }
 
-      - name: Run DCOIR Review runtime module-loader selftest
+      - name: Run PR validation readback selftest
         shell: pwsh
         run: |
-          python .github/dcoir_review/scripts/dcoir_review_runtime_module_loader_selftest.py
+          python .github/scripts/validation/read_pr_validation_state_selftest.py
           if ($LASTEXITCODE -ne 0) {
-            throw 'DCOIR Review runtime module-loader selftest failed.'
+            throw 'PR validation readback selftest failed.'
           }
 
       - name: Validate PowerShell syntax

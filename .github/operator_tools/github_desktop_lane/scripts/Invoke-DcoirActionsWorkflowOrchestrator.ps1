@@ -9,7 +9,7 @@ param(
     [ValidateSet('manifest','watch','dispatch','capture')]
     [string]$Mode = 'manifest',
     [string]$ManifestJson,
-    [string]$Repo = 'DCOIR-Collector/dcoir-collector',
+    [string]$Repo = 'malwaredevil/dcoir-collector',
     [string]$Ref = 'main',
     [string[]]$Workflow,
     [Int64[]]$RunId,

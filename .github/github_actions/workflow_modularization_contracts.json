@@ -1,13 +1,13 @@
 {
   "composite_action_count": 17,
-  "existing_workflow_count": 33,
+  "existing_workflow_count": 31,
   "governing_issue": 194,
   "implementation_phase": "Phase 2+ bundled implementation: entry workflows call reusable workflow modules; reusable modules call local composite actions for shared mechanics.",
   "inventory_outputs": {
     "json": ".github/github_actions/workflow_inventory.json",
     "markdown": ".github/github_actions/workflow_inventory.md"
   },
-  "primary_workflow_count": 33,
+  "primary_workflow_count": 31,
   "required_contract_families": [
     "static-validation",
     "required-surfaces",
@@ -33,11 +33,9 @@
     "maintenance-audit",
     "windows-powershell-51",
     "codeql-security",
-    "dcoir-model-benchmark",
-    "openrouter-pr-review",
     "openai-dcoir-behavioral-replay"
   ],
-  "reusable_workflow_count": 31,
+  "reusable_workflow_count": 29,
   "schema_version": "dcoir_workflow_modularization_contracts_v1",
   "workflow_contracts": [
     {
@@ -231,16 +229,6 @@
       "target_architecture": "One operator-triggered entry workflow calls a family-specific reusable workflow that runs the governed agent-runtime validation contract, unified static parity reporting, deterministic two-target delivery assembly, direct artifact surfacing, evidence upload, and ChatGPT workflow report section without mutating live OpenAI targets."
     },
     {
-      "acceptance_evidence": "No-network plan output, exact candidate/request count, ZDR and data_collection=deny request contract, paid-live double confirmation and max-request cap, exact-head JSON/Markdown artifacts, workflow run/job readback, and proof that production model configuration and GitHub review publication remain unchanged.",
-      "contract_family": "dcoir-model-benchmark",
-      "family": "DCOIR Review model benchmark",
-      "file": ".github/workflows/manual-dcoir-review-model-benchmark.yml",
-      "migration_status": "active",
-      "risk": "medium",
-      "rollback": "Remove the benchmark entry/reusable workflow pair and continue using the existing no-publication evaluator script directly until the workflow contract is corrected.",
-      "target_architecture": "Thin operator-dispatch entry workflow plus reusable DCOIR model-benchmark module. Candidate model IDs and groups remain version-controlled non-secret configuration; the reusable module owns deterministic self-tests, no-network planning, bounded paid-live OpenRouter evaluation, privacy/provider controls, human-readable summary output, and durable artifacts without changing production DCOIR Review configuration."
-    },
-    {
       "acceptance_evidence": "Live/model comparison report and secret handling.",
       "contract_family": "gemini-model-comparison",
       "family": "Gemini model comparison",
@@ -349,16 +337,6 @@
       "risk": "medium",
       "rollback": "Disable or remove the CodeQL entry/reusable workflow pair and rely on dependency-review plus local Codex static checks until CodeQL configuration is corrected.",
       "target_architecture": "Entry workflow plus reusable CodeQL security workflow using GitHub CodeQL Action v4 for Python and GitHub Actions workflow surfaces with security-extended and security-and-quality query suites."
-    },
-    {
-      "acceptance_evidence": "Manual comment-triggered run readback, reusable workflow invocation, trusted default-branch checkout behavior, operator command guard, token/config-name-only handling, optional debug progress/status comment evidence, model-stack config readback, connector-safe file-size manifest, and PR conversation output evidence.",
-      "contract_family": "openrouter-pr-review",
-      "family": "AI-assisted PR review",
-      "file": ".github/workflows/openrouter-pr-review.yml",
-      "migration_status": "active",
-      "risk": "high",
-      "rollback": "Restore the prior inline DCOIR Review workflow body and remove reusable-openrouter-pr-review.yml if the reusable module breaks trusted comment-triggered review behavior.",
-      "target_architecture": "Thin comment-triggered entry workflow plus reusable DCOIR Review module. The entry workflow keeps the issue_comment trigger, concurrency, operator guard, explicit permissions, and explicit secret forwarding visible; reusable-openrouter-pr-review.yml owns the trusted default-branch checkout, static context readback, progress/status comments, model-stack config, debug artifacts, and script invocation."
     },
     {
       "acceptance_evidence": "Exact-head guard, package selftests, live API artifact matrix, scorer results, and fail-closed API errors.",

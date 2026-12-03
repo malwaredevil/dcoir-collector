@@ -35,11 +35,6 @@
   },
   "carried_forward_warnings": [
     {
-      "source_issue": 265,
-      "source_report": "project_sources/collector/powershell_assembly_parity_report.json",
-      "warning": "no baseline parity report supplied; shrink checks used current inventory controls only"
-    },
-    {
       "source_issue": 266,
       "source_report": "project_sources/collector/powershell_finding_governance_report.json",
       "warning": "optional PowerShell finding report not present: project_sources/collector/powershell_analyzer_report.json"
@@ -109,7 +104,35 @@
       "state": "optional_missing"
     },
     "assembly_parity": {
-      "baseline_comparison": null,
+      "baseline_comparison": {
+        "comparisons": [
+          {
+            "baseline": 0,
+            "current": 43,
+            "key": "collector_source_part_count",
+            "status": "pass"
+          },
+          {
+            "baseline": 18,
+            "current": 18,
+            "key": "harness_source_part_count",
+            "status": "pass"
+          },
+          {
+            "baseline": 18,
+            "current": 61,
+            "key": "source_part_count",
+            "status": "pass"
+          },
+          {
+            "baseline": 1,
+            "current": 2,
+            "key": "generated_output_count",
+            "status": "pass"
+          }
+        ],
+        "path": "project_sources/collector/powershell_assembly_parity_report.json"
+      },
       "generated_outputs": [
         {
           "id": "collector_compiled_runtime",
@@ -122,8 +145,8 @@
           "parse": {
             "errors": [],
             "line_count": 10142,
-            "method": "static_balance_check",
-            "native_parser_available": false,
+            "method": "powershell_language_parser",
+            "native_parser_available": true,
             "success": true
           },
           "path": "compiled_runtime/DCOIR_Collector.ps1"
@@ -141,8 +164,8 @@
           "parse": {
             "errors": [],
             "line_count": 3120,
-            "method": "static_balance_check",
-            "native_parser_available": false,
+            "method": "powershell_language_parser",
+            "native_parser_available": true,
             "success": true
           },
           "path": "project_sources/collector/harness/run_DCOIR_Tests.generated.ps1"
@@ -1519,7 +1542,7 @@
     }
   ],
   "generated_from": {
-    "generated_at_utc": "2026-10-10T13:36:03+00:00",
+    "generated_at_utc": "2026-12-03T21:36:35+00:00",
     "schema_contract": "project_sources/collector/powershell_review_assist_report.schema.json",
     "source_reports": [
       "project_sources/collector/powershell_surface_inventory.json",
@@ -1631,9 +1654,7 @@
       "source_issue": 265,
       "source_key": "assembly_parity_report",
       "validation_status": "success",
-      "warnings": [
-        "no baseline parity report supplied; shrink checks used current inventory controls only"
-      ]
+      "warnings": []
     },
     {
       "absent_reason": null,
@@ -1703,7 +1724,7 @@
     }
   ],
   "summary": {
-    "carried_forward_warning_count": 10,
+    "carried_forward_warning_count": 9,
     "finding_count_by_evidence_kind": {
       "dcoir_custom_static_check": 8,
       "deterministic_fixture_analyzer": 14
@@ -3103,6 +3124,13 @@
     "included_paths": [
       {
         "category": "github_workflow_support_script",
+        "path": ".github/actions/run-duplicate-function-check/DuplicateFunctionCheck.Paths.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
         "path": ".github/actions/run-duplicate-function-check/Invoke-DcoirDuplicateFunctionCheck.ps1",
         "reason": "GitHub workflow support script is maintained repo PowerShell.",
         "source_type": ".ps1",
@@ -3125,20 +3153,6 @@
       {
         "category": "github_workflow_support_script",
         "path": ".github/actions/run-powershell-review-assist/Invoke-DcoirPowerShellReviewAssist.ps1",
-        "reason": "GitHub workflow support script is maintained repo PowerShell.",
-        "source_type": ".ps1",
-        "status": "tooling"
-      },
-      {
-        "category": "github_workflow_support_script",
-        "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
-        "reason": "GitHub workflow support script is maintained repo PowerShell.",
-        "source_type": ".ps1",
-        "status": "tooling"
-      },
-      {
-        "category": "github_workflow_support_script",
-        "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
         "reason": "GitHub workflow support script is maintained repo PowerShell.",
         "source_type": ".ps1",
         "status": "tooling"
@@ -3509,6 +3523,20 @@
       },
       {
         "category": "github_workflow_support_script",
+        "path": ".github/scripts/ChatGptReportPush.Reconciliation.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
+        "path": ".github/scripts/Get-CollectorSourcePartFiles.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
         "path": ".github/scripts/Invoke-ChatGptReportPush.ps1",
         "reason": "GitHub workflow support script is maintained repo PowerShell.",
         "source_type": ".ps1",
@@ -3530,6 +3558,13 @@
       },
       {
         "category": "github_workflow_support_script",
+        "path": ".github/scripts/Test-DuplicateFunctionCheckPaths.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
         "path": ".github/scripts/Wait-ChatGptWorkflowReport.ps1",
         "reason": "GitHub workflow support script is maintained repo PowerShell.",
         "source_type": ".ps1",
@@ -3538,6 +3573,27 @@
       {
         "category": "github_workflow_support_script",
         "path": ".github/scripts/Write-ChatGptExecFinalReadback.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
+        "path": ".github/scripts/tests/Test-CollectorSourcePartFiles.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
+        "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
+        "reason": "GitHub workflow support script is maintained repo PowerShell.",
+        "source_type": ".ps1",
+        "status": "tooling"
+      },
+      {
+        "category": "github_workflow_support_script",
+        "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
         "reason": "GitHub workflow support script is maintained repo PowerShell.",
         "source_type": ".ps1",
         "status": "tooling"
@@ -4040,7 +4096,7 @@
     },
     "path_decision_counts": {
       "exclude": 196,
-      "include": 133,
+      "include": 138,
       "reference": 54,
       "skip": 0
     },
@@ -4435,7 +4491,7 @@
         "collector_validation_tooling": 2,
         "fixture_or_example": 23,
         "generated_or_assembled_output": 1,
-        "github_workflow_support_script": 23,
+        "github_workflow_support_script": 28,
         "invalid_workflow_surface": 0,
         "missing_authoritative_surface": 0,
         "missing_changed_powershell_surface": 0,
@@ -4448,11 +4504,11 @@
       },
       "by_inclusion_decision": {
         "exclude": 196,
-        "include": 133,
+        "include": 138,
         "reference": 54
       },
       "by_source_type": {
-        ".ps1": 334,
+        ".ps1": 339,
         ".ps1.txt": 0,
         ".ps1xml": 0,
         ".psd1": 9,
@@ -4465,11 +4521,11 @@
         "source_part": 18,
         "staging": 196,
         "superseded_pointer": 1,
-        "tooling": 67,
+        "tooling": 72,
         "workflow_embedded": 30
       },
-      "embedded_snippet_count": 120,
-      "total_surfaces": 383
+      "embedded_snippet_count": 130,
+      "total_surfaces": 388
     }
   },
   "unclaimed_artifacts": [
