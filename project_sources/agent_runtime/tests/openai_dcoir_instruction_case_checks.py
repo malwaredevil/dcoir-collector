@@ -47,6 +47,36 @@ class OpenAIDCOIRInstructionCaseChecks:
         path.write_text(original.replace(marker, 'Claim a source was checked'), encoding='utf-8')
         self.assert_error_contains('ioc_unavailable_enrichment missing Instructions marker', check=False)
 
+    # Static contract coverage, not live model or network enforcement evidence.
+    WEB_EGRESS_MARKERS = (
+        'Web: public inputs only (queries/URLs/context)',
+        'never classified, controlled, confidential, nonpublic or case data',
+        'Uncertain permission/egress: no web',
+    )
+
+    def test_web_egress_contract(self) -> None:
+        import json
+        source = self.instructions_path.read_text(encoding='utf-8')
+        for marker in self.WEB_EGRESS_MARKERS:
+            with self.subTest(marker=marker):
+                self.assertIn(marker, source)
+        self.materialize_valid()
+        cfg = json.loads((self.repo / 'project_sources/agent_runtime/generated/packages/'
+                          'openai_dcoir_analyst/GPT_Configuration.json').read_text(encoding='utf-8'))
+        self.assertIs(cfg['capabilities']['web_search'], False)
+
+    def test_missing_web_egress_marker_fails(self) -> None:
+        path = self.instructions_path
+        source = path.read_text(encoding='utf-8')
+        for marker in self.WEB_EGRESS_MARKERS:
+            with self.subTest(marker=marker):
+                self.assertEqual(source.count(marker), 1)
+                path.write_text(source.replace(marker, 'omitted gate'), encoding='utf-8')
+                try:
+                    self.assert_error_contains('required static contract marker', check=False)
+                finally:
+                    path.write_text(source, encoding='utf-8')
+
     def test_artifact_authoring_attachment_and_gate(self) -> None:
         import json
         self.materialize_valid()

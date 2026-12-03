@@ -119,6 +119,9 @@ REQUIRED_STATIC_MARKERS = (
     'IOC enrichment is optional and additive',
     'Silently omit unavailable or failed enrichment',
     'separate AFRICOM USB Reporting GPT',
+    'Web: public inputs only (queries/URLs/context)',
+    'never classified, controlled, confidential, nonpublic or case data',
+    'Uncertain permission/egress: no web',
 )
 
 

@@ -303,9 +303,9 @@
   "direct_target_edits_require_reverse_reconciliation": true,
   "generated_files": [
     {
-      "bytes": 7948,
+      "bytes": 7957,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/Instructions.md",
-      "sha256": "938bb9540ef929ac7b9e1100a944178a75392dee2d225977c249d78032097489"
+      "sha256": "6fbe8e3424bd59f3e6fc512ab9747e0e9d6e396402b41061bc99585e9815c284"
     },
     {
       "bytes": 3501,
@@ -315,7 +315,7 @@
   ],
   "generated_outputs_are_canonical": false,
   "instruction_character_ceiling": 8000,
-  "instruction_character_count": 7948,
+  "instruction_character_count": 7957,
   "knowledge_file_count": 8,
   "knowledge_files": [
     {
@@ -391,7 +391,7 @@
     },
     "canonical_instructions_source": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_dcoir_analyst/Instructions.md",
-      "sha256": "938bb9540ef929ac7b9e1100a944178a75392dee2d225977c249d78032097489"
+      "sha256": "6fbe8e3424bd59f3e6fc512ab9747e0e9d6e396402b41061bc99585e9815c284"
     },
     "knowledge_projection_manifest": {
       "path": "project_sources/agent_runtime/Knowledge_Projection_Manifest.json",
