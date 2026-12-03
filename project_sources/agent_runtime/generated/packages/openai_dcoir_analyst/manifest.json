@@ -308,9 +308,9 @@
       "sha256": "adc8eda82bd2cf9d8f8165da6fc23eeed34c1de604bce4729bb1793fd98aa1f8"
     },
     {
-      "bytes": 3771,
+      "bytes": 3772,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json",
-      "sha256": "16fd3e6f5f2358fbf5badcce3a55905999cfa65448054f3c5d7b5a3499e27d3e"
+      "sha256": "27ed10e99f8eda0768e20e271a15b11441dd7f6cb32634b0dfc5a9300842b1fe"
     }
   ],
   "generated_outputs_are_canonical": false,
@@ -375,18 +375,18 @@
       "sha256": "98ecf3c131796d2977d0d15362e79e361ffacb90ef8d4fdd38650a2e5e7fe9b2"
     },
     {
-      "bytes": 8320,
+      "bytes": 14920,
       "id": "dcoir_web",
       "order": 8,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md",
-      "sha256": "f249a859778a15032d8a96965af7a115de9945ee47aafc62dafb6b4f0f6bcd3a"
+      "sha256": "027d4502f2eefb0c02516040672ef681dfe1d188ac96ef273ef2428311875f87"
     }
   ],
   "live_webui_validation_performed": false,
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_dcoir_package.v1",
   "source_base_commit": "bd69c7a5e5f236e03774a0aedf93a3d818650d81",
-  "source_contract_sha256": "e6426e2b5793d0caac194d0b7950737778a92422c789e9e3b1bcb09ebfcc8e53",
+  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
   "source_contracts": {
     "behavior_module_manifest": {
       "path": "project_sources/agent_runtime/Behavior_Module_Manifest.json",
@@ -406,11 +406,11 @@
     },
     "knowledge_target_manifest": {
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "sha256": "06b32a342561fb7c959ded85efb7e0c26aa69132d4522ac41fd6364cf939a7e7"
+      "sha256": "54424d10b87091ec23b8b3f5e4614516a38b8377a7e8252108debdddb1aca7d2"
     },
     "source_contract": {
       "path": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-      "sha256": "e6426e2b5793d0caac194d0b7950737778a92422c789e9e3b1bcb09ebfcc8e53"
+      "sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c"
     }
   },
   "strict_knowledge_file_ceiling": 20,

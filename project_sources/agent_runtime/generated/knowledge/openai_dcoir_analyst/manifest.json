@@ -267,26 +267,26 @@
       ]
     },
     {
-      "bytes": 8320,
+      "bytes": 14920,
       "id": "dcoir_web",
       "order": 8,
       "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/09-dcoir-web-guide.md",
-      "sha256": "f249a859778a15032d8a96965af7a115de9945ee47aafc62dafb6b4f0f6bcd3a",
+      "sha256": "027d4502f2eefb0c02516040672ef681dfe1d188ac96ef273ef2428311875f87",
       "source_count": 1,
       "sources": [
         {
-          "bytes": 7556,
-          "git_blob_sha": "139b00decf04007410e1cc28eeeccba5be5942a8",
+          "bytes": 14155,
+          "git_blob_sha": "180c91906e8e12363d496eae673158ac699a26f5",
           "id": "knowledge.openai_dcoir.web_research",
           "path": "knowledge/openai_dcoir_analyst/Web_Research_Guide.md",
-          "sha256": "fa452b3c3bce3fe3f0fc13ef019675e8597b4a52128a468658793fc6604e2c0c"
+          "sha256": "3a712c2b318d231dc2eedad7f73e2fca4acaece99f23573c594cc2d9cb2c249e"
         }
       ]
     }
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "e6426e2b5793d0caac194d0b7950737778a92422c789e9e3b1bcb09ebfcc8e53",
+  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }
