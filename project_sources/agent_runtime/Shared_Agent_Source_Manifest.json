@@ -3017,7 +3017,7 @@
     {
       "id": "knowledge.openai_dcoir.ioc_evidence_pivot",
       "source_path": "knowledge/openai_dcoir_analyst/IOC_Evidence_Pivot_Guide.md",
-      "source_git_blob_sha": "a6cac0ba13d4abeeff4ae969dc036eae1a356860",
+      "source_git_blob_sha": "941b93d4cab9a3973fb13508e8229d7b5eeb2243",
       "content_class": "runtime_reference",
       "canonical": true,
       "split_disposition": null,

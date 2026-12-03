@@ -129,11 +129,11 @@
       ]
     },
     {
-      "bytes": 14660,
+      "bytes": 14905,
       "id": "dcoir_ioc_enrichment",
       "order": 4,
       "output_path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/05-dcoir-ioc-enrichment.md",
-      "sha256": "897191ba43a397f413541e2a908a24ea88ea95b98b6589a01324ff71f8bc98b5",
+      "sha256": "352310fe5f75fa0a226afe1de848b3e593a7ec159a016b2d785980e9cabf121e",
       "source_count": 2,
       "sources": [
         {
@@ -144,11 +144,11 @@
           "sha256": "16e1078ad2166ddf8df09dcfd65b3cd1d76258f0b5b4fab2bf40de804d68e361"
         },
         {
-          "bytes": 11387,
-          "git_blob_sha": "a6cac0ba13d4abeeff4ae969dc036eae1a356860",
+          "bytes": 11632,
+          "git_blob_sha": "941b93d4cab9a3973fb13508e8229d7b5eeb2243",
           "id": "knowledge.openai_dcoir.ioc_evidence_pivot",
           "path": "knowledge/openai_dcoir_analyst/IOC_Evidence_Pivot_Guide.md",
-          "sha256": "4436c796f8e268b870a81b97e35da9aed62bc1e1d53661e3dd9e2c1312b8b0f7"
+          "sha256": "e02f2f85d730d3af30b9a5565e33c6790dd725aa139902c46bbd5ae3c8bc4e39"
         }
       ]
     },
@@ -293,7 +293,7 @@
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "d76809313b6d5a08600ae8cbca2eb9e65d070fc29a1fee9f79f50ab70c1f7673",
+  "source_contract_sha256": "9d37476b7a82e0f43ebfa45dca16de935508109081c983cce8eb7058f82c9428",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_dcoir_analyst"
 }

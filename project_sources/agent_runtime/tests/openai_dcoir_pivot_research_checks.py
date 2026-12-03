@@ -93,6 +93,7 @@ class OpenAIDCOIRPivotResearchChecks:
         'No case-derived input or context may leave the runtime.',
         'No lookup if existing evidence answers the question.',
         'Independently public non-case questions only',
+        'This outbound restriction does not prevent local assessment of returned public facts against case evidence, including scoped product, version, edition or asset context; do not include operational inventory or case context in the lookup request.',
         'published, updated and retrieved dates',
         'Vendor advisory: affected/fixed version ranges',
         'NVD/CVE record: vulnerability description',
