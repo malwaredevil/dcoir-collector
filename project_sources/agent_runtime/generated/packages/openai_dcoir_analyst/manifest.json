@@ -308,9 +308,9 @@
       "sha256": "adc8eda82bd2cf9d8f8165da6fc23eeed34c1de604bce4729bb1793fd98aa1f8"
     },
     {
-      "bytes": 3772,
+      "bytes": 3773,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json",
-      "sha256": "27ed10e99f8eda0768e20e271a15b11441dd7f6cb32634b0dfc5a9300842b1fe"
+      "sha256": "bb4e5a9b0674474c96c75842fc7846caf3c34e752e385e7597756bc23a78d0f3"
     }
   ],
   "generated_outputs_are_canonical": false,
@@ -347,11 +347,11 @@
       "sha256": "98c7726e846189980cb1adb63cbad50b9e9b09feaca60a526d6b4497e5dcd42a"
     },
     {
-      "bytes": 2823,
+      "bytes": 14660,
       "id": "dcoir_ioc_enrichment",
       "order": 4,
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/05-dcoir-ioc-enrichment.md",
-      "sha256": "4b4a6efe1d263f384507c35d66a8eaef377f068b2af58bbdcfd922f43c3d4815"
+      "sha256": "897191ba43a397f413541e2a908a24ea88ea95b98b6589a01324ff71f8bc98b5"
     },
     {
       "bytes": 79712,
@@ -386,7 +386,7 @@
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_dcoir_package.v1",
   "source_base_commit": "bd69c7a5e5f236e03774a0aedf93a3d818650d81",
-  "source_contract_sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c",
+  "source_contract_sha256": "d76809313b6d5a08600ae8cbca2eb9e65d070fc29a1fee9f79f50ab70c1f7673",
   "source_contracts": {
     "behavior_module_manifest": {
       "path": "project_sources/agent_runtime/Behavior_Module_Manifest.json",
@@ -402,15 +402,15 @@
     },
     "knowledge_projection_manifest": {
       "path": "project_sources/agent_runtime/Knowledge_Projection_Manifest.json",
-      "sha256": "46bc395ca747d40692357f2e01371c5bdd1adae098636e0f6fd2eedb17017358"
+      "sha256": "d6718c0ebda9755eabd5fb19e1dd710834a0cc14a9cff600157b63494d54b7eb"
     },
     "knowledge_target_manifest": {
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "sha256": "54424d10b87091ec23b8b3f5e4614516a38b8377a7e8252108debdddb1aca7d2"
+      "sha256": "18362249a733d2c564f82d9345df756cc4e354de9f41c02df44936dda8738e60"
     },
     "source_contract": {
       "path": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-      "sha256": "2249780722d5d35793fb76e94118e84dedaf1fc8b4491bb555a766b83397f09c"
+      "sha256": "d76809313b6d5a08600ae8cbca2eb9e65d070fc29a1fee9f79f50ab70c1f7673"
     }
   },
   "strict_knowledge_file_ceiling": 20,

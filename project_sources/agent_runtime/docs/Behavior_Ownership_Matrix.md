@@ -219,6 +219,8 @@ The four Gemini-specific knowledge documents are deliberately classified: three 
 | `knowledge.openai_dcoir.artifact_authoring` | `knowledge/openai_dcoir_analyst/Artifact_Authoring_Guide.md` | runtime_reference | excluded | `dcoir_authoring` | `excluded` | Preserve ordered source boundary and SHA-256; Target-specific file-authoring reference; preserve exact source boundaries and evidence/safety gates. |
 <!-- contract-knowledge-id:knowledge.openai_dcoir.web_research -->
 | `knowledge.openai_dcoir.web_research` | `knowledge/openai_dcoir_analyst/Web_Research_Guide.md` | runtime_reference | excluded | `dcoir_web` | `excluded` | Preserve ordered source boundary and SHA-256; DCOIR-only conditional public-web reference; no other target or case-data egress authority. |
+<!-- contract-knowledge-id:knowledge.openai_dcoir.ioc_evidence_pivot -->
+| `knowledge.openai_dcoir.ioc_evidence_pivot` | `knowledge/openai_dcoir_analyst/IOC_Evidence_Pivot_Guide.md` | runtime_reference | excluded | `dcoir_ioc_enrichment` | `excluded` | Preserve ordered source boundary and SHA-256; DCOIR-only local evidence pivot and vendor research; existing Web Research Guide and primary Instructions govern authorization and response families. |
 
 ## Stale Behavioral Authority References
 

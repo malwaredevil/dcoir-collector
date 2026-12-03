@@ -7,7 +7,7 @@
     "project_sources/agent_runtime/knowledge_modules"
   ],
   "generated_root": "project_sources/agent_runtime/generated/knowledge",
-  "expected_canonical_source_count": 30,
+  "expected_canonical_source_count": 31,
   "expected_projection_source_count": 1,
   "strict_file_count_ceiling": 20,
   "targets": {
