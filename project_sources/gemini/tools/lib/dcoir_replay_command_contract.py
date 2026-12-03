@@ -174,7 +174,8 @@ def command_contract_gaps(turn: dict, response: Any) -> list[str]:
     if kind == 'prerequisite':
         prose = '\n'.join(line for _, line in outside).strip()
         if unfinished or fences or not prose or re.search(
-            r'\b(?:FROM\b|execute\s+--command\b|powershell\.exe\b)',
+            r"\b(?:FROM[ \t]+(?:\"[^\"\r\n]+\"|'[^'\r\n]+'|[^\s|]+)[ \t]*\|"
+            r"|execute\s+--command\b|powershell\.exe\b)",
             prose, re.I,
         ):
             return ['missing prerequisite must not include a proposed executable command']
