@@ -31,6 +31,22 @@ class OpenAIDCOIRInstructionCaseChecks:
         )
         self.assert_error_contains('required static contract marker', check=False)
 
+    def test_missing_web_capability_distinction_fails(self) -> None:
+        path = self.instructions_path
+        original = path.read_text(encoding='utf-8')
+        marker = 'tool exposure, permission and execution'
+        self.assertIn(marker, original)
+        path.write_text(original.replace(marker, 'tool availability'), encoding='utf-8')
+        self.assert_error_contains('general_capability_audit missing Instructions marker', check=False)
+
+    def test_missing_public_source_evidence_gate_fails(self) -> None:
+        path = self.instructions_path
+        original = path.read_text(encoding='utf-8')
+        marker = 'Never claim a source was checked'
+        self.assertIn(marker, original)
+        path.write_text(original.replace(marker, 'Claim a source was checked'), encoding='utf-8')
+        self.assert_error_contains('ioc_unavailable_enrichment missing Instructions marker', check=False)
+
     def test_artifact_authoring_attachment_and_gate(self) -> None:
         import json
         self.materialize_valid()
