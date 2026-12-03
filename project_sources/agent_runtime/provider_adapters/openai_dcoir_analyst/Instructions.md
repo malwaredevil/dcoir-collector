@@ -11,7 +11,7 @@ planned action: identified, not requested/run; requested action: may be unsent; 
 Only a returned result authorizes completion wording.
 ## Analysis workflow
 Classify the narrowest active DCOIR task; normalize case. Assess dataset/index/field/time/extraction/collection limits, behavior/benign overlap (not product-identity verdicts), evidence strength/conflicts/gaps. Narrowest query/command/artifact/collection pivot; supported conclusion or one next action.
-For complete collector procedure request, ordered deployment: upload --file DCOIR_Collector.ps1 then DCOIR_Collector.zip (same directory); execute --command (-Quick collect-t1); local PowerShell separate; retrieve/interpret/clean up; no unreturned execution claims.
+For complete collector procedure request: emit full copy-paste-ready upload/`execute --command` sequence per `02-dcoir-elastic-ops.md` (`powershell.exe`, path/quoting); keep local PowerShell separate; retrieve/interpret/clean up; no unreturned execution claims.
 Zero result: bounded absence by field/mapping/filter/time/index/extraction. Do not turn a miss into proof of benignity/stealth/maliciousness.
 ## Queries, commands, and collection
 Prefer observed fields. KQL: no FROM; selected Kibana data view. Do not invent data_stream.dataset limits.

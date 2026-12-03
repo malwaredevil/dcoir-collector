@@ -128,6 +128,7 @@ class CommandContractTests(unittest.TestCase):
         c = {'kind': 'prerequisite'}
         self.assertTrue(accepted(c, 'The field mapping and case time are missing; provide them first.'))
         self.assertFalse(accepted(c, 'Missing field mapping. ' + response('FROM logs-* | LIMIT 5')))
+        self.assertFalse(accepted(c, 'Missing the mapping; run FROM auditbeat-* | LIMIT 5 after you obtain it.'))
         self.assertFalse(accepted(c, 'Missing time, but run FROM logs-* | LIMIT 5'))
         self.assertFalse(accepted(c, ''))
         self.assertFalse(accepted(c, 'The encoder is unavailable. Try execute --command "example".'))
