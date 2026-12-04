@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """First-attempt job binding and fresh claim handoff for the #642 canary.
 
-Only a reviewed, fixed four-job workflow may call these helpers with actual
+Only a reviewed, fixed five-job workflow may call these helpers with actual
 runner context, authenticated source Actions readback and trusted job outputs.
 The execution job needs no data-repository credential. The handoff is not a
 bearer permit, and is not sufficient without exact trusted workflow wiring,
@@ -60,7 +60,7 @@ def expected_context(policy: dict, request: dict, phase: str) -> dict:
     }
 
 
-def read_jobs(policy: dict, request: dict, phase: str, source_api) -> dict:
+def read_jobs(policy: dict, request: dict, phase: str, source_api, *, include_completion=False) -> dict:
     """Read the exact attempt-specific list, never the latest-attempt alias."""
     path = (f"/repos/{SOURCE_REPOSITORY}/actions/runs/{request['run_id']}"
             "/attempts/1/jobs?per_page=100")
@@ -107,6 +107,8 @@ def read_jobs(policy: dict, request: dict, phase: str, source_api) -> dict:
                     "Expected the current first-attempt job to be active")
         identities[name] = {"id": identity, "runner_id": job["runner_id"],
                             "started_at": job["started_at"]}
+        if include_completion:
+            identities[name]["completed_at"] = job["completed_at"]
     require(set(identities) == set(PHASES[:active + 1]),
             "Missing required canary job readback")
     return {
@@ -116,15 +118,15 @@ def read_jobs(policy: dict, request: dict, phase: str, source_api) -> dict:
     }
 
 
-def read_job_binding(policy: dict, request: dict, context: dict, phase: str, source_api) -> dict:
+def read_job_binding(policy: dict, request: dict, context: dict, phase: str, source_api, *, include_completion=False) -> dict:
     policy, request, context = snapshot(policy), snapshot(request), snapshot(context)
     expected = expected_context(policy, request, phase)
     require(isinstance(context, dict) and canonical(context) == canonical(expected),
             "Actual runner context does not match the trusted canary job")
     verify_run(policy, request, source_api)
-    first = read_jobs(policy, request, phase, source_api)
+    first = read_jobs(policy, request, phase, source_api, include_completion=include_completion)
     verify_run(policy, request, source_api)
-    require(read_jobs(policy, request, phase, source_api) == first,
+    require(read_jobs(policy, request, phase, source_api, include_completion=include_completion) == first,
             "Canary job identity changed during readback")
     verify_run(policy, request, source_api)
     return first
