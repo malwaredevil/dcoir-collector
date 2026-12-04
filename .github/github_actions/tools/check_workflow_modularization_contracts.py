@@ -23,6 +23,7 @@ def run_regression_tests() -> bool:
         "test_workflow_primary_count_source",
         "test_workflow_inventory_freshness",
         "test_retired_reviewer_cleanup",
+        "test_chatgpt_report_ci_wiring",
     )
     suite = unittest.defaultTestLoader.loadTestsFromNames(modules)
     return unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite).wasSuccessful()
