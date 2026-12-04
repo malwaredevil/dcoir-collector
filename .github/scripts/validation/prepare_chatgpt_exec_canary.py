@@ -31,8 +31,6 @@ def request_bytes(request_id: str) -> bytes:
             "Invalid canary request identity")
     return canonical({"schema": REQUEST_SCHEMA, "request_id": request_id,
                       "operation": OPERATION})
-
-
 def expected_tree(path: str, blob: str) -> tuple[str, dict]:
     """Independently derive the only permitted tree and every ancestor OID."""
     parts = path.split("/")
@@ -67,6 +65,34 @@ def verify_run(policy: dict, request: dict, source_api) -> None:
     for key in ("actor", "triggering_actor"):
         actor = record(run.get(key), "Missing dispatch actor")
         require(same_id(actor.get("id"), policy["actor_id"]), "Wrong dispatch actor")
+
+
+def prepare_canary_preview(policy: dict, request_id: str, request_commit: str,
+                           run_id: int, run_attempt: int, checkout_sha: str,
+                           source_api) -> dict:
+    """Compute the fixed request and claim digest without private-data access."""
+    expected = request_bytes(request_id)
+    request = {
+        "request_id": request_id, "request_ref": REQUEST_REF,
+        "request_path": REQUEST_ROOT + request_id + ".json",
+        "request_commit": request_commit, "request_blob": git_oid("blob", expected),
+        "request_sha256": hashlib.sha256(expected).hexdigest(),
+        "script": None, "run_id": run_id, "run_attempt": run_attempt,
+    }
+    validate_prepared(policy, request)
+    require(policy["workflow_path"] == WORKFLOW
+            and policy["data_repository"] == DATA_REPOSITORY,
+            "Unexpected trusted canary workflow or destination")
+    require(checkout_sha == policy["source_sha"],
+            "Checkout does not match trusted source commit")
+    verify_run(policy, request, source_api)
+    result = {
+        "schema": "dcoir.chatgpt_exec_canary_preparation.v1",
+        "result": "prepared", "operation": OPERATION,
+        "request": request, "approval_sha256": approval_digest(policy, request),
+    }
+    verify_run(policy, request, source_api)
+    return result
 
 
 def verify_destination(policy: dict, request: dict, data_api) -> None:

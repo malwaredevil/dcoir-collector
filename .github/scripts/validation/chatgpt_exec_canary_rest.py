@@ -30,7 +30,9 @@ CLAIM_RECORD_KEYS = {
     "request_id", "run_id", "run_attempt", "reviewer_id", "environment_id",
 }
 SOURCE_READ = re.compile(re.escape(SOURCE) +
-    r"/actions/runs/[1-9][0-9]{0,19}(?:/approvals|/attempts/1/jobs\?per_page=100)?\Z")
+    r"(?:/actions/runs/[1-9][0-9]{0,19}(?:/approvals|/attempts/1/jobs\?per_page=100)?"
+    r"|/environments/(?:chatgpt-claim-canary|chatgpt-report-canary)"
+    r"|/actions/workflows/manual-chatgpt-exec-claim-canary\.yml)\Z")
 DATA_READ = re.compile(re.escape(DATA) +
     r"(?:/git/(?:ref/heads/chatgpt-requests|ref/tags/chatgpt-exec-claims/[0-9a-f]{64}"
     r"|(?:commits|blobs)/[0-9a-f]{40}|trees/[0-9a-f]{40}(?:\?recursive=1)?))?\Z")
