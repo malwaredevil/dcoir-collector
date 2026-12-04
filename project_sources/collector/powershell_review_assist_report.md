@@ -15,7 +15,7 @@
 | required_source_reports_present | 8 |
 | optional_source_reports_missing | 1 |
 | normalized_finding_count | 22 |
-| carried_forward_warning_count | 10 |
+| carried_forward_warning_count | 9 |
 | missing_artifact_count | 1 |
 | unclaimed_artifact_count | 3 |
 | non_claim_count | 10 |
@@ -77,7 +77,7 @@
 ## Inventory Decisions
 
 - Full-scope inventory mode: `full`
-- Total PowerShell surfaces: `383`
+- Total PowerShell surfaces: `388`
 
 ### Excluded Paths
 
@@ -361,7 +361,6 @@
 
 ### Carried Forward Warnings
 
-- #265 `project_sources/collector/powershell_assembly_parity_report.json`: no baseline parity report supplied; shrink checks used current inventory controls only
 - #266 `project_sources/collector/powershell_finding_governance_report.json`: optional PowerShell finding report not present: project_sources/collector/powershell_analyzer_report.json
 - #267 `project_sources/collector/powershell_engine_pester_boundary_report.json`: workflow readiness remains a later explicit gate; #267 only defines evidence ownership
 - #267 `project_sources/collector/powershell_engine_pester_boundary_report.json`: Windows PowerShell 5.1 runtime evidence remains separate from local static report generation

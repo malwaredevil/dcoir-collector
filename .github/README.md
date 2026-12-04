@@ -11,7 +11,7 @@ This folder contains repository-native GitHub support surfaces for the DCOIR col
 - `ops/` contains GitHub-side operator request and workflow-support surfaces.
 - `operator_tools/` contains repository operator tooling used by governed GitHub and local maintenance lanes.
 - `github_actions/` contains workflow restructuring contracts, shared allowlists, generated workflow inventory files, and workflow audit tools.
-- `dcoir_review/` contains governed review workflow support, scripts, fixtures, and review-runtime configuration.
+- `scripts/validation/` contains shared validation and evidence-readback tools. The retired reviewer is not maintained here.
 - `dependabot.yml` and related metadata support repository maintenance.
 
 ## Issue intake model

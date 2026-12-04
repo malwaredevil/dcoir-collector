@@ -13,7 +13,7 @@ Preserve applicable Prog/Adva internal adversarial review, operator-controlled i
 
 This directive supersedes all earlier review sequencing, core-reference snapshots, skills, checklists and operational records that require or permit DCOIR Review. The active `ircore.operator_preferences` record `dcoir_pr_openrouter_review_disabled_until_operator_revokes` (priority 300) retains its legacy key for compatibility; its 2026-12-03 permanent-retirement value controls.
 
-Retain historical review evidence and legacy repository components for now. This policy is not a workflow-disable or physical removal change; do not claim runtime execution is technically disabled. Any later removal or workflow change needs separate authorization and dependency/validation review.
+Retain historical review evidence. The separately authorized #681/#677 removal preserves shared validation tools and deletes reviewer-only repository components; verify the default-branch merge and live GitHub settings before claiming technical removal. Credential removal remains a separate post-merge action.
 
 ## Hard rule
 

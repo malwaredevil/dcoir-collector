@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/DCOIR-Collector/dcoir-collector/project_sources/collector/powershell_review_assist_report.schema.json",
+  "$id": "https://github.com/malwaredevil/dcoir-collector/project_sources/collector/powershell_review_assist_report.schema.json",
   "title": "DCOIR PowerShell Review-Assist Report",
   "type": "object",
   "required": [

@@ -37,8 +37,8 @@ During Draft, the implementation/fix owner handles findings, runs targeted
 inexpensive tests, resolves actionable review threads, verifies the actual file
 scope against the PR description, and records the reviewed head SHA. Request
 Copilot review during Draft only when the operator explicitly approves or
-manually triggers it. Other independent reviewers and paid review commands
-remain subject to their existing per-invocation approvals or opt-outs. The
+manually triggers it. Other applicable independent reviewers retain their exact approval rules.
+DCOIR Review/OpenRouter is permanently retired. The
 objective is to avoid waiting until expensive Ready checks have started to
 discover straightforward review defects. A reviewer request is **not** an
 automatic side effect of opening a PR or moving it to Ready.
@@ -99,8 +99,8 @@ Merging and closing the issue remain separate approval gates.
   sequential phases and a newer concurrent report/marker update.
 - The publisher regression is local evidence only; default-branch live
   ChatGPT Exec execution remains outside this increment and is not claimed.
-- Independent reviewer requests remain operator-controlled. DCOIR Review may
-  not review itself. Review/merge decisions require current-head evidence.
+- Independent reviewer requests remain operator-controlled. The retired
+  reviewer is not a gate. Review/merge decisions require current-head evidence.
 - Local syntax, static contracts, and simulated event cases cannot prove
   actual GitHub event/cancellation or Windows runtime behavior.
 
@@ -128,5 +128,4 @@ and security workflows without weakening required checks, with current-SHA
 artifact receipts and cancellation tests. Validate the publisher repair on the
 default branch before claiming live ChatGPT Exec behavior.
 
-See Issue #557 for all acceptance criteria. DCOIR Review source
-consolidation remains a separate responsibility under #550.
+See Issue #557 for its acceptance criteria and #642 for deferred required-check enforcement. The historical #550 reviewer consolidation is superseded by permanent retirement; #681 owns physical removal.

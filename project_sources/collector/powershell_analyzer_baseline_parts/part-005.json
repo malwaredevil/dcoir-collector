@@ -32,28 +32,28 @@
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsModeLadder.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "2e6ee4db4c39502308e96e58fbc29204b68e64ed18d35f816df41a51533fb818",
+      "fingerprint": "30128bfeb5f8415f4286d708db9d08e562a71b97d48093605792b3263e595489",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 56. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsModeLadder.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "7c36db6a9187c8a71be207e15b7429707ab57f3169cc5c2a18ae71162e8f5f16",
+      "fingerprint": "5d9fccc241ec4ccd7a7e3ac0f7e1ed4114565f3387662a2928d092e6ca89bac5",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 57. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsValidationSmoke.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "0d5306b869784ead9b3f467d9a1bae4049153f69abf0b7445fb4920991f384c5",
+      "fingerprint": "643c88411ebea16aead98d2e2182df5ab8af9f5ada8c6ded494c4372fcb85f01",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 37. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsValidationSmoke.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "73ec7884b172375e10afbaf43ef6c0bd17b61c6473d85dee7e1acbc73536409d",
+      "fingerprint": "b632d68e18a983b4275622f1b6ac5d486fdbf49debfb4dbef9a22d46847ea488",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 128. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },

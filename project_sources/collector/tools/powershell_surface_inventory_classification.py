@@ -187,7 +187,6 @@ def classify_surface(repo_root: Path, rel: str, exists: bool = True) -> dict[str
         has_prefix(rel, ".github/actions")
         or has_prefix(rel, ".github/pester")
         or has_prefix(rel, ".github/scripts")
-        or has_prefix(rel, ".github/dcoir_review/scripts")
     ):
         return make_surface(
             repo_root,

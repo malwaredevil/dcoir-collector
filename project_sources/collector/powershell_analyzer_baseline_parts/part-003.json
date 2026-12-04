@@ -23,86 +23,86 @@
       "reason": "Observed in approved #606 CI 38041902823; line 100. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "110d137d1a73758544e48e9e263a542c88d8c827a38988cdaaa456c0433d67cb",
+      "fingerprint": "26164862b91f14198e73b46cf2b25fa270637e27972d4b2f4c261a1e8b8e2a7a",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 192. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "1aa44d57cca101a5b2eb048fa3e9eb28f11432fefa3b40969d93a4fa650fe180",
+      "fingerprint": "2500f1b81786ca2a575a4a6266d4a13528af2a7164bc754bfc0b8553c94a7851",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 186. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "53e6cae6cceadd53c3be84ff224fdbf066a123738bbf5631b39c246eb75f5e57",
+      "fingerprint": "fc21387500d2247e76716b3e5c242194e06de6fd60dd8900cfd565b540533e24",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 194. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "87e43404348f72003bff79bbc7978ae2d340296ccbe8dae51c252d654bcedb0b",
+      "fingerprint": "debe2d9c57d0e0d8a65c40cdf9b58893cfab4754171c3297fa5ddb370ea0b567",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 188. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "d115c328ef34b3d183c4be18d6dfb9dd888e8178a7c38c4b4e48a1deb22dea0f",
+      "fingerprint": "d7443e130a74cdb254b48d228708d6a1121c42abd1651378615094d3974420f1",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 187. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "ddfaa82f371278fc2e1218676de431d66c83cd1bea909fe932a98e5e80b3ad1f",
+      "fingerprint": "d2a154315cf6e2eb953957756bedd828f92ccf61bf2d243c3818a5c1742d0bde",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 60. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "012da4f2f90809c08a25787e02d273647e7536f0d0ebfe038709e5db543405b8",
+      "fingerprint": "35e72787560bd62e4ba098b44533822aacd782fd8101bc298f1171f4d54a8b45",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 105. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "50073974bc9ff317323bebc16fd810201d7814fe561624474684d608dec60637",
+      "fingerprint": "e7ac618bb4fbed7775594030bc90f51e798d0ea31529c90b4afdc51d531e560e",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 13. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "8f0e90b7a44bd4db51cf1ceea8850498bcba18a34e435039a75c8843722d9db2",
+      "fingerprint": "7da523e011a01878ec48c745a421ee2ff1228737f6e23e3af7c0cb84dfb51b74",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 12. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "8fae3bf06c3f2575b3a9d5de462b2979550c0e7a949b677944900643860d6bc2",
+      "fingerprint": "81011db9648914d373d83c51e51afc19ff888aa4ea3c980f629045915fa6668d",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 91. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "c56b1d37385a6fc43bb7bad4cafa62e55c90d9bd1debab1eb0ef245494153016",
+      "fingerprint": "287c2c65b5db9f6c271f7f55d4ccdcc0ca5781135bc4b7c57432b35436522f09",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 123. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },
     {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
       "rule_name": "PSAvoidUsingWriteHost",
-      "fingerprint": "cd6ef33e43b7d37011ed4efecff12a2d9a565ea36bb6db969f54c48a7927bdec",
+      "fingerprint": "d1a115e9b8711238a5bb274ba3540446601e547ade927986fc949a292ec41c53",
       "expected_match_count": 1,
       "reason": "Observed in approved #606 CI 38041902823; line 99. Legacy interactive/status host emission; conversion requires separate output-contract review. Existing occurrence only; new instances fail."
     },

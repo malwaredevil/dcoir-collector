@@ -13,7 +13,7 @@ If the finding is not sensitive, use the closest GitHub issue template:
 - Documentation or workflow correction for misleading, stale, or conflicting operator guidance.
 - Supabase ircore request for governed routing, receipt, validation-rule, or operational-control-plane concerns.
 
-## DCOIR review priorities
+## Review priorities
 
 Treat these as high priority:
 

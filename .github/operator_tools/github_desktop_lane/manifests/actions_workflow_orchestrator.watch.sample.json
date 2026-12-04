@@ -1,7 +1,7 @@
 {
   "run_set_id": "dcoir-watch-latest-actions-sample",
   "mode": "watch",
-  "repo": "DCOIR-Collector/dcoir-collector",
+  "repo": "malwaredevil/dcoir-collector",
   "default_ref": "main",
   "poll_interval_seconds": 30,
   "timeout_minutes": 60,

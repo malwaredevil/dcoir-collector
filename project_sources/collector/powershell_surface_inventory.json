@@ -63,7 +63,7 @@
       "include": 138,
       "reference": 54
     },
-    "embedded_snippet_count": 131
+    "embedded_snippet_count": 130
   },
   "controls": {
     "collector_manifest": {
@@ -3956,34 +3956,6 @@
       "sha256": "59a90f8733aa037a8fff030bf146077cf0cfb0ce13d26eafd9d75fb8bcbaf767"
     },
     {
-      "path": ".github/dcoir_review/scripts/test-collector-fullregression-mission-readiness.ps1",
-      "category": "github_workflow_support_script",
-      "source_type": ".ps1",
-      "status": "tooling",
-      "inclusion_decision": "include",
-      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
-      "exists": true,
-      "marker_lines": [],
-      "embedded_snippets": [],
-      "size_bytes": 7074,
-      "line_count": 198,
-      "sha256": "c9d9cce01055947ab17ab0f291ba513831023852b441016f472d7eaa3d6ebbc9"
-    },
-    {
-      "path": ".github/dcoir_review/scripts/validate-windows-powershell-51.ps1",
-      "category": "github_workflow_support_script",
-      "source_type": ".ps1",
-      "status": "tooling",
-      "inclusion_decision": "include",
-      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
-      "exists": true,
-      "marker_lines": [],
-      "embedded_snippets": [],
-      "size_bytes": 4440,
-      "line_count": 123,
-      "sha256": "00a90b0365b394369beb6232258c88ec85c9aca2093c8568c69c527e25cdda79"
-    },
-    {
       "path": ".github/operator_tools/github_desktop_lane/modules/Dcoir.Actions/Dcoir.Actions.psd1",
       "category": "operator_tooling",
       "source_type": ".psd1",
@@ -4091,9 +4063,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 8480,
+      "size_bytes": 8477,
       "line_count": 114,
-      "sha256": "2fe25786a54ea0e01aa5c82ad2f178fd2deff56cafadf22f4ae2376d11dc0dbb"
+      "sha256": "0cf0c14bcca223ef3d30f3d4055b8a2f621ac89eea901e191fb46f6575a89d65"
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/modules/Dcoir.ActionsExec/Dcoir.ActionsExec.psm1",
@@ -4357,9 +4329,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 1238,
+      "size_bytes": 1235,
       "line_count": 32,
-      "sha256": "dcc014845a218eefaac710980f618a7a637fa6bd8716367934466bb142493637"
+      "sha256": "54a04451abfd65f50810d0ff60dae17acda354e8d186e70b9633f86e9bd3a016"
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Get-DcoirGitConflictDiagnostic.ps1",
@@ -4399,9 +4371,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 3556,
+      "size_bytes": 3553,
       "line_count": 58,
-      "sha256": "81bb401819169a8d4ef27e4f83eec151691da5142a0bd26394bfc5434af5833a"
+      "sha256": "0cb6ebde87ac3ab6cf90ec5897e78a0a7bf3b7f28f0090ab82a868c1c5c96825"
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsValidationSmoke.ps1",
@@ -4413,9 +4385,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 5288,
+      "size_bytes": 5285,
       "line_count": 129,
-      "sha256": "c9b3a866253603913825d4973823496b7f3b43af1c6322003cbf018896b319f2"
+      "sha256": "fca5118eed89a6b72fe590f2851d1eea46dbe798f95d52614a7b1dc783c3172c"
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirActionsWorkflowOrchestrator.ps1",
@@ -4427,9 +4399,9 @@
       "exists": true,
       "marker_lines": [],
       "embedded_snippets": [],
-      "size_bytes": 1941,
+      "size_bytes": 1938,
       "line_count": 55,
-      "sha256": "b8adb13530b1dc63e2b11af3cc63c87fe3b51deb95454c28690164296d048318"
+      "sha256": "d55e5f843e8526dfaf5989d157b39f825cc6dd6e7e4f52e02414eb59d2e36803"
     },
     {
       "path": ".github/operator_tools/github_desktop_lane/scripts/Invoke-DcoirCloseGitHubIssues.ps1",
@@ -4838,6 +4810,34 @@
       "sha256": "8f6cc1e7f5aded3e9dbff116a97671e369653e26d4fc3ad996805aadcd94e6e3"
     },
     {
+      "path": ".github/scripts/validation/test-collector-fullregression-mission-readiness.ps1",
+      "category": "github_workflow_support_script",
+      "source_type": ".ps1",
+      "status": "tooling",
+      "inclusion_decision": "include",
+      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
+      "exists": true,
+      "marker_lines": [],
+      "embedded_snippets": [],
+      "size_bytes": 7074,
+      "line_count": 198,
+      "sha256": "c9d9cce01055947ab17ab0f291ba513831023852b441016f472d7eaa3d6ebbc9"
+    },
+    {
+      "path": ".github/scripts/validation/validate-windows-powershell-51.ps1",
+      "category": "github_workflow_support_script",
+      "source_type": ".ps1",
+      "status": "tooling",
+      "inclusion_decision": "include",
+      "decision_reason": "GitHub workflow support script is maintained repo PowerShell.",
+      "exists": true,
+      "marker_lines": [],
+      "embedded_snippets": [],
+      "size_bytes": 4440,
+      "line_count": 123,
+      "sha256": "00a90b0365b394369beb6232258c88ec85c9aca2093c8568c69c527e25cdda79"
+    },
+    {
       "path": ".github/workflows/reusable-chatgpt-apply-in.yml",
       "category": "workflow_embedded_powershell",
       "source_type": "workflow_yaml",
@@ -5212,8 +5212,8 @@
           "shell": "pwsh",
           "line_start": 296,
           "line_end": 308,
-          "command_sha256": "f3d075c457af4bbe053a8d46cbc7647739ab7e209c78be3f16f8d3ea08024b25",
-          "command_preview": ".\\.github\\dcoir_review\\scripts\\test-collector-fullregression-mission-readiness.ps1 `\n  -HarnessOutputRoot $env:HARNESS_OUTPUT_ROOT `\n  -SelectedSuite $env:SELECTED_HARNESS_SUITE `\n  -JsonOutputPath $env:MISSION_READINESS_JSON_OUTPUT `\n  -Ma"
+          "command_sha256": "ff52d430a7c8e8c0d48ee0135b76689c422b6d2122f721c9f9e6e1a808314c85",
+          "command_preview": ".\\.github\\scripts\\validation\\test-collector-fullregression-mission-readiness.ps1 `\n  -HarnessOutputRoot $env:HARNESS_OUTPUT_ROOT `\n  -SelectedSuite $env:SELECTED_HARNESS_SUITE `\n  -JsonOutputPath $env:MISSION_READINESS_JSON_OUTPUT `\n  -Mark"
         },
         {
           "source_file": ".github/workflows/reusable-collector-validation.yml",
@@ -5225,9 +5225,9 @@
           "command_preview": "$ErrorActionPreference = 'Stop'\nNew-Item -ItemType Directory -Force -Path chatgpt_workflow_report_section | Out-Null\n@\"\n## $env:REPORT_TITLE\n\n- workflow: $env:WORKFLOW_NAME\n- validation_scope: $env:REPORT_SCOPE\n- workflow_run_id: $env:GITHU"
         }
       ],
-      "size_bytes": 13898,
+      "size_bytes": 13896,
       "line_count": 366,
-      "sha256": "1e0fe7f33db3f0e3fe941707841fb67a57f120020fb756c9706c2bb0ebbdcb23"
+      "sha256": "365f038d418a985eef036c95f9590b1528a00efdc99207a2a372a76102a3ae42"
     },
     {
       "path": ".github/workflows/reusable-gemini-bundle-build.yml",
@@ -5629,12 +5629,11 @@
         232,
         240,
         248,
-        256,
-        299,
-        311,
-        317,
-        327,
-        359
+        291,
+        303,
+        309,
+        319,
+        351
       ],
       "embedded_snippets": [
         {
@@ -5819,28 +5818,19 @@
         },
         {
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
-          "step_or_action": "Run DCOIR Review runtime module-loader selftest",
+          "step_or_action": "Run PR validation readback selftest",
           "shell": "pwsh",
           "line_start": 248,
           "line_end": 254,
-          "command_sha256": "0bd3829f3ba4e23e31aadf350f6b59de190dcfbac5bee413094f38803653499c",
-          "command_preview": "python .github/dcoir_review/scripts/dcoir_review_runtime_module_loader_selftest.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'DCOIR Review runtime module-loader selftest failed.'\n}"
-        },
-        {
-          "source_file": ".github/workflows/reusable-validate-on-pr.yml",
-          "step_or_action": "Run DCOIR Review Pareto-context selftest",
-          "shell": "pwsh",
-          "line_start": 256,
-          "line_end": 262,
-          "command_sha256": "6155e080d9e696c7970f88c6157a5bd06534bd831ac003513158f3bad526b2ff",
-          "command_preview": "python .github/dcoir_review/scripts/openrouter_pr_review_pareto_context_selftest.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'DCOIR Review Pareto-context selftest failed.'\n}"
+          "command_sha256": "63378e3b7930e0d51f6caf22373f43e0f510a06dc69d1049f0d58a37fef59fa6",
+          "command_preview": "python .github/scripts/validation/read_pr_validation_state_selftest.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'PR validation readback selftest failed.'\n}"
         },
         {
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
           "step_or_action": "Validate duplicate-function reports",
           "shell": "pwsh",
-          "line_start": 299,
-          "line_end": 305,
+          "line_start": 291,
+          "line_end": 297,
           "command_sha256": "88e968a4b20b7ba363fa6041456955001c1161f563749c751543dbbeb6e3daa2",
           "command_preview": "python .github/github_actions/tools/validate_duplicate_function_reports.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'Duplicate-function report validation failed.'\n}"
         },
@@ -5848,8 +5838,8 @@
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
           "step_or_action": "Write review-assist report to job summary",
           "shell": "pwsh",
-          "line_start": 311,
-          "line_end": 314,
+          "line_start": 303,
+          "line_end": 306,
           "command_sha256": "38386ebaa478b84814e4bc2ac6b82dda62eed2843a1b8ce697388c98f4775f90",
           "command_preview": "./.github/scripts/Add-PowerShellReviewAssistSummary.ps1"
         },
@@ -5857,8 +5847,8 @@
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
           "step_or_action": "Enforce static analysis validation gates",
           "shell": "pwsh",
-          "line_start": 317,
-          "line_end": 320,
+          "line_start": 309,
+          "line_end": 312,
           "command_sha256": "a5a6f83db3666deceefab3c4fb03be6b81cb85507b83ca3576e17e38388e127c",
           "command_preview": "./.github/scripts/Test-DcoirStaticAnalysisValidationGate.ps1"
         },
@@ -5866,8 +5856,8 @@
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
           "step_or_action": "Run collector core pre-live suite",
           "shell": "pwsh",
-          "line_start": 327,
-          "line_end": 334,
+          "line_start": 319,
+          "line_end": 326,
           "command_sha256": "4b3fe558d1b5e2d8abf121acb02e1a8c2c8ab03d1eb6a36f177bb7017df591d5",
           "command_preview": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\collector\\harness\\run_DCOIR_Tests.generated.ps1 -CollectorPath $env:HARNESS_COLLECTOR_PATH -Suite Core -MasterZipPath $env:HARNESS_RUNTIME_ZIP\nif ($LASTEXITCODE -ne 0) {\n  throw 'Col"
         },
@@ -5875,15 +5865,15 @@
           "source_file": ".github/workflows/reusable-validate-on-pr.yml",
           "step_or_action": "Write ChatGPT workflow report section",
           "shell": "pwsh",
-          "line_start": 359,
-          "line_end": 402,
+          "line_start": 351,
+          "line_end": 394,
           "command_sha256": "a3627265e606707d15000c0da6694f0db27ebccd81bb57631e5354bc99c87850",
           "command_preview": "$agentRuntimeReceiptPath = 'project_sources/validation/out_validate_on_pr_agent_runtime/agent_runtime_validation.json'\nif (Test-Path -LiteralPath $agentRuntimeReceiptPath -PathType Leaf) {\n  if ($env:AGENT_RUNTIME_ARTIFACT_UPLOAD_OUTCOME -e"
         }
       ],
-      "size_bytes": 18911,
-      "line_count": 410,
-      "sha256": "320d57c891d704c072c4d49a0cc7a903d32620033e54e32838b0f1bbbadedbff"
+      "size_bytes": 18576,
+      "line_count": 402,
+      "sha256": "50889e9ad11658232d3df5c765f3266595d54aae3eb0a2107e963cedcc118ba8"
     },
     {
       "path": ".github/workflows/reusable-validate-on-push.yml",
@@ -6073,12 +6063,12 @@
         },
         {
           "source_file": ".github/workflows/reusable-validate-on-push.yml",
-          "step_or_action": "Run DCOIR Review runtime module-loader selftest",
+          "step_or_action": "Run PR validation readback selftest",
           "shell": "pwsh",
           "line_start": 202,
           "line_end": 208,
-          "command_sha256": "0bd3829f3ba4e23e31aadf350f6b59de190dcfbac5bee413094f38803653499c",
-          "command_preview": "python .github/dcoir_review/scripts/dcoir_review_runtime_module_loader_selftest.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'DCOIR Review runtime module-loader selftest failed.'\n}"
+          "command_sha256": "63378e3b7930e0d51f6caf22373f43e0f510a06dc69d1049f0d58a37fef59fa6",
+          "command_preview": "python .github/scripts/validation/read_pr_validation_state_selftest.py\nif ($LASTEXITCODE -ne 0) {\n  throw 'PR validation readback selftest failed.'\n}"
         },
         {
           "source_file": ".github/workflows/reusable-validate-on-push.yml",
@@ -6117,9 +6107,9 @@
           "command_preview": "$agentRuntimeReceiptPath = 'project_sources/validation/out_validate_on_push_agent_runtime/agent_runtime_validation.json'\nif (Test-Path -LiteralPath $agentRuntimeReceiptPath -PathType Leaf) {\n  if ($env:AGENT_RUNTIME_ARTIFACT_UPLOAD_OUTCOME "
         }
       ],
-      "size_bytes": 16028,
+      "size_bytes": 15992,
       "line_count": 347,
-      "sha256": "ce5334895606836ef84f6ec76674c91b1aad0bba6b00a1f29d6e9ba7a1d120e1"
+      "sha256": "786393d6e5e440864dae25806e45a044b75c94fb0ebe166b8532da3b0047dbb3"
     },
     {
       "path": ".github/workflows/reusable-windows-powershell-51.yml",
@@ -6160,8 +6150,8 @@
           "shell": "powershell",
           "line_start": 54,
           "line_end": 59,
-          "command_sha256": "edd394a7f354d25daad769e12bc53c366ecfd88f7176bad8a3aa9cbe9d36671c",
-          "command_preview": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\.github\\dcoir_review\\scripts\\validate-windows-powershell-51.ps1\nif ($LASTEXITCODE -ne 0) {\n  throw 'Windows PowerShell 5.1 validation failed.'\n}"
+          "command_sha256": "2819f80d12a876b3681efddab08a14548dc3ecdbe21688d315ff02e4c469e4a8",
+          "command_preview": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\.github\\scripts\\validation\\validate-windows-powershell-51.ps1\nif ($LASTEXITCODE -ne 0) {\n  throw 'Windows PowerShell 5.1 validation failed.'\n}"
         },
         {
           "source_file": ".github/workflows/reusable-windows-powershell-51.yml",
@@ -6173,9 +6163,9 @@
           "command_preview": "New-Item -ItemType Directory -Force -Path chatgpt_workflow_report_section | Out-Null\n$pesterVersion = '${{ steps.pester.outputs.pester_version }}'\n$pesterTotal = '${{ steps.pester.outputs.total_count }}'\n$pesterPassed = '${{ steps.pester.ou"
         }
       ],
-      "size_bytes": 6095,
+      "size_bytes": 6093,
       "line_count": 136,
-      "sha256": "c9400544c8882a4b8ad0784d7bfa151b55fefc460e3707f2dfb4c5b1fd7af350"
+      "sha256": "3b2a20365608cbabaaa62028d19ac4fc79df0c49f0e3f3355de42cdbd309cab6"
     },
     {
       "path": "project_sources/collector/PSScriptAnalyzerSettings.psd1",

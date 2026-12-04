@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.repository == 'DCOIR-Collector/dcoir-collector' &&
+      github.repository == 'malwaredevil/dcoir-collector' &&
       github.event.pull_request.draft == false
     steps:
       - name: Fetch Dependabot metadata
