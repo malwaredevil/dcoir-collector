@@ -119,5 +119,86 @@ class TransportTests(unittest.TestCase):
                 with patch.dict(os.environ, LOCAL_CONFIG_ENV):
                     transport.check_validation_context()
 
+    def test_create_commit_from_exact_report_files_without_remote_ref_mutation(self):
+        from canary_report_git_transport import CanaryReportGit, LOCAL_CONFIG_ENV
+        from validate_chatgpt_report_candidate import REPORT_ROOT
+        from test_chatgpt_report_transition import REQUEST
+        from validate_chatgpt_exec_github_claim import ContractError
+
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, LOCAL_CONFIG_ENV):
+            with CanaryReportGit(claim_fixtures.DATA_ID, TOKEN, root=Path(temp)) as transport:
+                env = transport._environment(False)
+
+                def run(*args, data=b""):
+                    return subprocess.run(
+                        ["git", "--no-replace-objects", "--git-dir", str(transport.repo), *args],
+                        input=data, env=env, capture_output=True, check=True, timeout=30,
+                    ).stdout.strip()
+
+                blob = run("hash-object", "-w", "--stdin", data=b"base")
+                tree = run("mktree", data=b"100644 blob " + blob + b"\tREADME.md\n")
+                base = run("commit-tree", tree.decode(), "-m", "base").decode()
+                root = REPORT_ROOT + REQUEST + "/"
+                files = {
+                    root + "progress_history.jsonl": b"{}\n",
+                    root + "latest_progress_marker.json": b"{}\n",
+                    root + "workflow_report.md": b"# report\n",
+                }
+                builder = getattr(transport, "create_commit_from_files", None)
+                self.assertTrue(callable(builder), "create_commit_from_files is not implemented")
+                candidate = builder(base, REQUEST, files)
+                commit = run("cat-file", "commit", candidate)
+                self.assertIn(b"parent " + base.encode(), commit)
+                changed = run("diff-tree", "--no-commit-id", "--name-only", "-r",
+                              base, candidate).decode().splitlines()
+                self.assertEqual(set(changed), set(files))
+                self.assertEqual(run("show", candidate + ":" + root + "workflow_report.md"),
+                                 files[root + "workflow_report.md"].strip())
+                self.assertEqual(run("for-each-ref"), b"")
+
+                final_files = {**files, root + "final_readback_marker.json": b"marker"}
+                final_candidate = builder(base, REQUEST, final_files)
+                final_paths = run("diff-tree", "--no-commit-id", "--name-only", "-r",
+                                  base, final_candidate).decode().splitlines()
+                self.assertEqual(set(final_paths), set(final_files))
+                self.assertEqual(run("show", final_candidate + ":" + root +
+                                     "final_readback_marker.json"), b"marker")
+                self.assertEqual(run("for-each-ref"), b"")
+
+    def test_create_commit_rejects_paths_and_leaf_sets_outside_report_contract(self):
+        from canary_report_git_transport import CanaryReportGit, LOCAL_CONFIG_ENV
+        from validate_chatgpt_report_candidate import REPORT_ROOT
+        from test_chatgpt_report_transition import REQUEST
+        from validate_chatgpt_exec_github_claim import ContractError
+
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, LOCAL_CONFIG_ENV):
+            with CanaryReportGit(claim_fixtures.DATA_ID, TOKEN, root=Path(temp)) as transport:
+                env = transport._environment(False)
+
+                def run(*args, data=b""):
+                    return subprocess.run(
+                        ["git", "--no-replace-objects", "--git-dir", str(transport.repo), *args],
+                        input=data, env=env, capture_output=True, check=True, timeout=30,
+                    ).stdout.strip()
+
+                blob = run("hash-object", "-w", "--stdin", data=b"base")
+                tree = run("mktree", data=b"100644 blob " + blob + b"\tREADME.md\n")
+                base = run("commit-tree", tree.decode(), "-m", "base").decode()
+                root = REPORT_ROOT + REQUEST + "/"
+                valid = {
+                    root + "progress_history.jsonl": b"{}\n",
+                    root + "latest_progress_marker.json": b"{}\n",
+                    root + "workflow_report.md": b"# report\n",
+                }
+                builder = getattr(transport, "create_commit_from_files", None)
+                self.assertTrue(callable(builder), "create_commit_from_files is not implemented")
+                for files in (
+                    {**valid, ".github/other.txt": b"bad"},
+                    {**valid, root + "../other.txt": b"bad"},
+                    {root + "workflow_report.md": b"partial"},
+                    {**valid, root + "unexpected.txt": b"bad"},
+                ):
+                    with self.subTest(paths=tuple(files)), self.assertRaises(ContractError):
+                        builder(base, REQUEST, files)
 if __name__ == "__main__":
     unittest.main(verbosity=2)

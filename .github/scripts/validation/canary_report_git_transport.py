@@ -18,12 +18,13 @@ import tempfile
 from chatgpt_exec_canary_rest import CanaryRest
 from prepare_chatgpt_exec_canary import DATA_REPOSITORY
 from validate_chatgpt_exec_github_claim import (
-    SOURCE_REPOSITORY_ID, check_repository, get, positive_id,
+    SOURCE_REPOSITORY_ID, check_repository, get, positive_id, segment_ok,
 )
 from validate_chatgpt_report_candidate import ContractError, SHA, TARGET_REF
 from validate_chatgpt_report_transition import require
 
 URL = "https://github.com/" + DATA_REPOSITORY + ".git"
+MAX_REPORT_FILE_BYTES = 1024 * 1024
 PREFIX = "/repos/" + DATA_REPOSITORY
 LOCAL_CONFIG_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
@@ -176,3 +177,78 @@ class CanaryReportGit:
         self._git("push", "--porcelain", "--no-verify", "--no-follow-tags",
                   "--recurse-submodules=no", URL, f"{candidate}:{TARGET_REF}",
                   network=True)
+
+
+    def create_commit_from_files(self, base: str, request_id: str,
+                                 files: dict[str, bytes]) -> str:
+        """Write one exact report snapshot as a single-parent local commit.
+
+        This changes only the temporary bare object database and index. It
+        never creates, updates, or deletes a local or remote reference.
+        """
+        self.check_validation_context()
+        require(bool(SHA.fullmatch(base)) and positive_id(self.data_repository_id),
+                "Invalid report base or repository identity")
+        require(isinstance(request_id, str) and segment_ok(request_id),
+                "Invalid report request identity")
+        root = (".github/chatgpt_staging/status_reports/chatgpt-exec/"
+                + request_id + "/")
+        allowed = {
+            "progress_history.jsonl", "latest_progress_marker.json",
+            "workflow_report.md", "final_readback_marker.json",
+        }
+        require(isinstance(files, dict) and len(files) in (3, 4),
+                "Report snapshot must contain exactly three or four files")
+        leaves = set()
+        for path, content in files.items():
+            require(isinstance(path, str) and path.startswith(root),
+                    "Report snapshot path outside the fixed request root")
+            leaf = path[len(root):]
+            require(leaf in allowed and leaf not in leaves
+                    and isinstance(content, bytes) and 0 < len(content) <= MAX_REPORT_FILE_BYTES,
+                    "Unexpected report leaf or content")
+            leaves.add(leaf)
+        require(leaves == allowed - {"final_readback_marker.json"}
+                or leaves == allowed,
+                "Report snapshot has an incomplete or premature final marker")
+        require("final_readback_marker.json" not in leaves
+                or len(files) == 4, "Final marker must be published with all report files")
+
+        index_path = Path(self._temp.name) / "report-snapshot.index"
+        try:
+            index_path.unlink(missing_ok=True)
+            env = self._environment(network=False)
+            env["GIT_INDEX_FILE"] = str(index_path)
+
+            def run(*args, input_data=None):
+                try:
+                    result = subprocess.run(
+                        ["git", "--no-replace-objects", "--git-dir", str(self.repo), *args],
+                        input=input_data, env=env, capture_output=True,
+                        check=True, timeout=30,
+                    )
+                    return result.stdout.strip()
+                except (OSError, subprocess.SubprocessError):
+                    raise ContractError("Cannot create isolated report snapshot commit") from None
+
+            require(run("cat-file", "-t", base) == b"commit",
+                    "Observed report base is not a commit")
+            run("read-tree", base)
+            for path, content in sorted(files.items()):
+                blob = run("hash-object", "-w", "--stdin", input_data=content).decode("ascii")
+                require(bool(SHA.fullmatch(blob)), "Git returned an invalid report blob identity")
+                run("update-index", "--add", "--cacheinfo", "100644," + blob + "," + path)
+            tree = run("write-tree").decode("ascii")
+            require(bool(SHA.fullmatch(tree)), "Git returned an invalid report tree identity")
+            candidate = run("commit-tree", tree, "-p", base,
+                            "-m", "Publish qualified ChatGPT Exec report").decode("ascii")
+            require(bool(SHA.fullmatch(candidate)), "Git returned an invalid report commit identity")
+            headers, separator, _ = run("cat-file", "commit", candidate).partition(b"\n\n")
+            require(bool(separator)
+                    and b"tree " + tree.encode("ascii") in headers.splitlines()
+                    and [line[7:].decode("ascii") for line in headers.splitlines()
+                         if line.startswith(b"parent ")] == [base],
+                    "Local report commit is not the exact single-parent snapshot")
+            return candidate
+        finally:
+            index_path.unlink(missing_ok=True)
