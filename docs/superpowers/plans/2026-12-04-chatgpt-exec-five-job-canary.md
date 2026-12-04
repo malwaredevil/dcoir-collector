@@ -61,15 +61,16 @@ Representative command contract:
 ## Task 3 - Execution result and publication bundle
 
 Files:
-- New fixed-sentinel execution helper and tests
+- .github/scripts/validation/execute_chatgpt_exec_canary_sentinel.py
+- .github/github_actions/tools/test_chatgpt_exec_canary_sentinel.py
 - New artifact/publication manifest helper and tests
 - .github/scripts/validation/chatgpt_exec_canary_rest.py
 
 Steps:
-1. Implement only the fixed harmless sentinel. Require the exact claim handoff and live attempt-one prepare/claim/execute job bindings. Do not accept a command or script argument and do not read a data writer token.
+1. Implement only the fixed harmless SHA-256 known-answer sentinel. Require the canonical claim handoff to match the digest independently exported by the protected claim job and live attempt-one prepare/claim/execute job bindings before and after the operation. Do not accept a command or script argument and do not read a data writer token.
 2. Write one canonical execution_result.json with exact schema, result, exit code, request/run/source identity, claim handoff digest, and actual execution job identity. Upload it once as the execution-result artifact.
-3. Read the attempt-one artifact list through the source REST client. Require exactly the expected seed and result artifacts, matching IDs and upload-action digests, positive sizes, unexpired state, matching workflow run/repository/head metadata, and creation times within the corresponding jobs.
-4. Download and validate the seed and result artifacts. Build phase-3 and phase-4 report snapshots from the exact phase-2 seed. Add the final readback marker only to phase 4.
+3. Read the run-scoped artifact list through the source REST client, bound to independent first-attempt job evidence. Require exactly the expected progress-seed, separate claim-handoff and execution-result artifacts, matching IDs and upload-action digests, positive sizes, unexpired state, matching workflow run/repository/head metadata, and creation times within the corresponding jobs.
+4. Download and validate the seed, claim handoff and result artifacts. Build phase-3 and phase-4 report snapshots from the exact phase-2 seed. Add the final readback marker only to phase 4.
 5. Create a canonical publication manifest containing the request, claim, all prior job bindings, source artifact metadata, exact report paths, sizes, and SHA-256 hashes. Compute the publication approval digest over the manifest core without its digest field.
 6. Upload the immutable publication bundle once. Export its artifact ID, archive digest, and the separate content-manifest approval digest.
 7. Test artifact substitution, duplicate or missing artifacts, pagination, wrong run metadata, expired artifacts, digest mismatch, extra files, symlinks, malformed JSON, file mutation, and manifest digest mismatch.
@@ -87,7 +88,7 @@ Files:
 
 Steps:
 1. Add a publication approval reader that requires exactly two run approvals: the existing exact claim digest approval and a distinct exact publication digest approval. Validate each reviewer, environment ID, state, and comment. Re-read run and approval history to reject drift.
-2. Re-read the exact three artifact records and verify the publication bundle archive digest, manifest digest, all report file hashes, claim handoff, and attempt-one job bindings.
+2. Re-read the exact four artifact records (seed, claim handoff, execution result, publication bundle) and verify the publication bundle archive digest, manifest digest, all report file hashes, claim handoff, and attempt-one job bindings.
 3. Require the actual finalize job to be active on attempt 1 and the prepare_publication predecessor to have completed successfully.
 4. Publish harness-finished and final-readback-commit separately from the immutable bundle. Preserve append-only history, concurrent unrelated changes, non-force push, no blind retries, and final remote readback.
 5. Revalidate the claim and publication approvals and exact job/artifact evidence around each publication. A partial failure retains the claim and first published phase; it does not rerun execution.

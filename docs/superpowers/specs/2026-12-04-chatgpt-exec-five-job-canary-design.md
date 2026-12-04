@@ -24,18 +24,18 @@ Add a manual, fixed-sentinel canary workflow that proves the separate private da
    - Revalidates the request branch and canonical fixed-sentinel request object, the source run, the exact attempt-one job binding, and the exact claim approval comment.
    - Creates and reads back the immutable claim object and create-only claim reference.
    - Publishes the first two report phases, request-resolved and running-harness, to the private report branch.
-   - Uploads the exact two-phase progress seed artifact and exports the canonical claim handoff.
+   - Uploads the exact three-file two-phase progress seed artifact and the canonical claim handoff as separate artifacts. Exports their exact IDs and archive digests, and the canonical handoff content digest as a separate trusted job output.
 
 3. Execute
    - Has no private data-repository writer credential and no App private key.
-   - Verifies the actual first-attempt prepare and claim jobs, claim handoff, source run, and claim approval.
-   - Runs only the fixed harmless sentinel. It does not accept or execute an arbitrary command or script.
+   - Verifies the actual first-attempt prepare, claim and execute jobs, the canonical claim handoff against the independent claim-job output digest, source run, and claim approval before and after the fixed operation.
+   - Runs only the fixed harmless SHA-256 known-answer sentinel. It does not accept or execute an arbitrary command or script.
    - Produces one canonical execution-result artifact containing the fixed operation, result, exit code, request/run identity, claim handoff digest, and actual execution job binding.
    - A sentinel failure is recorded as a result for the final report. An authorization or artifact-integrity failure stops the workflow.
 
 4. Prepare Publication
    - Runs without the private data-repository App key.
-   - Downloads the exact progress-seed and execution-result artifacts by ID.
+   - Downloads the exact progress-seed, claim-handoff and execution-result artifacts by ID.
    - Reads the source workflow artifact API and validates artifact IDs, names, digests, sizes, expiry, run identity, source SHA, and creation chronology against the actual claim and execution jobs.
    - Validates the claim handoff, first-attempt job bindings, and fixed execution result.
    - Builds the exact final report snapshots for harness-finished and final-readback-commit, including the final readback marker.
