@@ -2,7 +2,7 @@
 # Workflow key:
 # - workflow-manual-run-gemini-behavioral-replay-manual-0002
 # Purpose:
-# - Run the governed Gemini behavioral replay harness, with an explicit opt-in bridge to the OpenAI DCOIR GPT-5.6 Terra reusable replay lane for pre-merge/operator evidence.
+# - Run the governed Gemini behavioral replay harness, with an explicit opt-in bridge to the OpenAI DCOIR GPT-5.6 Terra API-only reusable replay lane for pre-merge/operator evidence.
 # Use when:
 # - Use when Gemini-governance work needs live model behavior evidence, model comparison, or live replay reporting evidence rather than deterministic response-pack evidence only.
 # Do not use when:
@@ -124,7 +124,7 @@ on:
         default: false
         type: boolean
       run_openai_dcoir_replay:
-        description: Run the GPT-5.6 Terra OpenAI DCOIR replay lane instead of the Gemini lane
+        description: Run the GPT-5.6 Terra API-only OpenAI DCOIR replay lane instead of the Gemini lane
         required: true
         default: false
         type: boolean

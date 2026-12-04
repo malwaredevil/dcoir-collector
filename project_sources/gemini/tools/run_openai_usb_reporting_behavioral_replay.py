@@ -208,6 +208,8 @@ def run_replay(
         'workflow_verdict': 'success' if overall else 'failure',
         'model_id': package['model_id'],
         'runtime_name': package['runtime_name'],
+        'hosted_runtime_name': package['hosted_runtime_name'],
+        'hosted_model_parity': package['hosted_model_parity'],
         'reasoning_effort': args.reasoning_effort,
         'reporting_window': {'start': args.start_date, 'end': args.end_date},
         'previous_week_count': args.previous_week_count,
@@ -236,6 +238,7 @@ def run_replay(
         ],
         'live_environment_fidelity_gap': (
             f'This is real OpenAI Responses API evidence for governed model {package["model_id"]} using the exact repository Instructions and Knowledge package. '
+            f'The hosted target is {package["hosted_runtime_name"]}; hosted model parity is not established. '
             'It does not by itself prove the hosted Custom GPT WebUI has been redeployed or behaves identically.'
         ),
         'results': results,

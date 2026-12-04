@@ -69,7 +69,7 @@ def _stage_target(
         "schema": "dcoir.agent_runtime.openai_webui_configuration.v1",
         "target_id": target_id,
         "name": webui_name,
-        "runtime_model": "GPT-5.6 Terra",
+        "runtime_model": "GPT-5.6 Sol",
         "instructions_file": (Path(package_dir) / "Instructions.md").as_posix(),
         "knowledge_files": knowledge_files,
         "capabilities": {capability: False for capability in module.CAPABILITY_KEYS},

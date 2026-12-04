@@ -90,6 +90,8 @@ def main() -> int:
         metadata["package_evidence"] = {
             "model_id": package["model_id"],
             "runtime_name": package["runtime_name"],
+            "hosted_runtime_name": package["hosted_runtime_name"],
+            "hosted_model_parity": package["hosted_model_parity"],
             "instructions_path": package["instructions_path"],
             "instructions_sha256": package["instructions_sha256"],
             "knowledge_files": package["knowledge_files"],
@@ -159,7 +161,8 @@ def main() -> int:
         "prompt_profile": PROMPT_PROFILE,
         "production_prompt_equivalent": PRODUCTION_PROMPT_EQUIVALENT,
         "live_environment_fidelity_gap": (
-            "Real OpenAI Responses API evidence using the governed model and exact repository Instructions and Knowledge, "
+            f"Real OpenAI Responses API evidence for {package['model_id']} using exact repository Instructions and Knowledge; "
+            f"the hosted production target is {package['hosted_runtime_name']}, and hosted model parity is not established. "
             "driven by a marker-tuned fixture replay prompt that discloses the required and forbidden scorer markers. "
             "It measures marker-assisted behavior, not unassisted operator-prompt behavior, and does not prove "
             "Custom GPT WebUI host or proprietary Knowledge-retrieval parity."

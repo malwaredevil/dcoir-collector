@@ -54,6 +54,9 @@ def agent_runtime_contract_findings(
                 f"{path}:{line_no}: agent-runtime step {step_name!r} executable body drifted"
             )
 
+    if execution_lines != sorted(execution_lines):
+        findings.append(f"{path}:1: agent-runtime validation step order drifted")
+
     parity_matches = find_named_step(expanded_text, AGENT_RUNTIME_PARITY_REPORT_STEP)
     if len(parity_matches) != 1:
         findings.append(
@@ -80,7 +83,7 @@ def agent_runtime_contract_findings(
         receipt_lines = active_step_lines(receipt_body)
         if execution_lines and receipt_line <= max(execution_lines):
             findings.append(
-                f"{path}:{receipt_line}: agent-runtime receipt must run after all thirteen validation steps"
+                f"{path}:{receipt_line}: agent-runtime receipt must run after all governed validation steps"
             )
         if parity_matches and parity_matches[0][0] <= receipt_line:
             findings.append(
@@ -185,6 +188,10 @@ def run_agent_runtime_contract_selftests() -> list[str]:
     )
     mutations = {
         "missing parity report": good_expanded.replace(parity, "", 1),
+        "reordered validation execution": good_expanded.replace(
+            step_chunks[0] + "\n" + step_chunks[1],
+            step_chunks[1] + "\n" + step_chunks[0], 1,
+        ),
         "parity report early exit": good_expanded.replace(
             f"        {AGENT_RUNTIME_PARITY_REPORT_COMMAND}",
             f"        exit 0\n        {AGENT_RUNTIME_PARITY_REPORT_COMMAND}",
@@ -290,3 +297,10 @@ def run_agent_runtime_contract_selftests() -> list[str]:
             "agent-runtime workflow contract selftest missed commented path mutation"
         )
     return selftest_findings
+
+
+def run_runtime_audits() -> list[str]:
+    from .workflow_consistency_deployment_contract import audit_deployment_contract
+    from .workflow_consistency_execution_contract import audit_execution_contract
+    return (run_agent_runtime_contract_selftests() + audit_deployment_contract()
+            + audit_execution_contract())

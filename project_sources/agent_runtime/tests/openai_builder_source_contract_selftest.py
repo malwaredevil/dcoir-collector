@@ -196,8 +196,44 @@ def test_source_path_escape_and_byte_read_errors():
             assert any('Unreadable directory:' in e for e in errors)
 
 
+def test_hosted_model_and_api_replay_are_distinct():
+    # Operator's current hosted setting, not a claim about API availability.
+    sys.path.insert(0, str(ROOT / 'project_sources/gemini/tools'))
+    from lib.openai_dcoir_replay_package import load_governed_openai_target_package
+    for target, builder, label, _ in TARGETS:
+        assert builder.EXPECTED_RUNTIME_MODEL == 'GPT-5.6 Sol', target
+        config = BASE / 'generated/packages' / target / 'GPT_Configuration.json'
+        manifest = config.with_name('manifest.json')
+        package = load_governed_openai_target_package(
+            ROOT, target_id=target, config_relative_path=config,
+            manifest_relative_path=manifest, display_name=label,
+        )
+        assert package['hosted_runtime_name'] == 'GPT-5.6 Sol'
+        assert package['model_id'] == 'gpt-5.6-terra'
+        assert package['runtime_name'] == 'GPT-5.6 Terra'
+        assert package['hosted_model_parity'] is False
+        for wrong in ('GPT-5.6 Terra', 'unsupported-model', None):
+            with tempfile.TemporaryDirectory(prefix='openai-model-contract-') as tmp:
+                root = Path(tmp)
+                (root / config).parent.mkdir(parents=True)
+                (root / config).write_text(json.dumps({
+                    'target_id': target, 'runtime_model': wrong
+                }), encoding='utf-8')
+                (root / manifest).write_text(json.dumps({'target_id': target}), encoding='utf-8')
+                try:
+                    load_governed_openai_target_package(
+                        root, target_id=target, config_relative_path=config,
+                        manifest_relative_path=manifest, display_name=label,
+                    )
+                except ValueError as exc:
+                    assert 'hosted runtime model' in str(exc), exc
+                else:
+                    raise AssertionError((target, wrong, 'incorrect hosted model accepted'))
+
+
 def main() -> int:
     tests = (
+        test_hosted_model_and_api_replay_are_distinct,
         test_actual_safe_source_and_capability_records,
         test_mutated_adapter_identity_and_commit_fail_closed,
         test_source_target_profile_and_capability_mutants_fail_closed,

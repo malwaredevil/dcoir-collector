@@ -2,7 +2,7 @@
 # Workflow key:
 # - workflow-manual-run-openai-dcoir-behavioral-replay-manual-0001
 # Purpose:
-# - Run automated live behavioral replay against GPT-5.6 Terra using the exact governed AFRICOM DCOIR Analyst package and shared scorer.
+# - Run automated live behavioral replay against GPT-5.6 Terra API-only using the exact governed AFRICOM DCOIR Analyst package and shared scorer.
 # Use when:
 # - Use when OpenAI AI-augmentation work needs repeatable live Terra behavior evidence without manual Custom GPT WebUI copy/paste.
 # Do not use when:
@@ -53,7 +53,7 @@ on:
         default: ""
         type: string
       reasoning_effort:
-        description: GPT-5.6 Terra reasoning effort
+        description: GPT-5.6 Terra API-only reasoning effort
         required: true
         default: medium
         type: choice

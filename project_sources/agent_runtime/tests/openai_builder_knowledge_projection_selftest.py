@@ -12,7 +12,31 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'project_sources/agent_runtime/tools'))
 from openai_builder_knowledge_projection import validate_knowledge_projections
 
-TARGETS = (('DCOIR', 'openai_dcoir_analyst', 7), ('USB', 'openai_usb_reporting', 1))
+CONTRACT = ROOT / 'project_sources/agent_runtime/Knowledge_Projection_Manifest.json'
+TARGET_LABELS = (('DCOIR', 'openai_dcoir_analyst'), ('USB', 'openai_usb_reporting'))
+
+
+def expected_targets(contract):
+    assert contract['schema'] == 'dcoir.agent_runtime.knowledge_projection.v1'
+    ceiling = contract['strict_file_count_ceiling']
+    assert type(ceiling) is int and ceiling > 0
+    targets = []
+    for label, target in TARGET_LABELS:
+        spec = contract['targets'][target]
+        count = spec['expected_projection_count']
+        groups = spec['projection_groups']
+        assert spec['mode'] == 'consolidated_projection'
+        assert type(count) is int and 0 < count <= ceiling
+        assert isinstance(groups, list) and len(groups) == count
+        assert [group['order'] for group in groups] == list(range(count))
+        assert len({group['id'] for group in groups}) == count
+        assert len({group['output_path'] for group in groups}) == count
+        targets.append((label, target, count))
+    return tuple(targets)
+
+
+CANONICAL = json.loads(CONTRACT.read_text(encoding='utf-8'))
+TARGETS = expected_targets(CANONICAL)
 SCHEMA = 'dcoir.agent_runtime.knowledge_projection.target.v1'
 
 
@@ -33,6 +57,10 @@ def test_safe_projection_records():
         records, errors = check(ROOT, label, target, count, manifest)
         assert not errors and len(records) == count, (target, errors)
         assert [x['order'] for x in records] == list(range(count))
+        groups = CANONICAL['targets'][target]['projection_groups']
+        assert [(rec['id'], rec['order'], rec['path']) for rec in records] == [
+            (group['id'], group['order'], group['output_path']) for group in groups
+        ]
         for rec, source in zip(records, manifest['projections']):
             assert set(rec) == {'id', 'order', 'path', 'sha256', 'bytes'}
             assert rec['sha256'] == source['sha256'] and rec['bytes'] == source['bytes']
@@ -46,6 +74,7 @@ def test_hostile_manifest_shapes_and_drift():
             ('target', lambda p: p.__setitem__('target_id', 'other'), 'wrong target_id'),
             ('list', lambda p: p.__setitem__('projections', 'bad'), 'must be an array'),
             ('extra', lambda p: p['projections'].append(copy.deepcopy(p['projections'][0])), 'Expected'),
+            ('missing', lambda p: p['projections'].pop(), 'Expected'),
             ('order', lambda p: p['projections'][0].__setitem__('order', 99), 'contiguous'),
             ('object', lambda p: p['projections'].__setitem__(0, 'bad'), 'non-object'),
             ('hash', lambda p: p['projections'][0].__setitem__('sha256', '0'*64), 'drift'),
@@ -154,8 +183,30 @@ def test_lexical_knowledge_root_symlinks_are_rejected():
                 assert marker.read_text() == 'sentinel'
 
 
+def test_canonical_count_is_independent_of_generated_manifest():
+    for _, target, count in TARGETS:
+        for bad in (True, 0, -1, str(count), count + 1):
+            altered = copy.deepcopy(CANONICAL)
+            altered['targets'][target]['expected_projection_count'] = bad
+            try:
+                expected_targets(altered)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError((target, bad, 'invalid governed count accepted'))
+        altered = copy.deepcopy(CANONICAL)
+        altered['targets'][target]['projection_groups'].pop()
+        try:
+            expected_targets(altered)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError((target, 'missing governed group accepted'))
+
+
 def main():
-    tests = (test_safe_projection_records, test_hostile_manifest_shapes_and_drift,
+    tests = (test_safe_projection_records, test_canonical_count_is_independent_of_generated_manifest,
+             test_hostile_manifest_shapes_and_drift,
              test_cross_target_and_symlink_escape_rejected,
              test_lexical_knowledge_root_symlinks_are_rejected)
     for case in tests:

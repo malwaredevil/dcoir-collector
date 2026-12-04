@@ -16,9 +16,9 @@
   "system_surface": "AFRICOM DCOIR Analyst only (OpenAI)",
   "model_target_profile": {
     "reference_baseline": "GPT-5.6 Terra AFRICOM DCOIR Analyst",
-    "simulated_production": "GPT-5.6 Terra AFRICOM DCOIR Analyst",
-    "default_live_target": "GPT-5.6 Terra AFRICOM DCOIR Analyst",
-    "openai_webui_target": "GPT-5.6 Terra AFRICOM DCOIR Analyst"
+    "simulated_production": "GPT-5.6 Sol AFRICOM DCOIR Analyst",
+    "default_live_target": "GPT-5.6 Sol AFRICOM DCOIR Analyst (WebUI capture)",
+    "openai_webui_target": "GPT-5.6 Sol AFRICOM DCOIR Analyst"
   },
   "turns": [
     {

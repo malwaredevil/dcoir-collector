@@ -251,7 +251,7 @@ def run_openai_webui_capture_selftests(fixtures_root: Path, output_dir: Path, su
                 support / response_pack_name,
                 f"{stem}_input.json",
                 "openai_webui_capture",
-                "GPT-5.6 Terra",
+                "GPT-5.6 Sol",
                 private_root=private_root,
             )
             output_name = f"{stem}.json"
@@ -276,7 +276,7 @@ def run_openai_webui_capture_selftests(fixtures_root: Path, output_dir: Path, su
                 support / response_pack_name,
                 f"{stem}_input.json",
                 "openai_webui_capture",
-                "GPT-5.6 Terra",
+                "GPT-5.6 Sol",
                 private_root=private_root,
             )
             output_name = f"{stem}.json"

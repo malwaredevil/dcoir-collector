@@ -100,9 +100,9 @@
       "sha256": "fa114f41835fd266b2c012b7ec95e88a31a6307f64735a6389b8d324df6f2e3c"
     },
     {
-      "bytes": 1464,
+      "bytes": 1462,
       "path": "project_sources/agent_runtime/generated/packages/openai_usb_reporting/GPT_Configuration.json",
-      "sha256": "3af152d3cf1709e1d31760a97f6fc5c916046cd514303721ff581bddeb1ae88f"
+      "sha256": "359414f0ae1ff9d5a20072d264d8204b9e31936d157810d0fc5d7385da7bed18"
     }
   ],
   "generated_outputs_are_canonical": false,
@@ -122,7 +122,7 @@
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_usb_reporting_package.v1",
   "source_base_commit": "3f98f43000a6cf0707e330fba4eb94d35a937bd2",
-  "source_contract_sha256": "4108e5cce30cfa2d8e04de4e370b229206893351524162946f156617339d4a49",
+  "source_contract_sha256": "75b0674442c341bf8a64f8364d6562f353720d68db4426d08d8ac07df82deee5",
   "source_contracts": {
     "behavioral_cases": {
       "path": "project_sources/agent_runtime/provider_adapters/openai_usb_reporting/Behavioral_Contract_Cases.json",

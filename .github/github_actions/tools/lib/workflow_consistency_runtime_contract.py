@@ -15,73 +15,7 @@ AGENT_RUNTIME_PATH_MARKERS = [
     ".gitattributes",
 ]
 
-AGENT_RUNTIME_VALIDATION_STEPS = [
-    (
-        "Validate shared agent source contract",
-        "python project_sources/agent_runtime/tools/validate_shared_agent_source_contract.py",
-        "Shared agent source contract validation failed.",
-    ),
-    (
-        "Run shared agent source contract self-tests",
-        "python project_sources/agent_runtime/tests/validate_shared_agent_source_contract_selftest.py",
-        "Shared agent source contract self-tests failed.",
-    ),
-    (
-        "Verify agent behavior adapter materialization",
-        "python project_sources/agent_runtime/tools/materialize_agent_behavior_adapters.py --check",
-        "Agent behavior adapter materialization check failed.",
-    ),
-    (
-        "Run agent behavior adapter self-tests",
-        "python project_sources/agent_runtime/tests/materialize_agent_behavior_adapters_selftest.py",
-        "Agent behavior adapter self-tests failed.",
-    ),
-    (
-        "Verify agent knowledge projection",
-        "python project_sources/agent_runtime/tools/project_agent_knowledge.py --check",
-        "Agent knowledge projection check failed.",
-    ),
-    (
-        "Run agent knowledge projection self-tests",
-        "python project_sources/agent_runtime/tests/project_agent_knowledge_selftest.py",
-        "Agent knowledge projection self-tests failed.",
-    ),
-    (
-        "Run Gemini Knowledge consolidation evaluation self-tests",
-        "python project_sources/agent_runtime/tests/evaluate_gemini_knowledge_consolidation_selftest.py",
-        "Gemini Knowledge consolidation evaluation self-tests failed.",
-    ),
-    (
-        "Verify OpenAI DCOIR package materialization",
-        "python project_sources/agent_runtime/tools/build_openai_dcoir_analyst.py --check",
-        "OpenAI DCOIR package materialization check failed.",
-    ),
-    (
-        "Run OpenAI DCOIR package self-tests",
-        "python project_sources/agent_runtime/tests/build_openai_dcoir_analyst_selftest.py",
-        "OpenAI DCOIR package self-tests failed.",
-    ),
-    (
-        "Verify OpenAI USB package materialization",
-        "python project_sources/agent_runtime/tools/build_openai_usb_reporting.py --check",
-        "OpenAI USB package materialization check failed.",
-    ),
-    (
-        "Run OpenAI USB package self-tests",
-        "python project_sources/agent_runtime/tests/build_openai_usb_reporting_selftest.py",
-        "OpenAI USB package self-tests failed.",
-    ),
-    (
-        "Run USB reporting behavior scorer self-tests",
-        "python project_sources/agent_runtime/tests/score_usb_reporting_behavior_selftest.py",
-        "USB reporting behavior scorer self-tests failed.",
-    ),
-    (
-        "Run agent release parity self-tests",
-        "python project_sources/agent_runtime/tests/report_agent_release_parity_selftest.py",
-        "Agent release parity self-tests failed.",
-    ),
-]
+from .workflow_consistency_runtime_steps import AGENT_RUNTIME_VALIDATION_STEPS
 
 AGENT_RUNTIME_PARITY_REPORT_STEP = "Build unified agent release parity report"
 AGENT_RUNTIME_PARITY_REPORT_COMMAND = "python project_sources/agent_runtime/tools/report_agent_release_parity.py"
@@ -276,7 +210,7 @@ def expected_agent_runtime_report_lines(event_name: str) -> list[str]:
         "}",
         "else {",
         "$agentRuntimeValidation = 'incomplete_or_failed_receipt_not_produced'",
-        "$agentRuntimeArtifact = 'agent_runtime_validation.json is absent because the thirteen-command contract did not complete successfully.'",
+        "$agentRuntimeArtifact = 'agent_runtime_validation.json is absent because the governed validation contract did not complete successfully.'",
         "}",
         "New-Item -ItemType Directory -Force -Path chatgpt_workflow_report_section | Out-Null",
         '@"',
@@ -288,7 +222,7 @@ def expected_agent_runtime_report_lines(event_name: str) -> list[str]:
         "- ref: $env:GITHUB_REF",
         "- event_name: $env:GITHUB_EVENT_NAME",
         f"- primary_artifact: validate-on-{lane}-results",
-        "- artifact_note: includes the agent-runtime validation receipt only when all thirteen commands pass; "
+        "- artifact_note: includes the agent-runtime validation receipt only when all governed commands pass; "
         f"also includes Gemini smoke-build output, {additional_output}, validate_DCOIR_Run fixture output, "
         "documentation-quality output, PSScriptAnalyzer JSON, duplicate-function JSON/Markdown, "
         "PowerShell review-assist JSON/Markdown, and TestResults when produced.",
