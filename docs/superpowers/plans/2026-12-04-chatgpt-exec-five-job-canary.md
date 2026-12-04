@@ -40,7 +40,10 @@ Representative command contract:
 Files:
 - .github/scripts/validation/bind_chatgpt_exec_canary_jobs.py
 - .github/scripts/validation/create_chatgpt_exec_canary_claim.py only if a contract gap requires it
-- New report-seed publication helper and tests
+- .github/scripts/validation/canary_report_git_transport.py
+- .github/scripts/validation/publish_chatgpt_exec_progress_seed.py
+- .github/github_actions/tools/test_canary_report_git_transport.py
+- .github/github_actions/tools/test_chatgpt_exec_canary_report.py
 - .github/github_actions/tools/test_chatgpt_exec_canary_jobs.py
 
 Steps:
@@ -48,7 +51,7 @@ Steps:
 2. Preserve exact claim object, request-ref, repository identity, reviewer, and claim-ref readback after the create-only claim operation.
 3. Add a local Git object/commit builder for exact report files. It must create a single-parent child of the observed report tip without creating or changing any remote refs.
 4. Publish request-resolved and running-harness one phase at a time through publish_chatgpt_report_network.publish_network. Revalidate claim approval, claim object/ref, destination identity, and claim job binding before and after each publication.
-5. Export the exact claim handoff and upload a progress-seed artifact containing only the three required report files.
+5. Export the exact claim handoff as a separate canonical JSON file and write the progress-seed artifact directory containing only the three required report files. Task 5 wires the GitHub artifact uploads as separate seed and handoff artifacts.
 6. Test all job orders, duplicate/missing/extra jobs, rerun attempts, claim races, late request-ref drift, private repository drift, report publication failure, lost acknowledgement, and exact seed file scope.
 
 Representative command contract:
@@ -111,7 +114,7 @@ Files:
 
 Steps:
 1. Add exactly five jobs with workflow_dispatch only, fixed request ID/commit inputs, main-branch enforcement, global non-cancelling concurrency, hosted runners, and explicit least-privilege GITHUB_TOKEN permissions.
-2. Keep the App private key only in the claim and finalize environments. Mint repository-restricted Contents-write tokens in those jobs only. No App token or private key in prepare, execute, or prepare_publication.
+2. Keep the App private key only in the claim and finalize environments. Mint repository-restricted Contents-write tokens in those jobs only. No App token or private key in prepare, execute, or prepare_publication. Upload the progress seed and claim handoff as separate artifacts. Only the seed artifact contains the three report files. Downstream jobs bind exact artifact IDs and provenance.
 3. Pin actions/checkout v7, actions/upload-artifact v7, actions/download-artifact v8, and actions/create-github-app-token v3.3.0. Add the create-token action to the minimum-major audit.
 4. Add the new workflow contract and family, increment primary workflow counts, regenerate the inventory, and add the workflow name to the completed-run reporter allowlist.
 5. Add every new standalone test to the exact report transport test step in both PR and push validation. Extend the CI wiring test so a missing, reordered, duplicated, or failure-suppressed test fails.
