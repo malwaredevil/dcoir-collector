@@ -16,6 +16,7 @@ README = Path("project_sources/agent_runtime/README.md")
 RECEIPT = "Write agent-runtime validation receipt"
 PARITY = "Build unified static release and parity report"
 BUILD = "Build combined OpenAI GPT deployment release"
+JOB = "build_openai_gpt_deployment_packages"
 
 
 def deployment_receipt_lines() -> list[str]:
@@ -59,24 +60,67 @@ def expected_deployment_step_lines(name: str) -> list[str]:
     raise ValueError(f"Unknown deployment step: {name}")
 
 
+def find_deployment_job(text: str) -> list[tuple[int, str]]:
+    lines = text.splitlines()
+    jobs_index = next(
+        (index for index, line in enumerate(lines) if line == "jobs:"),
+        None,
+    )
+    if jobs_index is None:
+        return []
+    matches = []
+    for index in range(jobs_index + 1, len(lines)):
+        line = lines[index]
+        if line.strip() and len(line) == len(line.lstrip()):
+            break
+        if line != f"  {JOB}:":
+            continue
+        end = next(
+            (
+                candidate_index
+                for candidate_index in range(index + 1, len(lines))
+                if lines[candidate_index].strip()
+                and len(lines[candidate_index])
+                - len(lines[candidate_index].lstrip())
+                <= 2
+            ),
+            len(lines),
+        )
+        matches.append((index + 1, "\n".join(lines[index + 1:end])))
+    return matches
+
+
 def deployment_findings(text: str) -> list[str]:
     findings = []
     order = []
+    jobs = find_deployment_job(text)
+    if len(jobs) != 1:
+        return [f"{WORKFLOW}: expected exactly one deployment job {JOB!r}"]
+    job_line, job_text = jobs[0]
+    if any(
+        ":" in line
+        and line.strip().split(":", 1)[0].strip(" '\"") == "if"
+        for line in job_text.splitlines()
+        if len(line) - len(line.lstrip()) == 4
+    ):
+        findings.append(f"{WORKFLOW}:{job_line}: deployment job must not be conditional")
     for name, command, failure in AGENT_RUNTIME_VALIDATION_STEPS:
-        matches = find_named_step(text, name)
+        matches = find_named_step(job_text, name)
         if len(matches) != 1:
             findings.append(f"{WORKFLOW}: expected exactly one deployment step {name!r}")
             continue
         line, body = matches[0]
+        line += job_line
         order.append(line)
         if active_step_lines(body) != expected_agent_runtime_step_lines(command, failure):
             findings.append(f"{WORKFLOW}:{line}: deployment step {name!r} drifted")
     for name in (RECEIPT, PARITY, BUILD):
-        matches = find_named_step(text, name)
+        matches = find_named_step(job_text, name)
         if len(matches) != 1:
             findings.append(f"{WORKFLOW}: expected exactly one deployment step {name!r}")
             continue
         line, body = matches[0]
+        line += job_line
         order.append(line)
         if name == RECEIPT and active_step_lines(body) != deployment_receipt_lines():
             findings.append(f"{WORKFLOW}:{line}: deployment receipt contract drifted")
@@ -113,6 +157,9 @@ def audit_deployment_contract() -> list[str]:
     receipt_start = text.index(f"      - name: {RECEIPT}\n")
     parity_start = text.index(f"      - name: {PARITY}\n")
     variants = {
+        "disabled deployment job": text.replace(
+            f"  {JOB}:\n", f"  {JOB}:\n    if: false\n", 1
+        ),
         "omitted executable step": text.replace(f"- name: {last_name}", "- name: removed", 1),
         "disabled step": text.replace(f"- name: {name}\n", f"- name: {name}\n        if: false\n", 1),
         "suppressed failure": text.replace(f"- name: {name}\n", f"- name: {name}\n        continue-on-error: true\n", 1),
