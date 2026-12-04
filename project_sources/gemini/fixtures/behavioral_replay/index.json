@@ -250,18 +250,19 @@
     }
   ],
   "openai_webui_capture_profile": {
-    "production_model": "GPT-5.6 Terra",
+    "production_model": "GPT-5.6 Sol",
     "target": "AFRICOM DCOIR Analyst",
     "governing_issue": 398,
     "note": "OpenAI WebUI captures score operator-visible behavior only. They do not imply Gemini Prime/sub-agent execution or live tool access."
   },
   "openai_api_profile": {
-    "production_model": "gpt-5.6-terra",
+    "api_replay_model": "gpt-5.6-terra",
+    "hosted_production_model": "GPT-5.6 Sol",
     "target": "AFRICOM DCOIR Analyst",
     "governing_issue": 398,
     "reasoning_effort_default": "medium",
-    "knowledge_delivery": "exact governed Instructions plus all seven generated Knowledge projections supplied as request context",
+    "knowledge_delivery": "exact governed Instructions plus all governed generated Knowledge projections supplied as request context",
     "capabilities": "no tools; matches the governed disabled-capability contract",
-    "fidelity_boundary": "Live API evidence exercises the real Terra model and exact repository package, but does not claim parity with the proprietary Custom GPT WebUI host or its retrieval implementation."
+    "fidelity_boundary": "Live API evidence exercises the configured Terra API model and exact repository package, not the Sol hosted production model. It does not claim hosted model parity or proprietary Custom GPT WebUI retrieval parity."
   }
 }

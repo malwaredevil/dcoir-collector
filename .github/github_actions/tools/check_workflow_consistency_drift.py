@@ -13,7 +13,7 @@ from lib.workflow_files import resolve_action_metadata
 from lib.workflow_consistency_runtime_contract import AGENT_RUNTIME_TARGETED_WORKFLOWS
 from lib.workflow_consistency_runtime_audit import (
     agent_runtime_contract_findings,
-    run_agent_runtime_contract_selftests,
+    run_runtime_audits,
 )
 
 WORKFLOW_DIR = Path(".github/workflows")
@@ -321,7 +321,7 @@ def ensure_exists(findings: list[str], path: Path) -> bool:
 
 
 def main() -> int:
-    findings: list[str] = run_agent_runtime_contract_selftests()
+    findings: list[str] = run_runtime_audits()
     workflow_files = iter_workflow_files()
     if not workflow_files:
         print("No workflow files found.")

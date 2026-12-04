@@ -24,7 +24,7 @@
   ],
   "schema": "dcoir.agent_runtime.knowledge_projection.target.v1",
   "source_contract": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-  "source_contract_sha256": "4108e5cce30cfa2d8e04de4e370b229206893351524162946f156617339d4a49",
+  "source_contract_sha256": "75b0674442c341bf8a64f8364d6562f353720d68db4426d08d8ac07df82deee5",
   "strict_file_count_ceiling": 20,
   "target_id": "openai_usb_reporting"
 }

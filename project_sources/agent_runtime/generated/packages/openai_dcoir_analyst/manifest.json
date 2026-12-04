@@ -308,9 +308,9 @@
       "sha256": "a75ae4be7dd265f8ef7d06bf22a5de43ff910e2aa02fa2526f02e9f6fe666b03"
     },
     {
-      "bytes": 3773,
+      "bytes": 3771,
       "path": "project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json",
-      "sha256": "b258e7865e58a535e1f2c4a79ea6f3f923712aecb3dad50d334d2a9d0602c3bc"
+      "sha256": "075cfc13e0e093ad4fbb807d1d0ad92371fad4e4e74995e1c60700dad2c6d5ce"
     }
   ],
   "generated_outputs_are_canonical": false,
@@ -386,7 +386,7 @@
   "manual_deployment_required": true,
   "schema": "dcoir.agent_runtime.openai_dcoir_package.v1",
   "source_base_commit": "bd69c7a5e5f236e03774a0aedf93a3d818650d81",
-  "source_contract_sha256": "4108e5cce30cfa2d8e04de4e370b229206893351524162946f156617339d4a49",
+  "source_contract_sha256": "75b0674442c341bf8a64f8364d6562f353720d68db4426d08d8ac07df82deee5",
   "source_contracts": {
     "behavior_module_manifest": {
       "path": "project_sources/agent_runtime/Behavior_Module_Manifest.json",
@@ -406,11 +406,11 @@
     },
     "knowledge_target_manifest": {
       "path": "project_sources/agent_runtime/generated/knowledge/openai_dcoir_analyst/manifest.json",
-      "sha256": "9c0eee76ab1b2dbce115c78f83fb8bfebdab5490f8a069697c7eec52a216f853"
+      "sha256": "1cef1a3426e917237777bc018d2b8f6d46a56ef373e7cb9a1b361a68ed0ff215"
     },
     "source_contract": {
       "path": "project_sources/agent_runtime/Shared_Agent_Source_Manifest.json",
-      "sha256": "4108e5cce30cfa2d8e04de4e370b229206893351524162946f156617339d4a49"
+      "sha256": "75b0674442c341bf8a64f8364d6562f353720d68db4426d08d8ac07df82deee5"
     }
   },
   "strict_knowledge_file_ceiling": 20,

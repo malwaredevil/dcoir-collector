@@ -22,8 +22,8 @@ The extraction deliberately preserves the accepted Gemini prompt text byte-for-b
 | Target id | Product shape | Current instruction and knowledge surface |
 | --- | --- | --- |
 | `gemini_dcoir_agent` | Gemini Prime orchestrator plus eleven specialists | Existing stored-source Gemini compile lane and direct canonical knowledge attachments |
-| `openai_dcoir_analyst` | AFRICOM DCOIR Analyst custom GPT | Hosted GPT-5.6 Terra with static Instructions and static Knowledge |
-| `openai_usb_reporting` | AFRICOM USB Reporting custom GPT | Deployment package targets GPT-5.6 Terra with static Instructions and static Knowledge; live WebUI deployment/readback pending |
+| `openai_dcoir_analyst` | AFRICOM DCOIR Analyst custom GPT | Hosted GPT-5.6 Sol with static Instructions and static Knowledge |
+| `openai_usb_reporting` | AFRICOM USB Reporting custom GPT | Deployment package targets GPT-5.6 Sol with static Instructions and static Knowledge; live WebUI deployment/readback pending |
 
 The OpenAI targets currently have no web search, Code Interpreter/Data Analysis, Canvas, image generation, Apps, Actions, live Elastic access, live collector execution, GitHub/Supabase connector access, or persistent cross-conversation memory. A later optional lookup capability may be enabled only after operator evidence changes the target contract. Generated instructions must not claim it exists today.
 
@@ -59,7 +59,7 @@ Check source coverage, capability truthfulness, behavioral markers, Knowledge bi
 python project_sources/agent_runtime/tools/build_openai_dcoir_analyst.py --check
 ```
 
-The 21 offline cases validate the static instruction contract only. They do not prove live GPT-5.6 Terra behavior or WebUI upload success.
+The 21 offline cases validate the static instruction contract only. They do not prove live GPT-5.6 Sol behavior or WebUI upload success.
 
 ## OpenAI USB Reporting Package
 
@@ -77,7 +77,7 @@ Check source coverage, capability truthfulness, behavioral markers, Knowledge bi
 python project_sources/agent_runtime/tools/build_openai_usb_reporting.py --check
 ```
 
-The 13 offline cases validate the static USB Reporting instruction contract only. They do not prove live GPT-5.6 Terra behavior, WebUI upload success, live Elastic access, or final USB report correctness.
+The 13 offline cases validate the static USB Reporting instruction contract only. They do not prove live GPT-5.6 Sol behavior, WebUI upload success, live Elastic access, or final USB report correctness.
 
 ## Knowledge Projection
 
@@ -85,7 +85,7 @@ The 28 maintained Gemini knowledge attachments remain atomic canonical files. Op
 
 The four `Knowledge - Gemini -*` documents are not blindly copied into OpenAI packages. Three are classified as provider maintainer guidance. The output-contract document has a split disposition: Gemini keeps the complete canonical attachment, while OpenAI targets receive the canonical provider-neutral `knowledge.shared.output_contract` projection unit. Gemini-only topology, response-shape, and command-lane guidance never enters the OpenAI projection.
 
-`Knowledge_Projection_Manifest.json` is the target-specific projection contract. It keeps the Gemini target on all 28 direct canonical attachments and maps the applicable inventory into seven DCOIR Analyst Markdown files and two USB Reporting Markdown files. One canonical provider-neutral split unit replaces the Gemini-only output-contract attachment in both OpenAI targets. Generated files and their per-target manifests live under `generated/knowledge/`; they are review and upload surfaces, never editable authority.
+`Knowledge_Projection_Manifest.json` is the target-specific projection contract. It keeps the Gemini target on all 28 direct canonical attachments and maps the applicable inventory into nine DCOIR Analyst Markdown files and one USB Reporting Markdown file. One canonical provider-neutral split unit replaces the Gemini-only output-contract attachment in both OpenAI targets. Generated files and their per-target manifests live under `generated/knowledge/`; they are review and upload surfaces, never editable authority.
 
 Materialize projections after an intentional canonical knowledge or mapping change:
 
@@ -143,13 +143,15 @@ Outside GitHub Actions, reports default to `project_sources/validation/out_agent
 
 A static report pass means the repository source and generated target surfaces are internally accounted for by the existing checks. It does not mean the OpenAI WebUI targets were updated or that hosted-model behavior was observed. Manual deployment, readback, and hotfix reverse reconciliation are governed by `docs/Release_Parity_Deployment_Readback.md`.
 
+The operator reported both hosted GPTs use GPT-5.6 Sol on 2026-12-04. Static package configuration follows that selection. The configured Responses API regression lane remains GPT-5.6 Terra (gpt-5.6-terra); no Sol API identifier or hosted/API model parity is asserted. Historical Terra evidence is retained.
+
 ## Manual OpenAI GPT Deployment Package Build
 
-The operator-facing workflow `.github/workflows/manual-openai-gpt-deployment-package-build.yml` (`02 Operator - Build OpenAI GPT Deployment Packages`) builds both OpenAI WebUI deployment targets in one manual run. It mirrors the established Gemini delivery pattern: a thin `workflow_dispatch` entry calls a reusable workflow module, runs the governed thirteen-command agent-runtime validation contract, builds the unified static release/parity report, assembles one deterministic delivery ZIP, surfaces a direct operator artifact, retains a fuller evidence artifact, and emits a ChatGPT workflow report section.
+The operator-facing workflow `.github/workflows/manual-openai-gpt-deployment-package-build.yml` (`02 Operator - Build OpenAI GPT Deployment Packages`) builds both OpenAI WebUI deployment targets in one manual run. It mirrors the established Gemini delivery pattern: a thin `workflow_dispatch` entry calls a reusable workflow module, runs the shared release-critical agent-runtime validation contract, builds the unified static release/parity report, assembles one deterministic delivery ZIP, surfaces a direct operator artifact, retains a fuller evidence artifact, and emits a ChatGPT workflow report section.
 
-The direct artifact expands the production ZIP so the operator can open one download and find `AFRICOM_DCOIR_Analyst/` and `AFRICOM_USB_Reporting/` beneath `OpenAI_GPT_Deployment_Packages/`. Each target folder contains one human-facing `GPT_WebUI_Configuration.md` sheet, the machine-readable `GPT_Configuration.json`, `manifest.json`, and a `Knowledge/` folder containing exactly the governed seven DCOIR files or one USB file. The sheet is generated from the same JSON configuration values plus the exact Instructions bytes, so the normal operator lane is one copy/paste document plus Knowledge uploads rather than raw-JSON interpretation. The release build enforces the 8,000-character Instructions ceiling and the operator-approved 300-character Description ceiling. The package root also carries the deployment/readback guide, release/parity JSON and Markdown, and delivery manifests.
+The direct artifact expands the production ZIP so the operator can open one download and find `AFRICOM_DCOIR_Analyst/` and `AFRICOM_USB_Reporting/` beneath `OpenAI_GPT_Deployment_Packages/`. Each target folder contains one human-facing `GPT_WebUI_Configuration.md` sheet, the machine-readable `GPT_Configuration.json`, `manifest.json`, and a `Knowledge/` folder containing exactly the governed DCOIR or USB files defined by the canonical Knowledge projection contract. The sheet is generated from the same JSON configuration values plus the exact Instructions bytes, so the normal operator lane is one copy/paste document plus Knowledge uploads rather than raw-JSON interpretation. The release build enforces the 8,000-character Instructions ceiling and the operator-approved 300-character Description ceiling. The package root also carries the deployment/readback guide, release/parity JSON and Markdown, and delivery manifests.
 
-The workflow fails closed on source/package drift, Knowledge hash/count drift, blocking static parity gaps, source-commit mismatch, unsafe output paths, or release-builder self-test failure. Its successful output is still static deployment material only: it does not create or modify either hosted GPT and does not prove live GPT-5.6 Terra behavior. Manual WebUI deployment and live readback remain governed by `docs/Release_Parity_Deployment_Readback.md`.
+The workflow fails closed on source/package drift, Knowledge hash/count drift, blocking static parity gaps, source-commit mismatch, unsafe output paths, or release-builder self-test failure. Its successful output is still static deployment material only: it does not create or modify either hosted GPT and does not prove live GPT-5.6 Sol behavior. Manual WebUI deployment and live readback remain governed by `docs/Release_Parity_Deployment_Readback.md`.
 
 Run it from GitHub Actions when an operator-ready package is needed. For local or runner-side release proof, the underlying deterministic builder is:
 
@@ -166,6 +168,11 @@ IOC enrichment is optional, additive, and capability-gated. It applies only to c
 From the repository root:
 
 ```bash
+python project_sources/agent_runtime/tests/openai_gpt_release_payload_selftest.py
+python project_sources/agent_runtime/tests/openai_gpt_release_webui_limits_selftest.py
+python project_sources/agent_runtime/tests/openai_gpt_release_paths_selftest.py
+python project_sources/agent_runtime/tests/openai_gpt_release_manifest_selftest.py
+python project_sources/agent_runtime/tests/openai_gpt_release_version_selftest.py
 python project_sources/agent_runtime/tools/validate_shared_agent_source_contract.py
 python project_sources/agent_runtime/tests/validate_shared_agent_source_contract_selftest.py
 python project_sources/agent_runtime/tools/materialize_agent_behavior_adapters.py --check
@@ -177,11 +184,18 @@ python project_sources/agent_runtime/tools/build_openai_dcoir_analyst.py --check
 python project_sources/agent_runtime/tests/build_openai_dcoir_analyst_selftest.py
 python project_sources/agent_runtime/tools/build_openai_usb_reporting.py --check
 python project_sources/agent_runtime/tests/build_openai_usb_reporting_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_behavior_snapshot_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_instruction_contract_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_source_contract_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_package_assembly_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_knowledge_projection_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_validation_kernel_selftest.py
+python project_sources/agent_runtime/tests/openai_builder_manifest_validation_selftest.py
 python project_sources/agent_runtime/tests/score_usb_reporting_behavior_selftest.py
 python project_sources/agent_runtime/tests/report_agent_release_parity_selftest.py
 ```
 
-The `validate-on-pr` and `validate-on-push` workflows run these thirteen commands as independently named fail-fast steps when shared agent-runtime, governed knowledge, or directly dependent Gemini/OpenAI source changes. A separate named report step runs `python project_sources/agent_runtime/tools/report_agent_release_parity.py` once per validation job, retaining the previous JSON/Markdown output paths without hidden selftest execution. Successful runs place `agent_runtime_validation.json` with the thirteen-command receipt plus release/parity JSON and Markdown in the lane's primary agent-runtime validation artifact directory. Only workflow execution and artifact readback establish the reviewed head, static parity result, and remaining live/manual evidence.
+The `validate-on-pr` and `validate-on-push` workflows run these governed commands as independently named fail-fast steps when shared agent-runtime, governed knowledge, or directly dependent Gemini/OpenAI source changes. A separate named report step runs `python project_sources/agent_runtime/tools/report_agent_release_parity.py` once per validation job, retaining the previous JSON/Markdown output paths without hidden selftest execution. Successful runs place `agent_runtime_validation.json` with the complete governed command receipt plus release/parity JSON and Markdown in the lane's primary agent-runtime validation artifact directory. Only workflow execution and artifact readback establish the reviewed head, static parity result, and remaining live/manual evidence.
 
 The validators compare the shared contract, behavior-module manifest, checked-in Gemini adapters, live Gemini bundle manifest, OpenAI package manifests, and Prime chunk manifest. They fail on unmapped or duplicate Prime, specialist, or knowledge ownership; source/adapter hash or byte drift; path escape; topology disagreement; missing source paths without an explicit stale disposition; conflicting authority; generated artifacts marked canonical; unavailable OpenAI capability claims; projection-budget overflow; missing source-map or reverse-reconciliation metadata; duplicate ids; or manifest/matrix drift. The unified reporter does not replace these validators; it reuses their pass/fail outcomes and adds one cross-target release/readback view.
 

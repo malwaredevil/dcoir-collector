@@ -18,7 +18,7 @@
     "reference_baseline": "Gemini 3.1 Pro Agent Designer production baseline",
     "simulated_production": "Gemini 3.1 Pro Agent Designer production baseline",
     "default_live_target": "Gemini 3.1 Pro Agent Designer production baseline",
-    "openai_webui_target": "GPT-5.6 Terra AFRICOM DCOIR Analyst"
+    "openai_webui_target": "GPT-5.6 Sol AFRICOM DCOIR Analyst"
   },
   "turns": [
     {

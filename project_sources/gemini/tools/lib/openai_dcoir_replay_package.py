@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any, Dict
 
 OPENAI_MODEL_ID = "gpt-5.6-terra"
-OPENAI_RUNTIME_NAME = "GPT-5.6 Terra"
+OPENAI_RUNTIME_NAME = "GPT-5.6 Terra"  # API replay display name
+OPENAI_HOSTED_RUNTIME_NAME = "GPT-5.6 Sol"
 CONFIG_PATH = Path("project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/GPT_Configuration.json")
 MANIFEST_PATH = Path("project_sources/agent_runtime/generated/packages/openai_dcoir_analyst/manifest.json")
 
@@ -42,12 +43,12 @@ def load_governed_openai_target_package(
 
     if config.get("target_id") != target_id or manifest.get("target_id") != target_id:
         raise ValueError(f"Governed OpenAI package target_id is not {target_id}")
-    if config.get("runtime_model") != OPENAI_RUNTIME_NAME:
-        raise ValueError(f"Governed runtime model drifted from {OPENAI_RUNTIME_NAME!r}")
+    if config.get("runtime_model") != OPENAI_HOSTED_RUNTIME_NAME:
+        raise ValueError(f"Governed hosted runtime model drifted from {OPENAI_HOSTED_RUNTIME_NAME!r}")
     capabilities = config.get("capabilities") or {}
     enabled = sorted(key for key, value in capabilities.items() if bool(value))
     if enabled:
-        raise ValueError(f"Automated Terra replay requires the governed no-tool capability contract; enabled={enabled}")
+        raise ValueError(f"Automated API replay requires the governed no-tool capability contract; enabled={enabled}")
 
     generated = {row["path"]: row for row in manifest.get("generated_files", [])}
     instructions_rel = str(config.get("instructions_file") or "")
@@ -89,6 +90,8 @@ def load_governed_openai_target_package(
     return {
         "model_id": OPENAI_MODEL_ID,
         "runtime_name": OPENAI_RUNTIME_NAME,
+        "hosted_runtime_name": config["runtime_model"],
+        "hosted_model_parity": False,
         "instructions": instructions_path.read_text(encoding="utf-8"),
         "instructions_path": instructions_rel,
         "instructions_sha256": instructions_meta.get("sha256"),

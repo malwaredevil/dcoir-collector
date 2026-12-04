@@ -1,6 +1,6 @@
 # DCOIR REUSABLE WORKFLOW CONTRACT
 # Source entry workflow: run-openai-dcoir-behavioral-replay-manual.yml
-# Purpose: reusable exact-head implementation for live GPT-5.6 Terra replay using the governed AFRICOM DCOIR Analyst package.
+# Purpose: reusable exact-head implementation for live GPT-5.6 Terra API-only replay using the governed AFRICOM DCOIR Analyst package.
 name: 99 Module - Run OpenAI DCOIR Behavioral Replay Manual
 run-name: Module Run OpenAI DCOIR Behavioral Replay | ${{ github.workflow }} | #${{ github.run_number }}
 

@@ -1,0 +1,108 @@
+"""Audit manual deployment against the same executable validation inventory."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from .workflow_consistency_runtime_contract import (
+    AGENT_RUNTIME_VALIDATION_STEPS,
+    active_step_lines,
+    expected_agent_runtime_receipt_lines,
+    expected_agent_runtime_step_lines,
+    find_named_step,
+)
+
+WORKFLOW = Path(".github/workflows/reusable-openai-gpt-deployment-package-build.yml")
+README = Path("project_sources/agent_runtime/README.md")
+RECEIPT = "Write agent-runtime validation receipt"
+PARITY = "Build unified static release and parity report"
+BUILD = "Build combined OpenAI GPT deployment release"
+
+
+def deployment_receipt_lines() -> list[str]:
+    return [
+        line.replace("validate-on-push", "manual-openai-gpt-deployment-package-build")
+        .replace("out_validate_on_push_agent_runtime", "out_openai_gpt_deployment")
+        for line in expected_agent_runtime_receipt_lines("push")
+    ]
+
+
+def deployment_findings(text: str) -> list[str]:
+    findings = []
+    order = []
+    for name, command, failure in AGENT_RUNTIME_VALIDATION_STEPS:
+        matches = find_named_step(text, name)
+        if len(matches) != 1:
+            findings.append(f"{WORKFLOW}: expected exactly one deployment step {name!r}")
+            continue
+        line, body = matches[0]
+        order.append(line)
+        if active_step_lines(body) != expected_agent_runtime_step_lines(command, failure):
+            findings.append(f"{WORKFLOW}:{line}: deployment step {name!r} drifted")
+    for name in (RECEIPT, PARITY, BUILD):
+        matches = find_named_step(text, name)
+        if len(matches) != 1:
+            findings.append(f"{WORKFLOW}: expected exactly one deployment step {name!r}")
+            continue
+        line, body = matches[0]
+        order.append(line)
+        if name == RECEIPT and active_step_lines(body) != deployment_receipt_lines():
+            findings.append(f"{WORKFLOW}:{line}: deployment receipt contract drifted")
+    if order != sorted(order):
+        findings.append(f"{WORKFLOW}: deployment execution/receipt/build order drifted")
+    return findings
+
+
+def documented_findings(text: str) -> list[str]:
+    commands = [command for _, command, _ in AGENT_RUNTIME_VALIDATION_STEPS]
+    exact_block = "\n".join(commands)
+    if text.count("```bash\n" + exact_block + "\n```") != 1:
+        return [f"{README}: documented validation command list drifted"]
+    return []
+
+
+def audit_deployment_contract() -> list[str]:
+    if not WORKFLOW.is_file() or not README.is_file():
+        return ["Deployment workflow or documented validation contract is missing"]
+    text = WORKFLOW.read_text(encoding="utf-8")
+    documentation = README.read_text(encoding="utf-8")
+    findings = deployment_findings(text) + documented_findings(documentation)
+    if findings:
+        return findings
+    name, command, _ = AGENT_RUNTIME_VALIDATION_STEPS[0]
+    last_name, last_command, _ = AGENT_RUNTIME_VALIDATION_STEPS[-1]
+    first_start = text.index(f"      - name: {name}\n")
+    second_name = AGENT_RUNTIME_VALIDATION_STEPS[1][0]
+    second_start = text.index(f"      - name: {second_name}\n")
+    third_name = AGENT_RUNTIME_VALIDATION_STEPS[2][0]
+    third_start = text.index(f"      - name: {third_name}\n")
+    receipt_start = text.index(f"      - name: {RECEIPT}\n")
+    parity_start = text.index(f"      - name: {PARITY}\n")
+    variants = {
+        "omitted executable step": text.replace(f"- name: {last_name}", "- name: removed", 1),
+        "disabled step": text.replace(f"- name: {name}\n", f"- name: {name}\n        if: false\n", 1),
+        "suppressed failure": text.replace(f"- name: {name}\n", f"- name: {name}\n        continue-on-error: true\n", 1),
+        "receipt-only command": text.replace(f"          {command}\n", "          Write-Host skipped\n", 1),
+        "missing receipt entry": text.replace(f"            '{last_command}'\n", "", 1),
+        "reordered executable steps": (
+            text[:first_start] + text[second_start:third_start]
+            + text[first_start:second_start] + text[third_start:]
+        ),
+        "premature receipt": (
+            text[:first_start] + text[receipt_start:parity_start]
+            + text[first_start:receipt_start] + text[parity_start:]
+        ),
+        "duplicate executable step": (
+            text[:first_start] + text[first_start:second_start] + text[first_start:]
+        ),
+    }
+    for label, variant in variants.items():
+        if variant == text or not deployment_findings(variant):
+            findings.append(f"Deployment contract selftest missed {label}")
+    if not documented_findings(documentation.replace(command + "\n", "", 1)):
+        findings.append("Deployment contract selftest missed documented command omission")
+    exact_block = "\n".join(command for _, command, _ in AGENT_RUNTIME_VALIDATION_STEPS)
+    if not documented_findings(documentation.replace(
+        exact_block, exact_block + "\npython unexpected.py", 1
+    )):
+        findings.append("Deployment contract selftest missed extra documented command")
+    return findings
