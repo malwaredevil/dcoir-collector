@@ -26,6 +26,39 @@ def deployment_receipt_lines() -> list[str]:
     ]
 
 
+def expected_deployment_step_lines(name: str) -> list[str]:
+    if name == PARITY:
+        return [
+            "shell: pwsh",
+            "run: |",
+            "python project_sources/agent_runtime/tools/report_agent_release_parity.py `",
+            "--source-commit $env:GITHUB_SHA `",
+            "--output-root project_sources/validation/out_openai_gpt_deployment/parity",
+            "if ($LASTEXITCODE -ne 0) {",
+            "throw 'Unified agent release/parity report failed.'",
+            "}",
+        ]
+    if name == BUILD:
+        return [
+            "shell: pwsh",
+            "run: |",
+            "$buildArgs = @(",
+            "'project_sources/agent_runtime/tools/build_openai_gpt_deployment_release.py',",
+            "'--source-commit', $env:GITHUB_SHA,",
+            "'--output-dir', 'project_sources/validation/out_openai_gpt_deployment',",
+            "'--parity-root', 'project_sources/validation/out_openai_gpt_deployment/parity'",
+            ")",
+            "if (-not [string]::IsNullOrWhiteSpace($env:OPENAI_GPT_BUNDLE_VERSION_OVERRIDE)) {",
+            "$buildArgs += @('--version', $env:OPENAI_GPT_BUNDLE_VERSION_OVERRIDE)",
+            "}",
+            "python @buildArgs",
+            "if ($LASTEXITCODE -ne 0) {",
+            "throw 'Combined OpenAI GPT deployment release build failed.'",
+            "}",
+        ]
+    raise ValueError(f"Unknown deployment step: {name}")
+
+
 def deployment_findings(text: str) -> list[str]:
     findings = []
     order = []
@@ -47,6 +80,8 @@ def deployment_findings(text: str) -> list[str]:
         order.append(line)
         if name == RECEIPT and active_step_lines(body) != deployment_receipt_lines():
             findings.append(f"{WORKFLOW}:{line}: deployment receipt contract drifted")
+        if name in (PARITY, BUILD) and active_step_lines(body) != expected_deployment_step_lines(name):
+            findings.append(f"{WORKFLOW}:{line}: deployment step {name!r} executable body drifted")
     if order != sorted(order):
         findings.append(f"{WORKFLOW}: deployment execution/receipt/build order drifted")
     return findings
@@ -95,6 +130,34 @@ def audit_deployment_contract() -> list[str]:
             text[:first_start] + text[first_start:second_start] + text[first_start:]
         ),
     }
+    for step_name, no_op_variant in (
+        (
+            PARITY,
+            text.replace(
+                "          python project_sources/agent_runtime/tools/report_agent_release_parity.py `\n"
+                "            --source-commit $env:GITHUB_SHA `\n"
+                "            --output-root project_sources/validation/out_openai_gpt_deployment/parity\n",
+                "          Write-Host 'Skipped parity report'\n",
+                1,
+            ),
+        ),
+        (
+            BUILD,
+            text.replace(
+                "          python @buildArgs\n",
+                "          Write-Host 'Skipped deployment build'\n",
+                1,
+            ),
+        ),
+    ):
+        step_marker = f"- name: {step_name}\n"
+        variants[f"disabled {step_name}"] = text.replace(
+            step_marker, step_marker + "        if: false\n", 1
+        )
+        variants[f"ignored failure {step_name}"] = text.replace(
+            step_marker, step_marker + "        continue-on-error: true\n", 1
+        )
+        variants[f"no-op {step_name}"] = no_op_variant
     for label, variant in variants.items():
         if variant == text or not deployment_findings(variant):
             findings.append(f"Deployment contract selftest missed {label}")
