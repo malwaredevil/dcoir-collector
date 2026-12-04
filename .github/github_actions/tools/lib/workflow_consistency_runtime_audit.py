@@ -301,4 +301,6 @@ def run_agent_runtime_contract_selftests() -> list[str]:
 
 def run_runtime_audits() -> list[str]:
     from .workflow_consistency_deployment_contract import audit_deployment_contract
-    return run_agent_runtime_contract_selftests() + audit_deployment_contract()
+    from .workflow_consistency_execution_contract import audit_execution_contract
+    return (run_agent_runtime_contract_selftests() + audit_deployment_contract()
+            + audit_execution_contract())
