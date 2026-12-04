@@ -70,7 +70,7 @@ def _environment_policy(source_api, name: str) -> tuple[int, int]:
     return value["id"], user["id"]
 
 
-def resolve_canary_policy(context: dict, data_repository_id: int, source_api) -> tuple[dict, int]:
+def resolve_canary_policy(context: dict, data_repository_id: int, source_api, *, phase="prepare") -> tuple[dict, int]:
     """Resolve immutable policy from actual runner, workflow and environment readback."""
     expected = {
         "repository", "repository_id", "event_name", "ref", "sha", "workflow_ref",
@@ -89,7 +89,8 @@ def resolve_canary_policy(context: dict, data_repository_id: int, source_api) ->
             and positive_id(context["actor_id"])
             and positive_id(context["run_id"])
             and same_id(context["run_attempt"], 1)
-            and context["job"] == "prepare",
+            and phase in ("prepare", "prepare_publication")
+            and context["job"] == phase,
             "Actual runner context is outside the fixed trusted canary workflow")
     require(positive_id(data_repository_id)
             and data_repository_id != SOURCE_REPOSITORY_ID,
