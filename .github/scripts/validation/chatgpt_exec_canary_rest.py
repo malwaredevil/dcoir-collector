@@ -29,7 +29,8 @@ CLAIM_RECORD_KEYS = {
     "schema", "approval_sha256", "source_repository_id", "data_repository_id",
     "request_id", "run_id", "run_attempt", "reviewer_id", "environment_id",
 }
-SOURCE_READ = re.compile(re.escape(SOURCE) + r"/actions/runs/[1-9][0-9]{0,19}(?:/approvals)?\Z")
+SOURCE_READ = re.compile(re.escape(SOURCE) +
+    r"/actions/runs/[1-9][0-9]{0,19}(?:/approvals|/attempts/1/jobs\?per_page=100)?\Z")
 DATA_READ = re.compile(re.escape(DATA) +
     r"(?:/git/(?:ref/heads/chatgpt-requests|ref/tags/chatgpt-exec-claims/[0-9a-f]{64}"
     r"|(?:commits|blobs)/[0-9a-f]{40}|trees/[0-9a-f]{40}(?:\?recursive=1)?))?\Z")
