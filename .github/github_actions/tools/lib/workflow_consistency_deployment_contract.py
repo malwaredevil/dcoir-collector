@@ -97,13 +97,27 @@ def deployment_findings(text: str) -> list[str]:
     if len(jobs) != 1:
         return [f"{WORKFLOW}: expected exactly one deployment job {JOB!r}"]
     job_line, job_text = jobs[0]
-    if any(
-        ":" in line
-        and line.strip().split(":", 1)[0].strip(" '\"") == "if"
-        for line in job_text.splitlines()
-        if len(line) - len(line.lstrip()) == 4
+    # Keep the canonical job envelope fail-closed, rather than trying to
+    # enumerate every YAML spelling of a condition or failure override.
+    header = [
+        "    runs-on: windows-latest",
+        "    permissions:",
+        "      contents: read",
+        "    env:",
+        "      OPENAI_GPT_BUNDLE_VERSION_OVERRIDE: ${{ inputs.bundle_version_override }}",
+        "    steps:",
+    ]
+    job_lines = [
+        line.rstrip() for line in job_text.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if job_lines[:len(header)] != header or any(
+        not line.startswith("      ") for line in job_lines[len(header):]
     ):
-        findings.append(f"{WORKFLOW}:{job_line}: deployment job must not be conditional")
+        findings.append(
+            f"{WORKFLOW}:{job_line}: deployment job envelope drifted "
+            "(no conditional execution, dependencies, or failure suppression)"
+        )
     for name, command, failure in AGENT_RUNTIME_VALIDATION_STEPS:
         matches = find_named_step(job_text, name)
         if len(matches) != 1:
@@ -160,6 +174,19 @@ def audit_deployment_contract() -> list[str]:
         "disabled deployment job": text.replace(
             f"  {JOB}:\n", f"  {JOB}:\n    if: false\n", 1
         ),
+        "job-level failure suppression": text.replace(
+            f"  {JOB}:\n", f"  {JOB}:\n    continue-on-error: true\n", 1
+        ),
+        "quoted job-level failure suppression": text.replace(
+            f"  {JOB}:\n", f"  {JOB}:\n    'continue-on-error': true\n", 1
+        ),
+        "expression job-level failure suppression": text.replace(
+            f"  {JOB}:\n", f"  {JOB}:\n    continue-on-error: ${{ true }}\n", 1
+        ),
+        "trailing job-level failure suppression": text.rstrip() + "\n    continue-on-error: true\n",
+        "job dependency that could skip all validation": text.replace(
+            f"  {JOB}:\n", f"  {JOB}:\n    needs: prerequisite\n", 1
+        ),
         "omitted executable step": text.replace(f"- name: {last_name}", "- name: removed", 1),
         "disabled step": text.replace(f"- name: {name}\n", f"- name: {name}\n        if: false\n", 1),
         "suppressed failure": text.replace(f"- name: {name}\n", f"- name: {name}\n        continue-on-error: true\n", 1),
@@ -205,6 +232,11 @@ def audit_deployment_contract() -> list[str]:
             step_marker, step_marker + "        continue-on-error: true\n", 1
         )
         variants[f"no-op {step_name}"] = no_op_variant
+    safe_comment = text.replace(
+        f"  {JOB}:\n", f"  {JOB}:\n    # continue-on-error: true\n", 1
+    )
+    if safe_comment == text or deployment_findings(safe_comment):
+        findings.append("Deployment contract selftest rejected inert job comment")
     for label, variant in variants.items():
         if variant == text or not deployment_findings(variant):
             findings.append(f"Deployment contract selftest missed {label}")
