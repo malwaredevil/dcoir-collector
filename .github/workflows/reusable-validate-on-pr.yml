@@ -72,6 +72,16 @@ jobs:
             throw 'Collector tool unit tests failed.'
           }
 
+      - name: Run ChatGPT report transport contract tests
+        shell: bash
+        run: |
+          python .github/github_actions/tools/test_chatgpt_report_candidate.py
+          python .github/github_actions/tools/test_chatgpt_report_transition.py
+          python .github/github_actions/tools/test_chatgpt_report_publication.py
+          python .github/github_actions/tools/test_chatgpt_exec_authority.py
+          python .github/github_actions/tools/test_chatgpt_exec_github_claim.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_preparation.py
+
       - name: Run OpenAI release payload and determinism self-tests
         shell: pwsh
         run: |
