@@ -25,7 +25,7 @@ from validate_chatgpt_exec_github_claim import (
 )
 from validate_chatgpt_report_transition import parse_timestamp, require
 
-PHASES = ("prepare", "claim", "execute", "finalize")
+PHASES = ("prepare", "claim", "execute", "prepare_publication", "finalize")
 RUNNER_LABEL = "ubuntu-24.04"
 JOB_SCHEMA = "dcoir.chatgpt_exec_canary_job_binding.v1"
 HANDOFF_SCHEMA = "dcoir.chatgpt_exec_canary_claim_handoff.v1"

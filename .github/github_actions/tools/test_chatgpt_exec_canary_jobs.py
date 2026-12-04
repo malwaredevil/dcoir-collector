@@ -14,7 +14,7 @@ SOURCE = rest.SOURCE
 DATA = rest.DATA
 RUN = rest.RUN
 JOBS = RUN + "/attempts/1/jobs?per_page=100"
-PHASES = ("prepare", "claim", "execute", "finalize")
+PHASES = ("prepare", "claim", "execute", "prepare_publication", "finalize")
 START = "2026-01-01T00:00:00Z"
 
 
@@ -153,7 +153,7 @@ class JobTests(unittest.TestCase):
             with self.subTest(index=index, key=key, value=value), self.assertRaises(ContractError):
                 self.bind(m)
         m = MockJobs()
-        m.total_count = 5
+        m.total_count = 6
         with self.assertRaises(ContractError):
             self.bind(m)
         m = MockJobs()
@@ -276,6 +276,24 @@ class JobTests(unittest.TestCase):
         self.assertTrue(m.claim_exists)
         self.assertEqual(m.claim_posts, 1)
 
+    def test_prepare_publication_and_finalize_bind_all_successful_predecessors(self):
+        m = MockJobs()
+        m.phase("prepare_publication")
+        preview = self.bind(m)
+        self.assertEqual(preview["phase"], "prepare_publication")
+        self.assertEqual(list(preview["jobs"]), list(PHASES[:4]))
+        m.phase("finalize")
+        final = self.bind(m)
+        self.assertEqual(final["phase"], "finalize")
+        self.assertEqual(list(final["jobs"]), list(PHASES))
+
+    def test_finalizer_requires_successful_publication_predecessor(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        m = MockJobs()
+        m.phase("finalize")
+        m.jobs[3]["conclusion"] = "failure"
+        with self.assertRaises(ContractError):
+            self.bind(m)
     def test_source_rest_allows_only_fixed_first_attempt_jobs_route(self):
         t = rest.RestTests()
         self.assertEqual(t.call("source", "GET", JOBS), (200, {"ok": True}))
