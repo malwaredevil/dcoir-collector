@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from bind_chatgpt_exec_canary_jobs import PHASES, read_job_binding, read_jobs, snapshot
+from bind_chatgpt_exec_canary_jobs import PHASES, check_chronology, read_job_binding, read_jobs, snapshot
 from prepare_chatgpt_exec_canary import verify_run
 from validate_chatgpt_exec_github_claim import (
     DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, get, full_hash,
@@ -44,21 +44,6 @@ def expected_uploads(phase: str, outputs: dict) -> dict:
                 "Malformed or duplicate trusted artifact identity")
         seen.add(value["id"])
     return outputs
-
-
-def check_chronology(binding: dict, now: datetime) -> None:
-    jobs = binding["jobs"]
-    for job in jobs.values():
-        require(parse_timestamp(job["started_at"]) <= now
-                and (job["completed_at"] is None
-                     or parse_timestamp(job["completed_at"]) <= now),
-                "Canary job window extends into the future")
-    for earlier, later in zip(PHASES, PHASES[1:]):
-        if later not in jobs:
-            break
-        require(parse_timestamp(jobs[earlier]["completed_at"])
-                <= parse_timestamp(jobs[later]["started_at"]),
-                "Canary predecessor and successor job windows overlap")
 
 
 def read_artifacts(policy, request, outputs, binding, source_api, now):

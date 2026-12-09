@@ -161,6 +161,39 @@ class JobTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             self.bind(m)
 
+    def test_impossible_job_windows_deny_claim_before_data_mutation(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        for index,key,value in (
+            (0,"completed_at","2026-01-01T00:00:01Z"),
+            (1,"started_at","2025-12-31T23:59:59Z"),
+            (1,"started_at","2099-01-01T00:00:00Z"),
+        ):
+            m=MockJobs()
+            m.jobs[index][key]=value
+            with self.subTest(index=index,key=key,value=value),self.assertRaises(ContractError):
+                self.claim(m)
+            self.assertEqual(m.posts,[])
+            self.assertEqual(m.claim_posts,0)
+
+    def test_completion_readback_drift_denied_without_changing_handoff_schema(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        m=MockJobs()
+        m.jobs[0]["started_at"]="2025-12-31T23:59:58Z"
+        m.jobs[0]["completed_at"]="2025-12-31T23:59:59Z"
+        good=self.bind(m)
+        self.assertNotIn("completed_at",good["jobs"]["prepare"])
+        original=m.source_api
+        def drift(method,path,body=None):
+            status,value=original(method,path,body)
+            if path==JOBS and m.job_reads%2==0:
+                value["jobs"][0]["completed_at"]=START
+            return status,value
+        m.source_api=drift
+        with self.assertRaises(ContractError):
+            self.claim(m)
+        self.assertEqual(m.posts,[])
+        self.assertEqual(m.claim_posts,0)
+
     def test_rejects_changed_run_and_job_snapshot(self):
         from validate_chatgpt_exec_github_claim import ContractError
         m = MockJobs()

@@ -9,6 +9,7 @@ initial report publication and successful predecessor job readback.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
 import json
 
@@ -60,6 +61,28 @@ def expected_context(policy: dict, request: dict, phase: str) -> dict:
     }
 
 
+def check_chronology(binding: dict, now: datetime) -> None:
+    jobs = binding["jobs"]
+    for job in jobs.values():
+        require(parse_timestamp(job["started_at"]) <= now
+                and (job["completed_at"] is None
+                     or parse_timestamp(job["completed_at"]) <= now),
+                "Canary job window extends into the future")
+    for earlier, later in zip(PHASES, PHASES[1:]):
+        if later not in jobs:
+            break
+        require(parse_timestamp(jobs[earlier]["completed_at"])
+                <= parse_timestamp(jobs[later]["started_at"]),
+                "Canary predecessor and successor job windows overlap")
+
+
+def _project_binding(binding, include_completion):
+    if not include_completion:
+        for job in binding["jobs"].values():
+            del job["completed_at"]
+    return binding
+
+
 def read_jobs(policy: dict, request: dict, phase: str, source_api, *, include_completion=False) -> dict:
     """Read the exact attempt-specific list, never the latest-attempt alias."""
     path = (f"/repos/{SOURCE_REPOSITORY}/actions/runs/{request['run_id']}"
@@ -107,15 +130,18 @@ def read_jobs(policy: dict, request: dict, phase: str, source_api, *, include_co
                     "Expected the current first-attempt job to be active")
         identities[name] = {"id": identity, "runner_id": job["runner_id"],
                             "started_at": job["started_at"]}
-        if include_completion:
-            identities[name]["completed_at"] = job["completed_at"]
+        identities[name]["completed_at"] = job["completed_at"]
     require(set(identities) == set(PHASES[:active + 1]),
             "Missing required canary job readback")
-    return {
+    binding = {
         "schema": JOB_SCHEMA, "phase": phase, "source_repository_id": SOURCE_REPOSITORY_ID,
         "source_sha": policy["source_sha"], "run_id": request["run_id"],
         "run_attempt": 1, "jobs": identities,
     }
+    # Enforce completed predecessor chronology even before the claim job can
+    # create any object or ref. Preserve the existing projected receipt shape.
+    check_chronology(binding, datetime.now(timezone.utc).replace(tzinfo=None))
+    return _project_binding(binding, include_completion)
 
 
 def read_job_binding(policy: dict, request: dict, context: dict, phase: str, source_api, *, include_completion=False) -> dict:
@@ -124,12 +150,14 @@ def read_job_binding(policy: dict, request: dict, context: dict, phase: str, sou
     require(isinstance(context, dict) and canonical(context) == canonical(expected),
             "Actual runner context does not match the trusted canary job")
     verify_run(policy, request, source_api)
-    first = read_jobs(policy, request, phase, source_api, include_completion=include_completion)
+    # Compare complete observations, even when the caller's receipt omits
+    # completion timestamps. Project only after the stable readback.
+    first = read_jobs(policy, request, phase, source_api, include_completion=True)
     verify_run(policy, request, source_api)
-    require(read_jobs(policy, request, phase, source_api, include_completion=include_completion) == first,
+    require(read_jobs(policy, request, phase, source_api, include_completion=True) == first,
             "Canary job identity changed during readback")
     verify_run(policy, request, source_api)
-    return first
+    return _project_binding(first, include_completion)
 
 
 def claim_for_job(policy: dict, request: dict, context: dict, source_api, data_api) -> dict:
