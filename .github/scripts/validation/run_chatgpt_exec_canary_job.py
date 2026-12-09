@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-from bind_chatgpt_exec_canary_jobs import claim_for_job, expected_context, read_job_binding
+from bind_chatgpt_exec_canary_jobs import claim_for_job, read_job_binding, require_context
 from canary_report_git_transport import CanaryReportGit, LOCAL_CONFIG_ENV, OS_ENV, guard_inherited_git_context
 from chatgpt_exec_canary_rest import CanaryRest
 from chatgpt_exec_canary_runner_context import (
@@ -74,7 +74,7 @@ def run_phase(*, context, env, root, scratch, source_api, source_token,
             "Unexpected trusted preparation record")
     policy, request = prepared["policy"], prepared["request"]
     report_env = prepared["report_environment_id"]
-    exact(context, expected_context(policy, request, phase), "Wrong actual runner context")
+    require_context(policy, request, phase, context, "Wrong actual runner context")
     require(prepared["claim_sha256"] == approval_digest(policy, request)
             and positive_id(report_env) and report_env != policy["environment_id"],
             "Preparation digest or environment identity mismatch")

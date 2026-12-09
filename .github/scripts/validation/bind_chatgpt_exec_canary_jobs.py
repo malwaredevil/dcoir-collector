@@ -41,7 +41,7 @@ def snapshot(value):
         raise ContractError("Malformed canary evidence") from None
 
 
-def expected_context(policy: dict, request: dict, phase: str) -> dict:
+def expected_context(policy: dict, request: dict, phase: str, workflow_sha=None) -> dict:
     validate_prepared(policy, request)
     require(isinstance(phase, str) and phase in PHASES,
             "Unexpected canary job phase")
@@ -57,9 +57,17 @@ def expected_context(policy: dict, request: dict, phase: str) -> dict:
         "event_name": "workflow_dispatch", "ref": "refs/heads/main",
         "sha": policy["source_sha"], "checkout_sha": policy["source_sha"],
         "workflow_ref": SOURCE_REPOSITORY + "/" + WORKFLOW + "@refs/heads/main",
-        "workflow_sha": policy["source_sha"], "actor_id": policy["actor_id"],
+        "workflow_sha": policy["source_sha"] if workflow_sha is None else workflow_sha,
+        "actor_id": policy["actor_id"],
         "run_id": request["run_id"], "run_attempt": 1, "job": phase,
     }
+
+
+def require_context(policy: dict, request: dict, phase: str, context: dict, message: str) -> None:
+    require(isinstance(context, dict) and full_hash(context.get("workflow_sha")),
+            message)
+    require(canonical(context) == canonical(
+        expected_context(policy, request, phase, context["workflow_sha"])), message)
 
 
 def check_chronology(binding: dict, now: datetime) -> None:
@@ -147,9 +155,8 @@ def read_jobs(policy: dict, request: dict, phase: str, source_api, *, include_co
 
 def read_job_binding(policy: dict, request: dict, context: dict, phase: str, source_api, *, include_completion=False) -> dict:
     policy, request, context = snapshot(policy), snapshot(request), snapshot(context)
-    expected = expected_context(policy, request, phase)
-    require(isinstance(context, dict) and canonical(context) == canonical(expected),
-            "Actual runner context does not match the trusted canary job")
+    require_context(policy, request, phase, context,
+                    "Actual runner context does not match the trusted canary job")
     verify_run(policy, request, source_api)
     # Compare complete observations, even when the caller's receipt omits
     # completion timestamps. Project only after the stable readback.

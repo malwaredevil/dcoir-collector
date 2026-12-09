@@ -116,7 +116,7 @@ class PolicyTests(unittest.TestCase):
             ("event_name", "pull_request"), ("ref", "refs/heads/feature"),
             ("sha", "0"*40),
             ("workflow_ref", SOURCE + "/.github/workflows/chatgpt-exec.yml@refs/heads/main"),
-            ("workflow_sha", "0"*40), ("checkout_sha", "0"*40),
+            ("workflow_sha", "invalid"), ("checkout_sha", "0"*40),
             ("actor_id", 999), ("run_attempt", 2), ("job", "execute"),
         ):
             m = PolicyMock()
@@ -130,6 +130,12 @@ class PolicyTests(unittest.TestCase):
         self.resolve(m)
         self.assertIn(("GET", "/repos/" + SOURCE +
                        "/actions/workflows/manual-chatgpt-exec-claim-canary.yml"), m.calls)
+
+    def test_workflow_sha_may_differ_from_dispatch_and_checkout(self):
+        m = PolicyMock()
+        context = dict(m.context, workflow_sha="0"*40)
+        policy, _ = self.resolver()(context, fixtures.DATA_ID, m.source_api)
+        self.assertEqual(policy["source_sha"], context["sha"])
     def test_rejects_wrong_run_identity_or_changed_run(self):
         from validate_chatgpt_exec_github_claim import ContractError
         resolver = self.resolver()

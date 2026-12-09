@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 import sys
 
-from bind_chatgpt_exec_canary_jobs import expected_context, snapshot
+from bind_chatgpt_exec_canary_jobs import require_context, snapshot
 from build_chatgpt_exec_canary_publication import build_publication_bundle
 from chatgpt_exec_canary_rest import CanaryRest
 from download_chatgpt_exec_canary_archive import TOKEN_PATTERN, download_verified_archive
@@ -85,8 +85,8 @@ def prepare_publication(*, policy: dict, request: dict, context: dict,
             "Missing or malformed source credential")
     policy, request, context, expected_uploads, seed_receipt = map(snapshot, (
         policy, request, context, expected_uploads, seed_receipt))
-    exact(context, expected_context(policy, request, "prepare_publication"),
-          "Unexpected actual publication preparation context")
+    require_context(policy, request, "prepare_publication", context,
+                    "Unexpected actual publication preparation context")
     require(positive_id(report_environment_id)
             and report_environment_id != policy["environment_id"],
             "Publication environment must be distinct from claim environment")

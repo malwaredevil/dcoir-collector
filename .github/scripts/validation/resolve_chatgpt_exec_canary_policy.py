@@ -195,7 +195,7 @@ def resolve_canary_policy(context: dict, data_repository_id: int, source_api, *,
             and context["ref"] == "refs/heads/main"
             and full_hash(context["sha"])
             and context["workflow_ref"] == SOURCE_REPOSITORY + "/" + WORKFLOW + "@refs/heads/main"
-            and context["workflow_sha"] == context["sha"]
+            and full_hash(context["workflow_sha"])
             and context["checkout_sha"] == context["sha"]
             and positive_id(context["actor_id"])
             and positive_id(context["run_id"])

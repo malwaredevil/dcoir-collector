@@ -123,7 +123,7 @@ class JobTests(unittest.TestCase):
         for key, value in (
             ("run_attempt", True), ("run_attempt", 2), ("run_id", "987654321"),
             ("repository_id", 1), ("sha", "0"*40), ("checkout_sha", "0"*40),
-            ("workflow_sha", "0"*40), ("workflow_ref", prep.WORKFLOW),
+            ("workflow_sha", "invalid"), ("workflow_ref", prep.WORKFLOW),
             ("ref", "refs/heads/feature"), ("event_name", "pull_request"),
             ("actor_id", 1), ("repository", "example/other"), ("job", "arbitrary"),
         ):
@@ -136,6 +136,14 @@ class JobTests(unittest.TestCase):
         m.request = dict(m.request, request_sha256="0"*64)
         with self.assertRaises(ContractError):
             self.bind(m)
+
+    def test_distinct_workflow_sha_is_accepted_for_every_phase(self):
+        for phase in PHASES:
+            m = MockJobs()
+            m.phase(phase)
+            m.context["workflow_sha"] = "0"*40
+            with self.subTest(phase=phase):
+                self.assertEqual(self.bind(m)["phase"], phase)
 
     def test_rejects_bad_job_identity_or_status(self):
         from validate_chatgpt_exec_github_claim import ContractError

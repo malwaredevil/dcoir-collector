@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from bind_chatgpt_exec_canary_jobs import (
-    expected_context, read_job_binding, read_jobs, snapshot,
+    read_job_binding, read_jobs, require_context, snapshot,
 )
 from prepare_chatgpt_exec_canary import verify_run
 from resolve_chatgpt_exec_canary_policy import resolve_canary_policy
@@ -91,8 +91,8 @@ def read_publication_approval(*, policy: dict, request: dict, context: dict,
                               source_api, now=None) -> dict:
     """Return bounded, authenticated two-approval and exact job readback."""
     policy, request, context = map(snapshot, (policy, request, context))
-    require(canonical(context) == canonical(expected_context(policy, request, "finalize")),
-            "Actual finalize context does not match the trusted canary job")
+    require_context(policy, request, "finalize", context,
+                    "Actual finalize context does not match the trusted canary job")
     require(positive_id(report_environment_id)
             and report_environment_id != policy["environment_id"]
             and full_hash(publication_sha256, DIGEST),

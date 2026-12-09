@@ -95,7 +95,7 @@ class WorkflowContractTests(unittest.TestCase):
    "$RUNNER_OS" == "Linux" &&
    "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
    "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
-   "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]]
+   "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
 '''})
             self.assertEqual(checkout, {"name":"Checkout exact source","uses":"actions/checkout@v7",
                 "with":{"ref":expr("github.sha"),"persist-credentials":"false","fetch-depth":"1"}})
