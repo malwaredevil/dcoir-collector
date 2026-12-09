@@ -16,6 +16,25 @@ SCRIPTS = (
     "test_chatgpt_exec_authority.py",
     "test_chatgpt_exec_github_claim.py",
     "test_chatgpt_exec_canary_preparation.py",
+    "test_chatgpt_exec_canary_policy.py",
+    "test_chatgpt_exec_canary_rest.py",
+    "test_chatgpt_exec_canary_jobs.py",
+    "test_canary_report_git_transport.py",
+    "test_chatgpt_report_network.py",
+    "test_chatgpt_exec_canary_report.py",
+    "test_chatgpt_exec_canary_sentinel.py",
+    "test_chatgpt_exec_canary_artifacts.py",
+    "test_chatgpt_exec_canary_archive.py",
+    "test_chatgpt_exec_canary_download.py",
+    "test_chatgpt_exec_canary_contents.py",
+    "test_chatgpt_exec_canary_publication.py",
+    "test_chatgpt_exec_canary_prepare_publication.py",
+    "test_chatgpt_exec_canary_publication_approval.py",
+    "test_chatgpt_exec_canary_initial_publication.py",
+    "test_chatgpt_exec_canary_finalize_authority.py",
+    "test_chatgpt_exec_canary_finalize.py",
+    "test_chatgpt_exec_canary_runner.py",
+    "test_chatgpt_exec_canary_workflow.py",
 )
 NAME = "Run ChatGPT report transport contract tests"
 STEP = (
@@ -75,6 +94,26 @@ class ReportCiWiringTests(unittest.TestCase):
                 self.assertEqual(wiring_errors((WORKFLOWS / name).read_text(encoding="utf-8")), [])
         for script in SCRIPTS:
             self.assertTrue((Path(__file__).parent / script).is_file(), script)
+
+    def test_all_canary_suites_are_in_the_full_step(self):
+        actual = {p.name for p in Path(__file__).parent.glob("test_chatgpt_exec_canary_*.py")}
+        self.assertTrue(actual <= set(SCRIPTS), sorted(actual-set(SCRIPTS)))
+        self.assertIn("test_canary_report_git_transport.py", SCRIPTS)
+        self.assertIn("test_chatgpt_report_network.py", SCRIPTS)
+        self.assertEqual(len(SCRIPTS),len(set(SCRIPTS)))
+
+    def test_each_suite_is_required_in_exact_order(self):
+        good = "jobs:\n  validate:\n    steps:\n      - name: Set up workflow runtime\n        uses: setup\n" + STEP
+        self.assertEqual(wiring_errors(good), [])
+        for script in SCRIPTS:
+            line=f"          python .github/github_actions/tools/{script}\n"
+            with self.subTest(script=script):
+                self.assertTrue(wiring_errors(good.replace(line,"")))
+                self.assertTrue(wiring_errors(good.replace(line,line+line)))
+                self.assertTrue(wiring_errors(good.replace(line,line.rstrip()+" || true\n")))
+        lines=STEP.splitlines(keepends=True)
+        changed="".join(lines[:3]+[lines[4],lines[3]]+lines[5:])
+        self.assertTrue(wiring_errors(good.replace(STEP,changed)))
 
     def test_rejects_yaml_aliases_and_quoted_failure_suppression(self):
         good = "jobs:\n  validate:\n    steps:\n      - name: Set up workflow runtime\n        uses: setup\n" + STEP + "\n      - name: Next\n        run: echo ok\n"

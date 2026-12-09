@@ -18,11 +18,12 @@ def iter_workflow_files(workflow_dir: Path, *, include_reusable: bool = True) ->
     if not workflow_dir.is_dir():
         return []
     return sorted(
-        path
+        (path
         for path in workflow_dir.iterdir()
         if path.is_file()
         and path.suffix.lower() in {".yml", ".yaml"}
-        and (include_reusable or not path.name.startswith("reusable-"))
+        and (include_reusable or not path.name.startswith("reusable-"))),
+        key=lambda path: path.name,
     )
 
 

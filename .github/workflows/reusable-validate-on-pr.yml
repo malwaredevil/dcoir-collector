@@ -81,6 +81,25 @@ jobs:
           python .github/github_actions/tools/test_chatgpt_exec_authority.py
           python .github/github_actions/tools/test_chatgpt_exec_github_claim.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_preparation.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_policy.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_rest.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_jobs.py
+          python .github/github_actions/tools/test_canary_report_git_transport.py
+          python .github/github_actions/tools/test_chatgpt_report_network.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_report.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_sentinel.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_artifacts.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_archive.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_download.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_contents.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_publication.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_prepare_publication.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_publication_approval.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_initial_publication.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_finalize_authority.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_finalize.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_runner.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_workflow.py
 
       - name: Run OpenAI release payload and determinism self-tests
         shell: pwsh

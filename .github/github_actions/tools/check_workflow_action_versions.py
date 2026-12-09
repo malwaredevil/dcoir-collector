@@ -22,6 +22,7 @@ WORKFLOW_DIR = Path(".github/workflows")
 # and catch unsupported action tags for the actions used in this repository.
 MINIMUM_ACTION_MAJORS = {
     "actions/checkout": 6,
+    "actions/create-github-app-token": 3,
     "actions/setup-python": 6,
     "actions/upload-artifact": 7,
     "actions/download-artifact": 6,

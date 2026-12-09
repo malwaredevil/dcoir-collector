@@ -35,6 +35,7 @@ on:
       - 21 Validation - Main Push
       - 10 Operator - ChatGPT Apply-In
       - 11 Operator - ChatGPT Exec
+      - 11 Operator - ChatGPT Exec Claim Canary
       - 12 Operator - ChatGPT Stage-Out
       - 32 Maintenance - ChatGPT Staging Cleanup
       - 31 Maintenance - ChatGPT Report Retention Cleanup

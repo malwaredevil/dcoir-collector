@@ -1,13 +1,13 @@
 {
   "composite_action_count": 17,
-  "existing_workflow_count": 31,
+  "existing_workflow_count": 32,
   "governing_issue": 194,
   "implementation_phase": "Phase 2+ bundled implementation: entry workflows call reusable workflow modules; reusable modules call local composite actions for shared mechanics.",
   "inventory_outputs": {
     "json": ".github/github_actions/workflow_inventory.json",
     "markdown": ".github/github_actions/workflow_inventory.md"
   },
-  "primary_workflow_count": 31,
+  "primary_workflow_count": 32,
   "required_contract_families": [
     "static-validation",
     "required-surfaces",
@@ -23,6 +23,7 @@
     "staging-apply-in",
     "staging-stage-out",
     "staging-exec",
+    "staging-exec-claim-canary",
     "staging-artifact-readback",
     "staging-cleanup",
     "staging-retention-cleanup",
@@ -347,6 +348,16 @@
       "risk": "medium",
       "rollback": "Restore prior static and targeted capture evidence posture.",
       "target_architecture": "Exact-head GPT-5.6 Terra API-only replay with reusable workflow, governed package validation, shared behavioral scoring, and durable artifact reporting."
+    },
+    {
+      "acceptance_evidence": "Exact first-attempt job identities, two distinct protected digest approvals, create-only claim, four bound artifacts, append-only report transitions and independent remote readback. Live configuration and dispatch require separate authorization.",
+      "contract_family": "staging-exec-claim-canary",
+      "family": "isolated high-risk fixed sentinel canary",
+      "file": ".github/workflows/manual-chatgpt-exec-claim-canary.yml",
+      "migration_status": "active",
+      "risk": "high",
+      "rollback": "Disable the manual canary workflow and preserve durable claims and partial reports for independent reconciliation; never re-execute or delete claim tags.",
+      "target_architecture": "Five sequential hosted jobs with script-backed actual runner, request, approval, artifact, immutable claim and report validation; two protected environment-scoped data writer tokens and no production routing change."
     }
   ]
 }
