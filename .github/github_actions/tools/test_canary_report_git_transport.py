@@ -35,6 +35,11 @@ class TransportTests(unittest.TestCase):
                     self.assertEqual(args[-4:], ["ls-remote", "--exit-code", "--refs", URL, TARGET][-4:])
                     self.assertNotIn(TOKEN, " ".join(args))
                     env = kwargs["env"]
+                    options = {
+                        env[f"GIT_CONFIG_KEY_{i}"]: env[f"GIT_CONFIG_VALUE_{i}"]
+                        for i in range(int(env["GIT_CONFIG_COUNT"]))
+                    }
+                    self.assertEqual(options["safe.bareRepository"], "all")
                     encoded = base64.b64encode(("x-access-token:" + TOKEN).encode()).decode()
                     self.assertTrue(any("Authorization: Basic " + encoded == v for v in env.values()))
                     self.assertEqual(env["GIT_ALLOW_PROTOCOL"], "https")
@@ -118,6 +123,26 @@ class TransportTests(unittest.TestCase):
                         transport.check_validation_context()
                 with patch.dict(os.environ, LOCAL_CONFIG_ENV):
                     transport.check_validation_context()
+
+    def test_isolated_bare_repository_read_and_rebuild_commands(self):
+        from canary_report_git_transport import CanaryReportGit, LOCAL_CONFIG_ENV
+        from validate_chatgpt_report_candidate import git_read
+        from publish_chatgpt_report_local import git_run
+
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, LOCAL_CONFIG_ENV):
+            with CanaryReportGit(claim_fixtures.DATA_ID, TOKEN, root=Path(temp)) as transport:
+                transport.check_validation_context()
+                real_run = subprocess.run
+
+                def run_with_explicit_policy(*args, **kwargs):
+                    env = dict(kwargs.get("env", os.environ))
+                    env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="safe.bareRepository",
+                               GIT_CONFIG_VALUE_0="explicit")
+                    return real_run(*args, **dict(kwargs, env=env))
+
+                with patch("subprocess.run", side_effect=run_with_explicit_policy):
+                    self.assertEqual(git_read(transport.repo, "rev-parse", "--is-bare-repository").strip(), b"true")
+                    self.assertEqual(git_run(transport.repo, "rev-parse", "--is-bare-repository").strip(), b"true")
 
     def test_create_commit_from_exact_report_files_without_remote_ref_mutation(self):
         from canary_report_git_transport import CanaryReportGit, LOCAL_CONFIG_ENV

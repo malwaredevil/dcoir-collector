@@ -99,6 +99,7 @@ class CanaryReportGit:
         env.update(LOCAL_CONFIG_ENV, GIT_TERMINAL_PROMPT="0",
                    GIT_ALLOW_PROTOCOL="https" if network else "")
         options = {
+            "safe.bareRepository": "all",
             "protocol.allow": "never",
             "protocol.https.allow": "always" if network else "never",
             "http.followRedirects": "false",

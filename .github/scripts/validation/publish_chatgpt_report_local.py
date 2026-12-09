@@ -36,7 +36,7 @@ def git_run(repo: Path, *args: str, env: dict | None = None) -> bytes:
     env = dict(os.environ if env is None else env, GIT_ALLOW_PROTOCOL="file")
     try:
         return subprocess.run(
-            ["git", "--no-replace-objects", "-C", str(repo),
+            ["git", "--no-replace-objects", "-c", "safe.bareRepository=all", "-C", str(repo),
              "-c", "protocol.allow=never", "-c", "protocol.file.allow=always",
              *args],
             capture_output=True, check=True, timeout=30, env=env,

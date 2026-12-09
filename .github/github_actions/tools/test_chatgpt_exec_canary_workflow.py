@@ -44,8 +44,8 @@ def expected_job_outputs(job):
     elif job == "prepare_publication":
         outputs["publication_sha256"] = step_out("run", "publication_sha256")
     for step, _, _ in ARTIFACTS.get(job, ()):
-        outputs[step+"_id"] = step_out(step, "artifact-id")
-        outputs[step+"_digest"] = step_out(step, "artifact-digest")
+        outputs[step+"_id"] = expr("steps."+step+".outputs['artifact-id']")
+        outputs[step+"_digest"] = expr("steps."+step+".outputs['artifact-digest']")
     return outputs
 
 
@@ -158,6 +158,7 @@ class WorkflowContractTests(unittest.TestCase):
             lambda x:x["jobs"]["prepare"]["steps"][2]["env"].update(CANARY_REQUEST_COMMIT="wrong"),
             lambda x:x["jobs"]["claim"]["steps"][3].update(run=SCRIPT),
             lambda x:x["jobs"]["claim"]["outputs"].update(handoff_digest=step_out("seed","artifact-digest")),
+            lambda x:x["jobs"]["claim"]["outputs"].update(handoff_digest=step_out("handoff","artifact-digest")),
             lambda x:x["jobs"]["claim"]["steps"][4]["with"].update(overwrite="true"),
             lambda x:x["jobs"]["prepare_publication"]["steps"][3]["with"].update(archive="false"),
             lambda x:x["jobs"]["finalize"]["steps"].append({"run":"echo bypass"}),

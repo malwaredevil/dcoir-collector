@@ -94,10 +94,10 @@ jobs:
       seed_receipt: ${{ steps.run.outputs.seed_receipt }}
       seed_receipt_sha256: ${{ steps.run.outputs.seed_receipt_sha256 }}
       handoff_sha256: ${{ steps.run.outputs.handoff_sha256 }}
-      seed_id: ${{ steps.seed.outputs.artifact-id }}
-      seed_digest: ${{ steps.seed.outputs.artifact-digest }}
-      handoff_id: ${{ steps.handoff.outputs.artifact-id }}
-      handoff_digest: ${{ steps.handoff.outputs.artifact-digest }}
+      seed_id: ${{ steps.seed.outputs['artifact-id'] }}
+      seed_digest: ${{ steps.seed.outputs['artifact-digest'] }}
+      handoff_id: ${{ steps.handoff.outputs['artifact-id'] }}
+      handoff_digest: ${{ steps.handoff.outputs['artifact-digest'] }}
     steps:
       - name: Require trusted first attempt
         shell: bash
@@ -169,8 +169,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
-      result_id: ${{ steps.result.outputs.artifact-id }}
-      result_digest: ${{ steps.result.outputs.artifact-digest }}
+      result_id: ${{ steps.result.outputs['artifact-id'] }}
+      result_digest: ${{ steps.result.outputs['artifact-digest'] }}
     steps:
       - name: Require trusted first attempt
         shell: bash
@@ -216,8 +216,8 @@ jobs:
     timeout-minutes: 15
     outputs:
       publication_sha256: ${{ steps.run.outputs.publication_sha256 }}
-      bundle_id: ${{ steps.bundle.outputs.artifact-id }}
-      bundle_digest: ${{ steps.bundle.outputs.artifact-digest }}
+      bundle_id: ${{ steps.bundle.outputs['artifact-id'] }}
+      bundle_digest: ${{ steps.bundle.outputs['artifact-digest'] }}
     steps:
       - name: Require trusted first attempt
         shell: bash

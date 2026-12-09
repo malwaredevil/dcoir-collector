@@ -40,7 +40,8 @@ def segment_ok(value: str) -> bool:
 def git_read(repo: Path, *args: str) -> bytes:
     try:
         result = subprocess.run(
-            ["git", "--no-replace-objects", "-C", str(repo), *args],
+            ["git", "--no-replace-objects", "-c", "safe.bareRepository=all",
+             "-C", str(repo), *args],
             check=True, capture_output=True,
         )
     except (OSError, subprocess.CalledProcessError) as exc:
