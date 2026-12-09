@@ -4,16 +4,29 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
+import re
 
 from prepare_chatgpt_exec_canary import DATA_REPOSITORY, WORKFLOW
 from validate_chatgpt_exec_github_claim import (
-    DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, canonical, check_repository, full_hash,
+    ContractError, DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, canonical, check_repository, full_hash,
     get, positive_id, record, same_id,
 )
-from validate_chatgpt_report_transition import parse_timestamp, require
+from validate_chatgpt_report_transition import require
 
 CLAIM_ENVIRONMENT = "chatgpt-claim-canary"
 REPORT_ENVIRONMENT = "chatgpt-report-canary"
+
+
+def _ruleset_timestamp(value: object) -> datetime:
+    """Validate GitHub revision time, without truncating subsecond precision."""
+    require(isinstance(value, str) and re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        value) and not value.endswith("-00:00"), "Invalid GitHub ruleset timestamp")
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ContractError("Invalid GitHub ruleset timestamp") from exc
 
 
 def destination_protection_digest(data_repository_id: int, data_api, *, admin: bool) -> str:
@@ -74,9 +87,9 @@ def destination_protection_digest(data_repository_id: int, data_api, *, admin: b
         require(("bypass_actors" not in value and admin is False)
                 or value.get("bypass_actors") == [],
                 "Destination protections must not permit bypass")
-        created = parse_timestamp(value.get("created_at"))
-        updated = parse_timestamp(value.get("updated_at"))
-        require(created <= updated <= datetime.now(timezone.utc).replace(tzinfo=None),
+        created = _ruleset_timestamp(value.get("created_at"))
+        updated = _ruleset_timestamp(value.get("updated_at"))
+        require(created <= updated <= datetime.now(timezone.utc),
                 "Malformed destination ruleset revision timestamps")
         rules = value.get("rules")
         require(isinstance(rules, list) and all(

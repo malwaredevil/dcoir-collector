@@ -180,5 +180,69 @@ class RunnerOutcomeTests(unittest.TestCase):
                     self.assertEqual(summary.read_text(), "verified\n")
 
 
+class RulesetTimestampTests(unittest.TestCase):
+    def test_live_timestamp_format_and_exact_revision_binding(self):
+        from resolve_chatgpt_exec_canary_policy import (
+            destination_protection_digest, require_destination_protection)
+        from verify_canary_destination_protection import verified_digest
+        import test_chatgpt_exec_github_claim as fixtures
+
+        m = DestinationMock()
+        # Observed API shape: fractional seconds and an explicit UTC offset.
+        m.rulesets[1].update(created_at="2025-12-09T20:18:30.173+01:00",
+                             updated_at="2025-12-09T20:18:30.194+01:00")
+        m.rulesets[2].update(created_at="2025-12-09T20:18:57.431+01:00",
+                             updated_at="2025-12-09T20:18:57.457+01:00")
+        digest = verified_digest(fixtures.DATA_ID, m)
+        self.assertEqual(len(m.calls), 10)
+        self.assertTrue(all(method == "GET" for method, _ in m.calls))
+        m.hide_bypass = True
+        require_destination_protection(fixtures.DATA_ID, m, digest)
+        # Equivalent instants are not interchangeable revision evidence.
+        m.rulesets[1]["updated_at"] = "2025-12-09T19:18:30.194Z"
+        self.assertNotEqual(destination_protection_digest(
+            fixtures.DATA_ID, m, admin=False), digest)
+        with self.assertRaises(ContractError):
+            require_destination_protection(fixtures.DATA_ID, m, digest)
+
+    def test_ruleset_revision_order_uses_utc_instant(self):
+        from resolve_chatgpt_exec_canary_policy import destination_protection_digest
+        import test_chatgpt_exec_github_claim as fixtures
+
+        m = DestinationMock()
+        m.rulesets[1].update(created_at="2025-01-02T00:00:00.000001+02:00",
+                             updated_at="2025-01-01T22:00:00.000002Z")
+        destination_protection_digest(fixtures.DATA_ID, m, admin=True)
+        m.rulesets[1]["updated_at"] = "2025-01-01T22:00:00.000000Z"
+        with self.assertRaises(ContractError):
+            destination_protection_digest(fixtures.DATA_ID, m, admin=True)
+
+    def test_malformed_and_future_revision_timestamps_fail_closed(self):
+        from resolve_chatgpt_exec_canary_policy import destination_protection_digest
+        import test_chatgpt_exec_github_claim as fixtures
+
+        for bad in (None, 123, "2025-01-02T00:00:00", "2025-01-02 00:00:00Z",
+                    "2025-01-02T00:00:00Z\n", "2025-01-02T00:00:00+00:60",
+                    "2025-01-02T00:00:00+24:00", "2025-01-02T00:00:00+0100",
+                    "2025-01-02T00:00:00-00:00", "2025-02-30T00:00:00Z",
+                    "2025-01-02T00:00:60Z", "2025-01-02T00:00:00.1234567Z",
+                    "0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00",
+                    "9999-01-01T00:00:00.001Z"):
+            for admin in (True, False):
+                m = DestinationMock(hide_bypass=not admin)
+                m.rulesets[1]["updated_at"] = bad
+                with self.subTest(bad=bad, admin=admin), self.assertRaises(ContractError):
+                    destination_protection_digest(fixtures.DATA_ID, m, admin=admin)
+                self.assertTrue(all(method == "GET" for method, _ in m.calls))
+
+    def test_internal_progress_timestamp_contract_is_not_relaxed(self):
+        from validate_chatgpt_report_transition import parse_timestamp
+
+        parse_timestamp("2025-01-02T00:00:00Z")
+        for value in ("2025-01-02T00:00:00.001Z", "2025-01-02T01:00:00+01:00"):
+            with self.assertRaises(ContractError):
+                parse_timestamp(value)
+
+
 if __name__ == "__main__":
     unittest.main()
