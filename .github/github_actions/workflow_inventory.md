@@ -2,7 +2,7 @@
 
 - schema_version: `dcoir_workflow_inventory_v1`
 - governing_issue: `#194`
-- primary_workflow_count: `31`
+- primary_workflow_count: `32`
 - reusable_workflow_count: `29`
 - composite_action_count: `17`
 - local_reusable_workflow_calls: `35`
@@ -26,6 +26,7 @@ Regenerate it after workflow, reusable workflow, composite action, report, or wo
 | `.github/workflows/collector-documentation-quality.yml` | 23 Validation - Collector Documentation Quality | pull_request, push, schedule, workflow_dispatch | contents:read | 0 | chatgpt-workflow-report-section, collector-documentation-quality | chatgpt workflow report section | static-validation | active | medium |
 | `.github/workflows/dependabot-auto-merge.yml` | 40 Automation - Dependabot Auto-Merge | pull_request | contents:write, pull-requests:write | 0 | none | none declared | dependabot-auto-merge | active | medium |
 | `.github/workflows/dependency-review.yml` | 41 Automation - Dependency Review | pull_request | contents:read, pull-requests:read | 0 | none | none declared | dependency-review | active | low |
+| `.github/workflows/manual-chatgpt-exec-claim-canary.yml` | 11 Operator - ChatGPT Exec Claim Canary | workflow_dispatch | contents:read, actions:read | 4 | chatgpt-canary-claim-handoff, chatgpt-canary-execution-result, chatgpt-canary-progress-seed, chatgpt-canary-publication-bundle | none declared | staging-exec-claim-canary | active | high |
 | `.github/workflows/manual-collector-optional-exe-build.yml` | 03 Operator - Build Optional Collector EXE | workflow_dispatch | contents:read | 0 | chatgpt-workflow-report-section, optional-collector-exe-variant | chatgpt workflow report section | collector-optional-exe | active | medium |
 | `.github/workflows/manual-collector-runtime-package-build.yml` | 01 Operator - Build Collector Runtime Bundle | workflow_dispatch | contents:read | 0 | ${{ env.COLLECTOR_DELIVERY_ARTIFACT_NAME \|\| 'dcoir-collector-runtime-delivery-zip' }}, chatgpt-workflow-report-section, manual-collector-runtime-package-build | chatgpt workflow report section | collector-runtime-package | active | medium |
 | `.github/workflows/manual-full-validation.yml` | 00 Operator - Full Validation | schedule, workflow_dispatch | contents:read | 0 | ${{ env.GEMINI_DELIVERY_ARTIFACT_NAME \|\| 'dcoir-gemini-agent-delivery-zip' }}, ${{ env.OPENAI_GPT_DELIVERY_ARTIFACT_NAME \|\| 'dcoir-openai-gpt-deployment-packages' }}, ${{ inputs.artifact_name }}, ${{ inputs.report_artifact_name }}, chatgpt-workflow-report-section, manual-full-validation-aggregate-report, manual-gemini-bundle-build, manual-openai-gpt-deployment-package-build, validate-gemini-behavioral-replay-results, validate-gemini-production-like-harness-results | chatgpt workflow report section | required-surfaces | active | medium |

@@ -1,0 +1,307 @@
+# DCOIR WORKFLOW OPERATOR NOTES
+# Workflow key:
+# - workflow-staging_lane-manual-chatgpt-exec-claim-canary-00642
+# Purpose:
+# - Prove isolated, append-only report publication for a fixed harmless sentinel.
+# Use when:
+# - Use only for a separately authorized and provisioned private canary.
+# Do not use when:
+# - Do not use for production staging, arbitrary commands, or a rerun.
+# Trigger model:
+# - First-attempt workflow_dispatch from the protected main branch only.
+# Required inputs:
+# - request_id: Fixed synthetic request identifier.
+# - request_commit: Exact frozen request branch commit SHA.
+# Required secrets/config:
+# - DCOIR_CANARY_DATA_REPOSITORY_ID, DCOIR_CANARY_APP_CLIENT_ID, DCOIR_CANARY_INSTALLATION_ID.
+# - DCOIR_CANARY_APP_PRIVATE_KEY in the two protected environments only.
+# Runtime dependencies:
+# - GitHub-hosted Ubuntu 24.04, Python 3, Git, and fixed repository validators.
+# Expected outputs/readback:
+# - Exact claim and publication approval digests, four verified run artifacts, private append-only report commits.
+# Safety notes:
+# - Require both protected approvals. Never recreate a claim, re-execute, or retry a partial publication blindly.
+# - Live configuration, immutable-ref rulesets and source protection are separate prerequisites.
+# Maintenance notes:
+# - Preserve five job identities, exact artifact contracts and least-privilege token boundaries.
+# Authority routing:
+# - GitHub owns source and evidence; ircore owns operational routing and receipts.
+name: 11 Operator - ChatGPT Exec Claim Canary
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Fixed synthetic canary request identifier
+        required: true
+        type: string
+      request_commit:
+        description: Exact frozen request commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: chatgpt-exec-claim-canary
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      preparation: ${{ steps.run.outputs.preparation }}
+    steps:
+      - name: Require trusted first attempt
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == "malwaredevil/dcoir-collector" &&
+             "$GITHUB_REPOSITORY_ID" == "1195607911" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_REF" == "refs/heads/main" &&
+             "$GITHUB_RUN_ATTEMPT" == "1" &&
+             "$RUNNER_ENVIRONMENT" == "github-hosted" &&
+             "$RUNNER_OS" == "Linux" &&
+             "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout exact source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Run fixed canary phase
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANARY_NEEDS: ${{ toJSON(needs) }}
+          CANARY_DATA_REPOSITORY_ID: ${{ vars.DCOIR_CANARY_DATA_REPOSITORY_ID }}
+          CANARY_REQUEST_ID: ${{ inputs.request_id }}
+          CANARY_REQUEST_COMMIT: ${{ inputs.request_commit }}
+        run: python3 .github/scripts/validation/run_chatgpt_exec_canary_job.py
+
+  claim:
+    needs: [prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: chatgpt-claim-canary
+    outputs:
+      seed_receipt: ${{ steps.run.outputs.seed_receipt }}
+      seed_receipt_sha256: ${{ steps.run.outputs.seed_receipt_sha256 }}
+      handoff_sha256: ${{ steps.run.outputs.handoff_sha256 }}
+      seed_id: ${{ steps.seed.outputs['artifact-id'] }}
+      seed_digest: ${{ steps.seed.outputs['artifact-digest'] }}
+      handoff_id: ${{ steps.handoff.outputs['artifact-id'] }}
+      handoff_digest: ${{ steps.handoff.outputs['artifact-digest'] }}
+    steps:
+      - name: Require trusted first attempt
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == "malwaredevil/dcoir-collector" &&
+             "$GITHUB_REPOSITORY_ID" == "1195607911" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_REF" == "refs/heads/main" &&
+             "$GITHUB_RUN_ATTEMPT" == "1" &&
+             "$RUNNER_ENVIRONMENT" == "github-hosted" &&
+             "$RUNNER_OS" == "Linux" &&
+             "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout exact source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Mint scoped data token
+        id: data_token
+        uses: actions/create-github-app-token@v3.3.0
+        with:
+          client-id: ${{ vars.DCOIR_CANARY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DCOIR_CANARY_APP_PRIVATE_KEY }}
+          owner: malwaredevil
+          repositories: dcoir-ops-data-canary
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Run fixed canary phase
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANARY_NEEDS: ${{ toJSON(needs) }}
+          CANARY_DATA_TOKEN: ${{ steps.data_token.outputs.token }}
+          CANARY_INSTALLATION_ID: ${{ steps.data_token.outputs.installation-id }}
+          CANARY_EXPECTED_INSTALLATION_ID: ${{ vars.DCOIR_CANARY_INSTALLATION_ID }}
+        run: |
+          [[ "$CANARY_INSTALLATION_ID" =~ ^[1-9][0-9]{0,19}$ &&
+             "$CANARY_INSTALLATION_ID" == "$CANARY_EXPECTED_INSTALLATION_ID" ]]
+          python3 .github/scripts/validation/run_chatgpt_exec_canary_job.py
+      - name: Upload chatgpt-canary-progress-seed
+        id: seed
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatgpt-canary-progress-seed
+          path: ${{ steps.run.outputs.seed_dir }}
+          if-no-files-found: error
+          archive: true
+          overwrite: false
+          include-hidden-files: false
+          retention-days: 7
+      - name: Upload chatgpt-canary-claim-handoff
+        id: handoff
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatgpt-canary-claim-handoff
+          path: ${{ steps.run.outputs.handoff_file }}
+          if-no-files-found: error
+          archive: true
+          overwrite: false
+          include-hidden-files: false
+          retention-days: 7
+
+  execute:
+    needs: [prepare, claim]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      result_id: ${{ steps.result.outputs['artifact-id'] }}
+      result_digest: ${{ steps.result.outputs['artifact-digest'] }}
+    steps:
+      - name: Require trusted first attempt
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == "malwaredevil/dcoir-collector" &&
+             "$GITHUB_REPOSITORY_ID" == "1195607911" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_REF" == "refs/heads/main" &&
+             "$GITHUB_RUN_ATTEMPT" == "1" &&
+             "$RUNNER_ENVIRONMENT" == "github-hosted" &&
+             "$RUNNER_OS" == "Linux" &&
+             "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout exact source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Run fixed canary phase
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANARY_NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/validation/run_chatgpt_exec_canary_job.py
+      - name: Upload chatgpt-canary-execution-result
+        id: result
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatgpt-canary-execution-result
+          path: ${{ steps.run.outputs.result_dir }}
+          if-no-files-found: error
+          archive: true
+          overwrite: false
+          include-hidden-files: false
+          retention-days: 7
+
+  prepare_publication:
+    needs: [prepare, claim, execute]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      publication_sha256: ${{ steps.run.outputs.publication_sha256 }}
+      bundle_id: ${{ steps.bundle.outputs['artifact-id'] }}
+      bundle_digest: ${{ steps.bundle.outputs['artifact-digest'] }}
+    steps:
+      - name: Require trusted first attempt
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == "malwaredevil/dcoir-collector" &&
+             "$GITHUB_REPOSITORY_ID" == "1195607911" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_REF" == "refs/heads/main" &&
+             "$GITHUB_RUN_ATTEMPT" == "1" &&
+             "$RUNNER_ENVIRONMENT" == "github-hosted" &&
+             "$RUNNER_OS" == "Linux" &&
+             "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout exact source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Run fixed canary phase
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANARY_NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/validation/run_chatgpt_exec_canary_job.py
+      - name: Upload chatgpt-canary-publication-bundle
+        id: bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatgpt-canary-publication-bundle
+          path: ${{ steps.run.outputs.bundle_dir }}
+          if-no-files-found: error
+          archive: true
+          overwrite: false
+          include-hidden-files: false
+          retention-days: 7
+
+  finalize:
+    needs: [prepare, claim, execute, prepare_publication]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: chatgpt-report-canary
+    steps:
+      - name: Require trusted first attempt
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == "malwaredevil/dcoir-collector" &&
+             "$GITHUB_REPOSITORY_ID" == "1195607911" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_REF" == "refs/heads/main" &&
+             "$GITHUB_RUN_ATTEMPT" == "1" &&
+             "$RUNNER_ENVIRONMENT" == "github-hosted" &&
+             "$RUNNER_OS" == "Linux" &&
+             "$GITHUB_WORKFLOW_REF" == "malwaredevil/dcoir-collector/.github/workflows/manual-chatgpt-exec-claim-canary.yml@refs/heads/main" &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout exact source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Mint scoped data token
+        id: data_token
+        uses: actions/create-github-app-token@v3.3.0
+        with:
+          client-id: ${{ vars.DCOIR_CANARY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DCOIR_CANARY_APP_PRIVATE_KEY }}
+          owner: malwaredevil
+          repositories: dcoir-ops-data-canary
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Run fixed canary phase
+        id: run
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANARY_NEEDS: ${{ toJSON(needs) }}
+          CANARY_DATA_TOKEN: ${{ steps.data_token.outputs.token }}
+          CANARY_INSTALLATION_ID: ${{ steps.data_token.outputs.installation-id }}
+          CANARY_EXPECTED_INSTALLATION_ID: ${{ vars.DCOIR_CANARY_INSTALLATION_ID }}
+        run: |
+          [[ "$CANARY_INSTALLATION_ID" =~ ^[1-9][0-9]{0,19}$ &&
+             "$CANARY_INSTALLATION_ID" == "$CANARY_EXPECTED_INSTALLATION_ID" ]]
+          python3 .github/scripts/validation/run_chatgpt_exec_canary_job.py
