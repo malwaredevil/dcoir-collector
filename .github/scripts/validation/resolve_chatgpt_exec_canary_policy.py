@@ -66,11 +66,11 @@ def destination_protection_digest(data_repository_id: int, data_api, *, admin: b
         conditions = record(value.get("conditions"), "Missing ruleset conditions")
         refs = record(conditions.get("ref_name"), "Missing ruleset ref conditions")
         # Fail closed on exclusions, unknown conditions and broader glob semantics.
-        if (set(conditions) != {"ref_name"}
-                or set(refs) != {"include", "exclude"}
-                or refs.get("include") != [required[target][0]]
-                or refs.get("exclude") != []):
-            continue
+        require(set(conditions) == {"ref_name"}
+                and set(refs) == {"include", "exclude"}
+                and refs.get("include") == [required[target][0]]
+                and refs.get("exclude") == [],
+                "Unverifiable destination ruleset conditions")
         require(("bypass_actors" not in value and admin is False)
                 or value.get("bypass_actors") == [],
                 "Destination protections must not permit bypass")

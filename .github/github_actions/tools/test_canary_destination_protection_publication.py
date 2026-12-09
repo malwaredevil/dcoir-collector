@@ -62,6 +62,23 @@ class DestinationPublicationTests(unittest.TestCase):
         self.assertEqual(f.m.claim_posts, 1)
 
 class RunnerOutcomeTests(unittest.TestCase):
+    def test_extra_active_rulesets_with_unverifiable_conditions_fail_closed(self):
+        from resolve_chatgpt_exec_canary_policy import destination_protection_digest
+        import test_chatgpt_exec_github_claim as fixtures
+        for identity, include in ((1, ["refs/heads/*"]), (2, ["refs/tags/*"])):
+            for admin in (True, False):
+                for bypass in ([], [{"actor_type": "Integration"}]):
+                    m = DestinationMock(hide_bypass=not admin)
+                    extra = copy.deepcopy(m.rulesets[identity])
+                    extra.update(id=3, bypass_actors=bypass)
+                    extra["conditions"]["ref_name"]["include"] = include
+                    m.inventory.append(extra)
+                    m.rulesets[3] = extra
+                    with self.subTest(identity=identity, admin=admin, bypass=bypass), \
+                            self.assertRaisesRegex(ContractError, "Unverifiable destination ruleset conditions"):
+                        destination_protection_digest(fixtures.DATA_ID, m, admin=admin)
+                    self.assertTrue(all(method == "GET" for method, _ in m.calls))
+
     def test_extra_unverifiable_rulesets_fail_closed_in_both_readback_modes(self):
         from resolve_chatgpt_exec_canary_policy import destination_protection_digest
         import test_chatgpt_exec_github_claim as fixtures
