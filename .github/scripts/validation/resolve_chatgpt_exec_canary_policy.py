@@ -37,6 +37,20 @@ def _trusted_run(context: dict, source_api) -> dict:
     return run
 
 
+def _require_protected_main(source_api) -> None:
+    # "Protected branches only" allows all branches when no protection rules
+    # exist. Confirm the branch itself without requesting Administration read.
+    branch = record(get(source_api, f"/repos/{SOURCE_REPOSITORY}/branches/main"),
+                    "Missing trusted main branch readback")
+    commit = record(branch.get("commit"), "Missing main branch commit identity")
+    require(branch.get("name") == "main" and branch.get("protected") is True
+            and full_hash(commit.get("sha")),
+            "Source main branch protection is not verified")
+    # Main may advance during an approved run. Run/workflow/checkout identity
+    # remains bound to the exact dispatch SHA by the independent checks below.
+    # This flag alone is not proof of effective rules or bypass restrictions.
+
+
 def _environment_policy(source_api, name: str) -> tuple[int, int]:
     value = record(get(source_api, f"/repos/{SOURCE_REPOSITORY}/environments/{name}"),
                    "Missing protected canary environment")
@@ -103,11 +117,13 @@ def resolve_canary_policy(context: dict, data_repository_id: int, source_api, *,
             and workflow.get("path") == WORKFLOW
             and workflow.get("state") == "active",
             "Run is not associated with the active fixed canary workflow")
+    _require_protected_main(source_api)
     claim_id, claim_reviewer = _environment_policy(source_api, CLAIM_ENVIRONMENT)
     report_id, report_reviewer = _environment_policy(source_api, REPORT_ENVIRONMENT)
     require(claim_id != report_id and claim_reviewer == report_reviewer,
             "Canary environments must be distinct and share one required reviewer")
     after = _trusted_run(context, source_api)
+    _require_protected_main(source_api)
     identity = ("id", "run_attempt", "workflow_id", "event", "head_branch",
                 "head_sha", "path", "status", "conclusion")
     require({key: before.get(key) for key in identity}

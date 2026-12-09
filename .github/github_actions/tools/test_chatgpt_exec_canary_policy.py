@@ -13,6 +13,7 @@ SOURCE = fixtures.SOURCE
 RUN = fixtures.RUN
 CLAIM_ENV = "/repos/" + SOURCE + "/environments/chatgpt-claim-canary"
 REPORT_ENV = "/repos/" + SOURCE + "/environments/chatgpt-report-canary"
+MAIN_BRANCH = "/repos/" + SOURCE + "/branches/main"
 TOKEN = "synthetic-token-never-real"
 
 
@@ -28,6 +29,10 @@ def environment(identity, name, reviewer=789):
             "protected_branches": True, "custom_branch_policies": False,
         },
     }
+
+
+def main_branch(sha):
+    return {"name": "main", "protected": True, "commit": {"sha": sha}}
 
 
 class PolicyMock:
@@ -65,6 +70,8 @@ class PolicyMock:
             return 200, copy.deepcopy(self.run)
         if path == "/repos/" + SOURCE + "/actions/workflows/manual-chatgpt-exec-claim-canary.yml":
             return 200, copy.deepcopy(self.workflow)
+        if path == MAIN_BRANCH:
+            return 200, main_branch(self.source_sha)
         if path == CLAIM_ENV:
             return 200, copy.deepcopy(self.claim)
         if path == REPORT_ENV:
@@ -93,6 +100,7 @@ class PolicyTests(unittest.TestCase):
             "data_repository_id": fixtures.DATA_ID,
         })
         self.assertEqual(report_environment_id, 322)
+        self.assertEqual([p for _, p in m.calls].count(MAIN_BRANCH), 2)
         self.assertEqual(m.run_reads, 2)
         self.assertEqual([p for _, p in m.calls].count(CLAIM_ENV), 1)
         self.assertEqual([p for _, p in m.calls].count(REPORT_ENV), 1)
@@ -163,6 +171,47 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ContractError):
                 resolver(m.context, fixtures.DATA_ID, m.source_api)
 
+    def test_rejects_unprotected_or_unverifiable_main_even_with_environment_rules(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        for branch, status in (
+            ({"name":"main","protected":False,"commit":{"sha":"a"*40}},200),
+            ({"name":"main","protected":1,"commit":{"sha":"a"*40}},200),
+            ({"name":"other","protected":True,"commit":{"sha":"a"*40}},200),
+            ({"name":"main","protected":True,"commit":{"sha":"bad"}},200),
+            ({"name":"main","commit":{"sha":"a"*40}},200),
+            ({},404), ({},403),
+        ):
+            m=PolicyMock()
+            def source(method,path,body=None):
+                if path == MAIN_BRANCH:
+                    self.assertEqual((method,body),("GET",None))
+                    return status,copy.deepcopy(branch)
+                return m.source_api(method,path,body)
+            with self.subTest(branch=branch,status=status), self.assertRaises(ContractError):
+                self.resolver()(m.context,fixtures.DATA_ID,source)
+            self.assertFalse(any(path in (CLAIM_ENV,REPORT_ENV) for _,path in m.calls))
+
+    def test_late_main_protection_loss_is_rejected_but_protected_tip_advance_is_safe(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        for protected in (False,True):
+            m=PolicyMock()
+            reads=[]
+            def source(method,path,body=None):
+                if path == MAIN_BRANCH:
+                    reads.append(path)
+                    branch=main_branch(m.source_sha if len(reads)==1 else "f"*40)
+                    if len(reads)>1:
+                        branch["protected"]=protected
+                    return 200,branch
+                return m.source_api(method,path,body)
+            if protected:
+                policy,_=self.resolver()(m.context,fixtures.DATA_ID,source)
+                self.assertEqual(policy["source_sha"],m.source_sha)
+            else:
+                with self.assertRaises(ContractError):
+                    self.resolver()(m.context,fixtures.DATA_ID,source)
+            self.assertEqual(len(reads),2)
+
     def test_rejects_invalid_private_repository_identity(self):
         from validate_chatgpt_exec_github_claim import ContractError
         resolver = self.resolver()
@@ -207,7 +256,7 @@ class PreviewTests(unittest.TestCase):
 
 
 class EnvironmentRouteTests(unittest.TestCase):
-    def test_only_two_fixed_environment_read_routes_are_allowed(self):
+    def test_only_fixed_environment_workflow_and_main_read_routes_are_allowed(self):
         from chatgpt_exec_canary_rest import CanaryRest
         from validate_chatgpt_exec_github_claim import ContractError
         with patch("chatgpt_exec_canary_rest.http.client.HTTPSConnection") as factory:
@@ -220,20 +269,29 @@ class EnvironmentRouteTests(unittest.TestCase):
             try:
                 first = CanaryRest("source", TOKEN)("GET", CLAIM_ENV)
                 second = CanaryRest("source", TOKEN)("GET", REPORT_ENV)
+                branch = CanaryRest("source", TOKEN)("GET", MAIN_BRANCH)
                 workflow = CanaryRest("source", TOKEN)("GET",
                     "/repos/" + SOURCE + "/actions/workflows/manual-chatgpt-exec-claim-canary.yml")
             except ContractError:
                 self.fail("fixed environment and workflow read routes are not allowlisted")
             self.assertEqual(first, (200, {}))
             self.assertEqual(second, (200, {}))
+            self.assertEqual(branch, (200, {}))
             self.assertEqual(workflow, (200, {}))
             for path in (CLAIM_ENV + "?x=1", "/repos/" + SOURCE + "/environments/other",
                          CLAIM_ENV + "/secrets/x",
+                         MAIN_BRANCH + "/protection", MAIN_BRANCH + "?x=1",
+                         MAIN_BRANCH.removesuffix("main") + "other",
                          "/repos/" + SOURCE + "/actions/workflows/other.yml"):
                 with self.subTest(path=path), self.assertRaises(ContractError):
                     CanaryRest("source", TOKEN)("GET", path)
             with self.assertRaises(ContractError):
                 CanaryRest("source", TOKEN)("POST", CLAIM_ENV, {})
+            with self.assertRaises(ContractError):
+                CanaryRest("source", TOKEN)("POST", MAIN_BRANCH, {})
+            for role in ("data_read", "claim"):
+                with self.assertRaises(ContractError):
+                    CanaryRest(role, TOKEN)("GET", MAIN_BRANCH)
 
 
 if __name__ == "__main__":

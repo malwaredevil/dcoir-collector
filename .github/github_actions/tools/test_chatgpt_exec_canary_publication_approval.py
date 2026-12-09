@@ -27,6 +27,7 @@ class ApprovalTests(unittest.TestCase):
         }
         self.m.reviews = [copy.deepcopy(self.claim_review), copy.deepcopy(self.report_review)]
         self.env = {
+            policies.MAIN_BRANCH: policies.main_branch(self.m.policy["source_sha"]),
             policies.CLAIM_ENV: policies.environment(
                 self.m.policy["environment_id"], "chatgpt-claim-canary", self.m.policy["reviewer_id"]),
             policies.REPORT_ENV: policies.environment(
@@ -159,7 +160,7 @@ class ApprovalTests(unittest.TestCase):
             self.env[policies.REPORT_ENV] = original
 
     def test_change_after_second_approval_listing_denies_readback(self):
-        for kind in ("environment", "runner", "rerun", "actor"):
+        for kind in ("environment", "runner", "rerun", "actor", "main-protection"):
             saved = copy.deepcopy((self.m.run, self.m.jobs, self.env))
             self.history_reads = 0
             def drift(count):
@@ -171,6 +172,8 @@ class ApprovalTests(unittest.TestCase):
                     self.m.jobs[4]["runner_id"] += 1
                 elif kind == "rerun":
                     self.m.run["run_attempt"] = 2
+                elif kind == "main-protection":
+                    self.env[policies.MAIN_BRANCH]["protected"] = False
                 else:
                     self.m.run["actor"]["type"] = "Bot"
             self.after_history = drift

@@ -41,6 +41,7 @@ class PreparationTests(unittest.TestCase):
         self.receipt_digest = hashlib.sha256(canonical(self.receipt)).hexdigest()
         self.report_environment_id = 322
         self.env = {
+            policies.MAIN_BRANCH: policies.main_branch(self.m.policy["source_sha"]),
             policies.CLAIM_ENV: policies.environment(
                 self.m.policy["environment_id"], "chatgpt-claim-canary", self.m.policy["reviewer_id"]),
             policies.REPORT_ENV: policies.environment(
@@ -151,7 +152,7 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.downloads, [])
 
     def test_late_approval_job_artifact_or_environment_drift_rejects_bundle(self):
-        for kind in ("approval","job","artifact","environment"):
+        for kind in ("approval","job","artifact","environment","main-protection"):
             m_saved = copy.deepcopy((self.m.reviews,self.m.jobs,self.m.artifacts,self.env))
             def drift(name):
                 if name != RESULT:
@@ -162,6 +163,8 @@ class PreparationTests(unittest.TestCase):
                     self.m.jobs[2]["runner_id"] += 1
                 elif kind == "artifact":
                     self.m.artifacts[0]["size_in_bytes"] += 1
+                elif kind == "main-protection":
+                    self.env[policies.MAIN_BRANCH]["protected"] = False
                 else:
                     self.env[policies.REPORT_ENV]["id"] += 1
             self.after_download = drift

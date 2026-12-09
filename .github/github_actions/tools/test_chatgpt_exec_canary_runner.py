@@ -41,6 +41,8 @@ def prior(preparation, receipt, handoff_digest):
 
 def source_for(m):
     def source(method, path, body=None):
+        if path == policies.MAIN_BRANCH:
+            return 200, policies.main_branch(m.policy["source_sha"])
         if path in (policies.CLAIM_ENV, policies.REPORT_ENV):
             return 200, policies.environment(
                 m.policy["environment_id"] if path == policies.CLAIM_ENV else 322,
