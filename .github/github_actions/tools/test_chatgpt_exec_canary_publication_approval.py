@@ -21,7 +21,8 @@ class ApprovalTests(unittest.TestCase):
         self.claim_review = copy.deepcopy(self.m.reviews[0])
         self.report_review = {
             "state": "approved",
-            "comment": "approve-chatgpt-report sha256:" + DIGEST,
+            "comment": "approve-chatgpt-report sha256:" + DIGEST
+                       + " protection sha256:" + self.m.protection_digest,
             "user": {"type": "User", "id": self.m.policy["reviewer_id"]},
             "environments": [{"id": ENV, "created_at": "not-an-approval-time"}],
         }

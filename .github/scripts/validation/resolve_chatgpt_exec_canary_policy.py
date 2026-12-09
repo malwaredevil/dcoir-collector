@@ -2,22 +2,32 @@
 """Resolve fixed canary policy from live source run and environment readback."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import hashlib
+
 from prepare_chatgpt_exec_canary import DATA_REPOSITORY, WORKFLOW
 from validate_chatgpt_exec_github_claim import (
-    SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, check_repository, full_hash,
+    DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, canonical, check_repository, full_hash,
     get, positive_id, record, same_id,
 )
-from validate_chatgpt_report_transition import require
+from validate_chatgpt_report_transition import parse_timestamp, require
 
 CLAIM_ENVIRONMENT = "chatgpt-claim-canary"
 REPORT_ENVIRONMENT = "chatgpt-report-canary"
 
 
-def require_destination_protection(data_repository_id: int, data_api) -> None:
-    """Read effective fixed-ref protections with the destination credential."""
+def destination_protection_digest(data_repository_id: int, data_api, *, admin: bool) -> str:
+    """Hash the exact visible protection snapshot.
+
+    Admin mode MUST read actual empty bypass lists. Runner mode can see those
+    lists omitted by GitHub; its digest is only a projection to compare with
+    a separately authenticated operator approval, not independent bypass proof.
+    """
     root = f"/repos/{DATA_REPOSITORY}"
     repository = check_repository(get(data_api, root), DATA_REPOSITORY, data_repository_id)
-    require(repository.get("private") is True, "Canary destination must be private")
+    require(repository.get("private") is True and repository.get("visibility") == "private"
+            and repository.get("fork") is False and repository.get("archived") is False,
+            "Expected the active private nonfork canary repository")
     branch = record(get(data_api, root + "/branches/chatgpt-reports"),
                     "Missing report branch")
     require(branch.get("name") == "chatgpt-reports"
@@ -33,6 +43,7 @@ def require_destination_protection(data_repository_id: int, data_api) -> None:
     }
     covered = {target: set() for target in required}
     seen = set()
+    evidence = []
     for entry in entries:
         entry = record(entry, "Malformed destination ruleset")
         identity = entry.get("id")
@@ -55,19 +66,47 @@ def require_destination_protection(data_repository_id: int, data_api) -> None:
         refs = record(conditions.get("ref_name"), "Missing ruleset ref conditions")
         # Fail closed on exclusions, unknown conditions and broader glob semantics.
         if (set(conditions) != {"ref_name"}
+                or set(refs) != {"include", "exclude"}
                 or refs.get("include") != [required[target][0]]
                 or refs.get("exclude") != []):
             continue
-        require(value.get("bypass_actors") == [],
+        require(("bypass_actors" not in value and admin is False)
+                or value.get("bypass_actors") == [],
                 "Destination protections must not permit bypass")
+        created = parse_timestamp(value.get("created_at"))
+        updated = parse_timestamp(value.get("updated_at"))
+        require(created <= updated <= datetime.now(timezone.utc).replace(tzinfo=None),
+                "Malformed destination ruleset revision timestamps")
         rules = value.get("rules")
         require(isinstance(rules, list) and all(
             isinstance(rule, dict) and isinstance(rule.get("type"), str) for rule in rules),
             "Malformed destination protection rules")
         covered[target].update(rule["type"] for rule in rules
                                if set(rule) == {"type"})
+        # Digest the complete matching rules, exact ref conditions, identities
+        # and revision times. A report tip may advance normally and is not
+        # included. Admin and contents-only projections must be identical.
+        evidence.append({
+            "id": identity, "target": target, "source": DATA_REPOSITORY,
+            "enforcement": "active", "conditions": conditions,
+            "rules": sorted(rules, key=canonical),
+            "created_at": value["created_at"], "updated_at": value["updated_at"],
+            "bypass_actors": [],
+        })
     require(all(types <= covered[target] for target, (_, types) in required.items()),
             "Required report branch or immutable claim-tag protections are absent")
+    payload = {"schema": "dcoir.canary_destination_protection.v1",
+               "repository": DATA_REPOSITORY, "repository_id": data_repository_id,
+               "rulesets": sorted(evidence, key=lambda rule: rule["id"])}
+    return hashlib.sha256(canonical(payload)).hexdigest()
+
+
+def require_destination_protection(data_repository_id: int, data_api, approved_digest: str) -> None:
+    """Compare contents-only observations to an authenticated operator digest."""
+    require(full_hash(approved_digest, DIGEST), "Missing independent destination protection approval")
+    require(destination_protection_digest(data_repository_id, data_api, admin=False) == approved_digest,
+            "Destination protection differs from the operator-verified snapshot")
+
 
 
 def _trusted_run(context: dict, source_api) -> dict:

@@ -55,6 +55,8 @@ jobs:
           python .github/github_actions/tools/test_chatgpt_exec_canary_policy.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_rest.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_jobs.py
+          python .github/github_actions/tools/test_canary_destination_protection.py
+          python .github/github_actions/tools/test_canary_destination_protection_publication.py
           python .github/github_actions/tools/test_canary_report_git_transport.py
           python .github/github_actions/tools/test_chatgpt_report_network.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_report.py

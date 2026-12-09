@@ -21,7 +21,7 @@ from resolve_chatgpt_exec_canary_policy import resolve_canary_policy
 from validate_chatgpt_exec_canary_artifacts import check_chronology
 from validate_chatgpt_exec_github_claim import (
     DIGEST, SOURCE_REPOSITORY, canonical, full_hash, get,
-    normalize_approval, positive_id, record, same_id,
+    normalize_approval, positive_id, protection_from_comment, record, same_id,
 )
 from validate_chatgpt_report_transition import require
 
@@ -58,9 +58,10 @@ def _normalize_two(policy, request, run, reviews, report_environment_id,
     require(publication_sha256 != claim["approval_sha256"],
             "Publication digest must be distinct from the claim digest")
     report = by_environment[report_environment_id]
-    require(report.get("state") == "approved"
-            and report.get("comment") == APPROVAL_PREFIX + publication_sha256,
-            "Report approval does not bind the exact publication digest")
+    require(report.get("state") == "approved", "Missing approved publication")
+    protection = protection_from_comment(report.get("comment"), APPROVAL_PREFIX + publication_sha256)
+    require(protection == claim["protection_sha256"],
+            "Report protection proof differs from the original claim approval")
     reviewer = record(report.get("user"), "Missing report reviewer identity")
     require(reviewer.get("type") == "User"
             and same_id(reviewer.get("id"), policy["reviewer_id"]),
@@ -70,6 +71,7 @@ def _normalize_two(policy, request, run, reviews, report_environment_id,
         "publication_approval": {
             "schema": SCHEMA,
             "publication_sha256": publication_sha256,
+            "protection_sha256": protection,
             "claim_approval_sha256": claim["approval_sha256"],
             "source_repository_id": policy["source_repository_id"],
             "data_repository_id": policy["data_repository_id"],

@@ -160,7 +160,8 @@ class MockRest:
 class GithubClaimTests(unittest.TestCase):
     def claim(self, m):
         import validate_chatgpt_exec_github_claim as contract
-        return contract.claim_once(m.policy, m.request, COMMIT, m.source_api, m.data_api)
+        from claim_chatgpt_exec_once import claim_once
+        return claim_once(m.policy, m.request, COMMIT, m.source_api, m.data_api)
 
     def reject(self, m, posts=0):
         import validate_chatgpt_exec_github_claim as contract

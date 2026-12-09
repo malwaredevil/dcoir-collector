@@ -58,7 +58,8 @@ class FinalizeTests(unittest.TestCase):
         self.a.setUp()
         self.a.m = self.m
         self.m.reviews = [copy.deepcopy(self.a.claim_review), copy.deepcopy(self.a.report_review)]
-        self.m.reviews[1]["comment"] = "approve-chatgpt-report sha256:" + self.digest
+        self.m.reviews[1]["comment"] = ("approve-chatgpt-report sha256:" + self.digest
+                                         + " protection sha256:" + self.m.protection_digest)
         # The real local snapshot builder is retained. Only network acquisition
         # and remote transport are replaced with a disposable bare Git remote.
         env = patch.dict(os.environ, LOCAL_CONFIG_ENV)
@@ -208,7 +209,8 @@ class FinalizeTests(unittest.TestCase):
         self.digest = json.loads(self.bundle["publication_manifest.json"])["publication_sha256"]
         self.archives[BUNDLE] = archives.make_zip(self.bundle.items())
         self.bind_archive(self.m.artifacts[-1])
-        self.m.reviews[1]["comment"] = "approve-chatgpt-report sha256:"+self.digest
+        self.m.reviews[1]["comment"] = ("approve-chatgpt-report sha256:"+self.digest
+                                         + " protection sha256:" + self.m.protection_digest)
         value = self.finalize()
         self.assertEqual(value["publication_status"], "verified")
         self.assertEqual(value["execution_result"]["result"], "failure")

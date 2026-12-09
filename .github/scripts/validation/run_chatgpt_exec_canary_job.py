@@ -30,9 +30,10 @@ from prepare_chatgpt_exec_canary_publication import prepare_publication
 from publish_chatgpt_exec_progress_seed import publish_progress_seed
 from resolve_chatgpt_exec_canary_policy import require_destination_protection, resolve_canary_policy
 from validate_chatgpt_exec_canary_artifacts import read_artifact_binding
+from validate_chatgpt_exec_canary_publication_approval import read_publication_approval
 from validate_chatgpt_exec_canary_contents import HANDOFF, exact, object_bytes
 from validate_chatgpt_exec_github_claim import (
-    ContractError, approval_digest, canonical, positive_id,
+    ContractError, approval_digest, canonical, positive_id, read_approval,
 )
 from validate_chatgpt_report_transition import require
 
@@ -61,7 +62,12 @@ def run_phase(*, context, env, root, scratch, source_api, source_token,
         digest = preview["approval_sha256"]
         return {"preparation": compact({"policy": policy, "request": request,
                     "report_environment_id": report_env, "claim_sha256": digest})}, (
-                    "Claim approval required:\n\napprove-chatgpt-exec sha256:"+digest+"\n")
+                    "Claim approval requires independent operator ruleset readback. "
+                    "Run locally with the authorized ruleset administrator account:\n\n"
+                    f"python .github/scripts/validation/verify_canary_destination_protection.py "
+                    f"--data-repository-id {policy['data_repository_id']}\n\n"
+                    "approve-chatgpt-exec sha256:"+digest+
+                    " protection sha256:REPLACE_WITH_VERIFIED_DIGEST\n")
 
     prepared = json_object(needs["prepare"]["preparation"])
     require(set(prepared) == {"policy","request","report_environment_id","claim_sha256"},
@@ -73,12 +79,24 @@ def run_phase(*, context, env, root, scratch, source_api, source_token,
             and positive_id(report_env) and report_env != policy["environment_id"],
             "Preparation digest or environment identity mismatch")
 
+    def read_protection():
+        if phase == "claim":
+            return read_approval(policy, request, source_api)["protection_sha256"]
+        return read_publication_approval(
+            policy=policy, request=request, context=context,
+            report_environment_id=report_env,
+            publication_sha256=needs["prepare_publication"]["publication_sha256"],
+            source_api=source_api, now=now)["publication_approval"]["protection_sha256"]
+
+    protection = read_protection() if phase in WRITERS else None
+
     def refresh_policy():
         actual, report = resolve_canary_policy(
             context, policy["data_repository_id"], source_api, phase=phase)
         exact((actual, report), (policy, report_env), "Prepared canary policy changed")
         if phase in WRITERS:
-            require_destination_protection(policy["data_repository_id"], data_api)
+            require(read_protection() == protection, "Operator protection approval changed")
+            require_destination_protection(policy["data_repository_id"], data_api, protection)
 
     refresh_policy()
     if phase == "claim":
@@ -131,10 +149,16 @@ def run_phase(*, context, env, root, scratch, source_api, source_token,
         bundle_dir = scratch/"publication"
         value = prepare_publication(**kwargs, output_dir=bundle_dir)
         return {"bundle_dir":str(bundle_dir), "publication_sha256":value["publication_sha256"]}, (
-                "Publication approval required:\n\n"+value["approval_comment"]+"\n")
+                "Publication approval required after repeating the independent ruleset readback. "
+                "Run locally with the authorized ruleset administrator account:\n\n"
+                f"python .github/scripts/validation/verify_canary_destination_protection.py "
+                f"--data-repository-id {policy['data_repository_id']}\n\n"
+                "Approve only if the independently verified protection digest is unchanged:\n\n"
+                +value["approval_comment"]+"\n")
 
     value = finalize_publication(**kwargs, data_api=data_api, transport=transport,
                 publication_sha256=needs["prepare_publication"]["publication_sha256"])
+    refresh_policy()
     return {"publication_status":value["publication_status"],
             "sentinel_result":value["execution_result"]["result"],
             "remote_head_sha":value["remote_head_sha"]}, (

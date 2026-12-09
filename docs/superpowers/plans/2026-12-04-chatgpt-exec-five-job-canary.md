@@ -139,3 +139,12 @@ Representative command contract:
 5. Commit and non-force push small verified batches to the existing branch.
 6. Read back the exact commit, PR #689 state, changed-file set, and all exact-head GitHub Actions run IDs, job/step conclusions, and artifacts. Keep PR #689 Draft.
 7. Update the PR description and Issue #642 Supabase work-item/readback receipt. Record that no live provisioning, credentials, dispatch, independent review, Ready, or merge occurred.
+
+## 2026-12-09 review correction
+
+Use the destination-protection attestation in the approved design's correction section.
+The source-only fix keeps Contents-write App credentials, requires independent
+operator GET-only verification and both exact protection-bound approvals, and
+wires the executable destination regression suite into both full CI workflows.
+The protected operator must reverify the exact snapshot before both approvals;
+no live provisioning, credential elevation or dispatch is authorized here.

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 
+from claim_chatgpt_exec_once import claim_once
 from create_chatgpt_exec_canary_claim import create_claim_commit
 from prepare_chatgpt_exec_canary import (
     DATA_REPOSITORY, OPERATION, WORKFLOW, prepare_canary, request_bytes,
@@ -20,7 +21,7 @@ from prepare_chatgpt_exec_canary import (
 )
 from validate_chatgpt_exec_github_claim import (
     SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, ContractError, api_call,
-    canonical, check_claim_object, check_ref, claim_once, claim_reference,
+    canonical, check_claim_object, check_ref, claim_reference,
     full_hash, get, git_oid,
     positive_id, read_approval, record, same_id, validate_prepared,
 )

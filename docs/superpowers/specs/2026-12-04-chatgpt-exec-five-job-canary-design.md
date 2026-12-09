@@ -15,7 +15,7 @@ Add a manual, fixed-sentinel canary workflow that proves the separate private da
    - Verifies the actual workflow-dispatch run, source repository, main ref, workflow path and SHA, first attempt, actor, and the two environment configurations.
    - Reads the configured private data-repository ID from a nonsecret repository variable.
    - Validates the supplied request ID and commit format and computes the exact fixed-sentinel request bytes and initial claim approval digest.
-   - Writes the exact claim approval comment instruction to the job summary.
+   - Writes the claim approval digest and independent protection-readback instructions to the job summary.
    - Does not read or mutate the private data repository.
 
 2. Claim
@@ -47,7 +47,7 @@ Add a manual, fixed-sentinel canary workflow that proves the separate private da
    - Uses the protected chatgpt-report-canary environment. The environment approval occurs only after the publication digest is visible in the previous job summary.
    - Receives the short-lived App writer token only after approval.
    - Re-downloads the exact publication bundle and independently verifies its artifact metadata, canonical manifest, report file hashes, result artifact, progress seed, claim handoff, run identity, and all first-attempt job IDs.
-   - Reads the run approval history and requires exactly two approvals: the original claim approval and a distinct publication approval containing the exact publication digest comment, both from the configured required reviewer and their respective environment IDs.
+   - Reads the run approval history and requires exactly two approvals: the original claim approval and a distinct publication approval containing the exact publication digest comment, both from the configured required reviewer and their respective environment IDs. Both bind the same independently verified protection digest.
    - Publishes the final two report phases through the existing network publisher, preserving append-only history, non-force update, concurrent-change reconciliation, and remote readback.
    - Retains claim and partial report evidence on failure. It never re-executes or recreates a claim on an uncertain outcome.
 
@@ -63,6 +63,22 @@ Add a manual, fixed-sentinel canary workflow that proves the separate private da
 - The private data-repository ID is supplied as a nonsecret repository variable and is checked against the live repository readback.
 - The data repository, App, installation, secrets, environment rules, branch protections, and ref rulesets are not created or modified by this PR.
 
+### Destination-protection attestation (2026-12-09 correction)
+
+GitHub documents that the ruleset detail endpoint omits `bypass_actors` unless the caller has ruleset-write access. Do not grant the canary App administrative access to retrieve that field. Use the existing required human reviewer as the independent authority:
+
+1. At each protected approval, on the separately authorized operator machine, using the checked-out exact workflow source and a GitHub CLI account with ruleset-write access, run:
+   `python .github/scripts/validation/verify_canary_destination_protection.py --data-repository-id <configured ID>`.
+   The utility is GET-only, reads two complete matching snapshots, verifies explicit empty bypass lists on the required active repository-owned rulesets, and emits only their canonical SHA-256 digest. If it cannot see the lists, or any verification fails, do not approve.
+2. Claim approval comment: `approve-chatgpt-exec sha256:<claim digest> protection sha256:<independently verified protection digest>`. Use the claim digest from the Prepare summary and the protection digest from the operator tool, never a digest computed from the limited runner view. The trusted reviewer attests that the protections have been independently verified and will not be changed during this run.
+3. Publication approval comment: `approve-chatgpt-report sha256:<publication digest> protection sha256:<same independently verified protection digest>`. Repeat the operator readback before approval; deny if the digest differs from the original claim. The exact publication comment is shown in Prepare Publication. The canary claim record v2 preserves the protection digest alongside the exact run/request/approval identity; the handoff and publication manifest bind that record. The generic non-canary claim v1 contract is unchanged.
+4. Both protected writer phases compare the live Contents-only projection to the approved digest, including repository identity, active rules, exact ref coverage, ruleset IDs and revision timestamps. A visible nonempty or malformed bypass list is rejected. Missing bypass fields are accepted **only** as a comparison against the trusted human attestation, not as evidence that bypass is empty. Repeat protection checks before claim-object/ref mutation and around each report publication/verification. On any drift or uncertain outcome, stop and retain claim and partial report evidence; do not retry execution.
+
+Required rulesets must deny creation/deletion/non-fast-forward on the existing `refs/heads/chatgpt-reports` branch, and update/deletion on `refs/tags/chatgpt-exec-claims/*`, with explicit empty bypass lists. The protected branch must already exist. These readbacks are bounded, not atomic and not independent runtime proof of omitted bypass fields. An authorized administrator can change protection settings; revision timestamps are not a cryptographic version history. The operator must prevent such changes throughout the canary run. Actual server enforcement, token/API visibility, environment configuration and provisioning remain separate live gates. No administrative credential is added to the workflow, no live provisioning or dispatch occurs in this source-only correction.
+
+GitHub REST reference: https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset
+
+
 ## Failure behavior
 
 - Missing or ambiguous environment protection, incorrect reviewer, unprotected source branch, wrong request ref/object, wrong run/job identity, rerun attempt, missing artifact, artifact digest mismatch, malformed manifest, changed approval, existing claim, lost claim acknowledgement, same-request report conflict, failed push, or failed remote readback is a hard failure.
@@ -73,7 +89,7 @@ Add a manual, fixed-sentinel canary workflow that proves the separate private da
 ## Validation and release boundary
 
 - Test each contract with red-green tests, including malformed inputs, duplicate and missing approvals, wrong environments and reviewers, artifact substitution, changed job IDs, late ref movement, lost acknowledgements, and all four report phases.
-- Wire standalone tests into the existing PR and push validation suites and update the workflow audit, inventory, modularization contract, reporter allowlist, and action-version audit.
+- Wire standalone tests into the existing PR and push validation suites and update the workflow audit, inventory, modularization contract, and action-version audit. Preserve the existing production reporter allowlist and exclude the isolated canary.
 - Keep PR #689 Draft during implementation. Read back the exact-head CI runs and source blobs after each grouped push.
 - The workflow is not live-dispatchable until it is present on the default branch and separately provisioned configuration and protection are verified.
 - Live provisioning, secret delivery, live dispatch, independent review, Ready, and merge remain separate gates.

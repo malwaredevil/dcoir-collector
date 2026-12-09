@@ -19,6 +19,8 @@ SCRIPTS = (
     "test_chatgpt_exec_canary_policy.py",
     "test_chatgpt_exec_canary_rest.py",
     "test_chatgpt_exec_canary_jobs.py",
+    "test_canary_destination_protection.py",
+    "test_canary_destination_protection_publication.py",
     "test_canary_report_git_transport.py",
     "test_chatgpt_report_network.py",
     "test_chatgpt_exec_canary_report.py",
@@ -116,7 +118,8 @@ class ReportCiWiringTests(unittest.TestCase):
                     self.assertTrue(wiring_errors(bad))
 
     def test_all_canary_suites_are_in_the_full_step(self):
-        actual = {p.name for p in Path(__file__).parent.glob("test_chatgpt_exec_canary_*.py")}
+        actual = {p.name for pattern in ("test_chatgpt_exec_canary_*.py", "test_canary_*.py")
+                  for p in Path(__file__).parent.glob(pattern)}
         self.assertTrue(actual <= set(SCRIPTS), sorted(actual-set(SCRIPTS)))
         self.assertIn("test_canary_report_git_transport.py", SCRIPTS)
         self.assertIn("test_chatgpt_report_network.py", SCRIPTS)

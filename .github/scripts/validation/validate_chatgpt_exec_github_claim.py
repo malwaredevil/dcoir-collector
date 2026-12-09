@@ -20,6 +20,9 @@ from validate_chatgpt_report_transition import require
 
 SOURCE_REPOSITORY = "malwaredevil/dcoir-collector"
 SOURCE_REPOSITORY_ID = 1195607911
+CANARY_WORKFLOW = ".github/workflows/manual-chatgpt-exec-claim-canary.yml"
+CANARY_CLAIM_SCHEMA = "dcoir.chatgpt_exec_claim_record.v2"
+PROTECTION_SUFFIX = " protection sha256:"
 REQUEST_ROOT = ".github/chatgpt_staging/exec_requests/"
 SCRIPT_ROOT = ".github/chatgpt_staging/exec_scripts/"
 REQUEST_REF = "refs/heads/chatgpt-requests"
@@ -129,6 +132,15 @@ def check_repository(value: object, name: str, identity: int) -> dict:
     return data
 
 
+def protection_from_comment(comment, expected: str) -> str:
+    """Require the exact operation approval plus independent protection proof."""
+    prefix = expected + PROTECTION_SUFFIX
+    require(isinstance(comment, str) and comment.startswith(prefix)
+            and full_hash(comment[len(prefix):], DIGEST),
+            "Approval does not bind the exact operation and protection digests")
+    return comment[len(prefix):]
+
+
 def normalize_approval(policy: dict, request: dict, run: dict, reviews: list) -> dict:
     digest = approval_digest(policy, request)
     run = record(run, "Malformed workflow run response")
@@ -153,9 +165,13 @@ def normalize_approval(policy: dict, request: dict, run: dict, reviews: list) ->
     require(isinstance(reviews, list) and len(reviews) == 1,
             "Missing or ambiguous environment approval history")
     review = record(reviews[0], "Malformed environment approval")
-    require(review.get("state") == "approved"
-            and review.get("comment") == "approve-chatgpt-exec sha256:" + digest,
-            "Approval does not bind the exact digest")
+    expected = "approve-chatgpt-exec sha256:" + digest
+    require(review.get("state") == "approved", "Missing approved claim")
+    canary = policy["workflow_path"] == CANARY_WORKFLOW
+    if canary:
+        protection = protection_from_comment(review.get("comment"), expected)
+    else:
+        require(review.get("comment") == expected, "Approval does not bind the exact digest")
     user = record(review.get("user"), "Missing reviewer identity")
     require(user.get("type") == "User" and same_id(user.get("id"), policy["reviewer_id"]),
             "Wrong protected-environment reviewer")
@@ -168,7 +184,8 @@ def normalize_approval(policy: dict, request: dict, run: dict, reviews: list) ->
     # The approvals response does not provide an approval timestamp. Do not
     # derive one from environment creation or payload-supplied timestamps.
     return {
-        "schema": "dcoir.chatgpt_exec_claim_record.v1",
+        "schema": CANARY_CLAIM_SCHEMA if canary else "dcoir.chatgpt_exec_claim_record.v1",
+        **({"protection_sha256": protection} if canary else {}),
         "approval_sha256": digest,
         "source_repository_id": policy["source_repository_id"],
         "data_repository_id": policy["data_repository_id"],
@@ -202,6 +219,8 @@ def read_approval(policy: dict, request: dict, api) -> dict:
     before = get(api, path)
     history = get(api, path + "/approvals")
     receipt = normalize_approval(policy, request, before, history)
+    if policy["workflow_path"] == CANARY_WORKFLOW:
+        history = get(api, path + "/approvals")
     require(normalize_approval(policy, request, get(api, path), history) == receipt,
             "Run changed during approval readback")
     return receipt
@@ -252,45 +271,3 @@ def check_ref(payload: object, ref: str, commit_sha: str) -> None:
     obj = record(value.get("object"), "Missing claim reference object")
     require(value.get("ref") == ref and obj.get("type") == "commit"
             and obj.get("sha") == commit_sha, "Claim reference identity mismatch")
-
-
-def claim_once(policy: dict, request: dict, claim_commit: str, source_api, data_api) -> dict:
-    """One create attempt, exact fresh acknowledgement and post-create readback.
-
-    Only the trusted writer may call this function. Do not retry an uncertain
-    outcome or use its receipt as a reusable execution permit. Final execution
-    must independently enforce the trusted job/attempt and credential boundary.
-    """
-    validate_prepared(policy, request)
-    # Detach the approved snapshot from caller-owned mutable dictionaries.
-    policy, request = json.loads(canonical(policy)), json.loads(canonical(request))
-    require(full_hash(claim_commit), "Expected an exact claim commit SHA")
-    receipt = read_approval(policy, request, source_api)
-    prefix = "/repos/" + policy["data_repository"]
-
-    def verify_destination():
-        identity = check_repository(get(data_api, prefix), policy["data_repository"],
-                                    policy["data_repository_id"])
-        require(identity.get("private") is True, "Claim destination is not private")
-        check_claim_object(data_api, prefix, claim_commit, receipt)
-
-    verify_destination()
-    ref = claim_reference(policy, request)
-    endpoint = prefix + "/git/ref/" + ref.removeprefix("refs/")
-    status, _ = api_call(data_api, "GET", endpoint)
-    require(status == 404, "Claim already exists or its absence is unverified; reconcile")
-    require(read_approval(policy, request, source_api) == receipt,
-            "Approval changed before claim creation")
-    status, created = api_call(data_api, "POST", prefix + "/git/refs",
-                               {"ref": ref, "sha": claim_commit})
-    require(status == 201, "Fresh claim creation not acknowledged; reconcile without execution")
-    check_ref(created, ref, claim_commit)
-    check_ref(get(data_api, endpoint), ref, claim_commit)
-    verify_destination()
-    require(read_approval(policy, request, source_api) == receipt,
-            "Approval or run changed after claim creation; do not execute")
-    check_ref(get(data_api, endpoint), ref, claim_commit)
-    return {
-        "schema": "dcoir.chatgpt_exec_github_claim.v1", "result": "claimed",
-        "claim_ref": ref, "claim_commit": claim_commit, "record": receipt,
-    }

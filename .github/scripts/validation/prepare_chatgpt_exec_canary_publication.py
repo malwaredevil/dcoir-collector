@@ -126,7 +126,8 @@ def prepare_publication(*, policy: dict, request: dict, context: dict,
     return {
         "schema": SCHEMA, "result": "prepared", "file_count": len(bundle),
         "publication_sha256": digest, "report_environment_id": report_environment_id,
-        "approval_comment": APPROVAL_PREFIX + digest,
+        "approval_comment": APPROVAL_PREFIX + digest + " protection sha256:"
+                            + evidence["approval"]["protection_sha256"],
     }
 
 

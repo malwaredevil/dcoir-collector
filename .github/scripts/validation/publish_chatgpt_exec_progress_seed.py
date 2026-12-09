@@ -18,6 +18,7 @@ from prepare_chatgpt_exec_canary import (
     DATA_REPOSITORY, OPERATION, WORKFLOW, prepare_canary, verify_destination,
 )
 from publish_chatgpt_report_network import binding_for, publish_network, require_canary_scope
+from resolve_chatgpt_exec_canary_policy import require_destination_protection
 from validate_chatgpt_exec_github_claim import (
     ContractError, canonical, check_claim_object, check_ref, get, read_approval,
 )
@@ -60,6 +61,8 @@ def _validate_claim(policy, request, context, handoff, source_api, data_api, exp
     require(read_job_binding(policy, request, context, "claim", source_api) == jobs
             and read_approval(policy, request, source_api) == approval,
             "Claim authority changed during progress publication readback")
+    require_destination_protection(policy["data_repository_id"], data_api,
+                                   approval["protection_sha256"])
     return jobs
 
 

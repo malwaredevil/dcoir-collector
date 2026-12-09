@@ -16,7 +16,7 @@ import ssl
 
 from prepare_chatgpt_exec_canary import DATA_REPOSITORY
 from validate_chatgpt_exec_github_claim import (
-    CLAIM_PREFIX, DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, ContractError,
+    CANARY_CLAIM_SCHEMA, CLAIM_PREFIX, DIGEST, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, ContractError,
     canonical, full_hash, positive_id, same_id, segment_ok,
 )
 from validate_chatgpt_report_transition import require
@@ -26,7 +26,7 @@ DATA = "/repos/" + DATA_REPOSITORY
 MAX_RESPONSE = 2 * 1024 * 1024
 MAX_REQUEST = 8192
 CLAIM_RECORD_KEYS = {
-    "schema", "approval_sha256", "source_repository_id", "data_repository_id",
+    "schema", "approval_sha256", "protection_sha256", "source_repository_id", "data_repository_id",
     "request_id", "run_id", "run_attempt", "reviewer_id", "environment_id",
 }
 SOURCE_READ = re.compile(re.escape(SOURCE) +
@@ -72,8 +72,9 @@ def claim_blob(body: dict) -> None:
         raw = base64.b64decode(body["content"], validate=True)
         value = strict_json(raw)
         require(isinstance(value, dict) and set(value) == CLAIM_RECORD_KEYS
-                and value["schema"] == "dcoir.chatgpt_exec_claim_record.v1"
+                and value["schema"] == CANARY_CLAIM_SCHEMA
                 and full_hash(value["approval_sha256"], DIGEST)
+                and full_hash(value["protection_sha256"], DIGEST)
                 and same_id(value["source_repository_id"], SOURCE_REPOSITORY_ID)
                 and same_id(value["run_attempt"], 1)
                 and isinstance(value["request_id"], str) and segment_ok(value["request_id"])

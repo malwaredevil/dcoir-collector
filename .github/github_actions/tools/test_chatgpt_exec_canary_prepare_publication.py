@@ -107,7 +107,8 @@ class PreparationTests(unittest.TestCase):
         digest = hashlib.sha256(canonical({k:v for k,v in manifest.items()
                                           if k != "publication_sha256"})).hexdigest()
         self.assertEqual(value["publication_sha256"], digest)
-        self.assertEqual(value["approval_comment"], "approve-chatgpt-report sha256:"+digest)
+        self.assertEqual(value["approval_comment"], "approve-chatgpt-report sha256:"+digest
+                         + " protection sha256:" + self.m.protection_digest)
         self.assertEqual(value["file_count"], 8)
         self.assertEqual(manifest["initial_publication"], self.receipt)
         self.assertEqual(manifest["report_environment_id"], self.report_environment_id)

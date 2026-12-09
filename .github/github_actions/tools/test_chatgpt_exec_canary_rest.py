@@ -188,12 +188,19 @@ class MockObjects(prep.MockPreparation):
         super().__init__()
         from prepare_chatgpt_exec_canary import prepare_canary
         from validate_chatgpt_exec_github_claim import normalize_approval
+        from resolve_chatgpt_exec_canary_policy import destination_protection_digest
+        from test_canary_destination_protection import DestinationMock
+        self.protection_api = DestinationMock()
+        self.protection_digest = destination_protection_digest(
+            self.policy["data_repository_id"], self.protection_api, admin=True)
+        self.protection_api.hide_bypass = True
         self.prepared = prepare_canary(self.policy, prep.REQUEST, prep.COMMIT,
                                       fixtures.RUN, 1, self.policy["source_sha"],
                                       super().source_api, super().data_api)
         self.reviews = [{
             "state": "approved",
-            "comment": "approve-chatgpt-exec sha256:" + self.prepared["approval_sha256"],
+            "comment": "approve-chatgpt-exec sha256:" + self.prepared["approval_sha256"]
+                       + " protection sha256:" + self.protection_digest,
             "user": {"id": self.policy["reviewer_id"], "type": "User"},
             "environments": [{"id": self.policy["environment_id"]}],
         }]
@@ -215,6 +222,9 @@ class MockObjects(prep.MockPreparation):
         return super().source_api(method, path, body)
 
     def data_api(self, method, path, body=None):
+        if method == "GET" and (path.startswith(DATA + "/rulesets")
+                                or path == DATA + "/branches/chatgpt-reports"):
+            return self.protection_api(method, path, body)
         if method == "POST":
             self.posts.append((path, copy.deepcopy(body)))
             if self.failure == len(self.posts):

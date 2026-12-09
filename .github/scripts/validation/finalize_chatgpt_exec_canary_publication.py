@@ -22,6 +22,7 @@ from chatgpt_exec_canary_rest import CanaryRest
 from download_chatgpt_exec_canary_archive import TOKEN_PATTERN, download_verified_archive
 from execute_chatgpt_exec_canary_sentinel import read_input
 from publish_chatgpt_report_network import binding_for, publish_network, require_canary_scope
+from resolve_chatgpt_exec_canary_policy import require_destination_protection
 from validate_chatgpt_exec_canary_artifacts import read_artifact_binding
 from validate_chatgpt_exec_canary_contents import (
     BUNDLE, HANDOFF, RESULT, SEED, exact, validate_predecessor_contents,
@@ -71,6 +72,8 @@ def finalize_publication(*, policy: dict, request: dict, context: dict,
                            report_environment_id=report_environment_id,
                            publication_sha256=publication_sha256, source_api=source_api, now=now)
     approvals = read_publication_approval(**approval_inputs)
+    protection = approvals["publication_approval"]["protection_sha256"]
+    require_destination_protection(policy["data_repository_id"], data_api, protection)
 
     def read_artifacts():
         return read_artifact_binding(policy, request, context, expected_uploads, source_api, now=now)
@@ -96,6 +99,7 @@ def finalize_publication(*, policy: dict, request: dict, context: dict,
         actual = read_finalize_authority(**authority_inputs)
         exact(actual["authority"], approvals, "Protected finalizer authority changed")
         exact(read_artifacts(), artifact_binding, "Verified artifact binding changed")
+        require_destination_protection(policy["data_repository_id"], data_api, protection)
         return actual
 
     authority = refresh_authority()
