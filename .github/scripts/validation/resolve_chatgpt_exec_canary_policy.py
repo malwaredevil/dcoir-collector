@@ -89,7 +89,7 @@ def resolve_canary_policy(context: dict, data_repository_id: int, source_api, *,
             and positive_id(context["actor_id"])
             and positive_id(context["run_id"])
             and same_id(context["run_attempt"], 1)
-            and phase in ("prepare", "prepare_publication", "finalize")
+            and phase in ("prepare", "claim", "execute", "prepare_publication", "finalize")
             and context["job"] == phase,
             "Actual runner context is outside the fixed trusted canary workflow")
     require(positive_id(data_repository_id)
