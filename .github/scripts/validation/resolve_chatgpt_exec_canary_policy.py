@@ -148,6 +148,19 @@ def _require_protected_main(source_api) -> None:
     # This flag alone is not proof of effective rules or bypass restrictions.
 
 
+def _require_matching_workflow_source(context: dict, source_api) -> None:
+    if context["workflow_sha"] == context["sha"]:
+        return
+    blobs = []
+    for sha in (context["workflow_sha"], context["sha"]):
+        value = record(get(source_api, f"/repos/{SOURCE_REPOSITORY}/contents/{WORKFLOW}?ref={sha}"),
+                       "Missing canary workflow source")
+        require(value.get("type") == "file" and value.get("path") == WORKFLOW
+                and full_hash(value.get("sha")), "Invalid canary workflow source identity")
+        blobs.append(value["sha"])
+    require(blobs[0] == blobs[1], "Workflow source differs from the checked-out dispatch")
+
+
 def _environment_policy(source_api, name: str) -> tuple[int, int]:
     value = record(get(source_api, f"/repos/{SOURCE_REPOSITORY}/environments/{name}"),
                    "Missing protected canary environment")
@@ -207,6 +220,7 @@ def resolve_canary_policy(context: dict, data_repository_id: int, source_api, *,
             and data_repository_id != SOURCE_REPOSITORY_ID,
             "Invalid private canary repository identity")
     before = _trusted_run(context, source_api)
+    _require_matching_workflow_source(context, source_api)
     workflow = record(get(source_api,
                           f"/repos/{SOURCE_REPOSITORY}/actions/workflows/{WORKFLOW.rsplit('/', 1)[1]}"),
                      "Missing trusted canary workflow")

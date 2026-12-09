@@ -51,6 +51,7 @@ class PolicyMock:
         self.calls = []
         self.change_run = False
         self.run_reads = 0
+        self.workflow_blobs = {}
 
     @property
     def context(self):
@@ -75,6 +76,9 @@ class PolicyMock:
             return 200, copy.deepcopy(self.workflow)
         if path == MAIN_BRANCH:
             return 200, main_branch(self.source_sha)
+        prefix = f"/repos/{SOURCE}/contents/{prep.WORKFLOW}?ref="
+        if path.startswith(prefix):
+            return 200, copy.deepcopy(self.workflow_blobs[path[len(prefix):]])
         if path == CLAIM_ENV:
             return 200, copy.deepcopy(self.claim)
         if path == REPORT_ENV:
@@ -134,8 +138,27 @@ class PolicyTests(unittest.TestCase):
     def test_workflow_sha_may_differ_from_dispatch_and_checkout(self):
         m = PolicyMock()
         context = dict(m.context, workflow_sha="0"*40)
+        blob = {"type": "file", "path": prep.WORKFLOW, "sha": "b"*40}
+        m.workflow_blobs = {context["sha"]: blob, context["workflow_sha"]: blob}
         policy, _ = self.resolver()(context, fixtures.DATA_ID, m.source_api)
         self.assertEqual(policy["source_sha"], context["sha"])
+
+    def test_distinct_workflow_sha_requires_matching_workflow_blob(self):
+        from validate_chatgpt_exec_github_claim import ContractError
+        for invalid in (
+            {"type": "file", "path": prep.WORKFLOW, "sha": "c"*40},
+            {"type": "symlink", "path": prep.WORKFLOW, "sha": "b"*40},
+            {"type": "file", "path": ".github/workflows/other.yml", "sha": "b"*40},
+            {"type": "file", "path": prep.WORKFLOW, "sha": "bad"},
+        ):
+            m = PolicyMock()
+            context = dict(m.context, workflow_sha="0"*40)
+            m.workflow_blobs = {
+                context["sha"]: {"type": "file", "path": prep.WORKFLOW, "sha": "b"*40},
+                context["workflow_sha"]: invalid,
+            }
+            with self.subTest(invalid=invalid), self.assertRaises(ContractError):
+                self.resolver()(context, fixtures.DATA_ID, m.source_api)
     def test_rejects_wrong_run_identity_or_changed_run(self):
         from validate_chatgpt_exec_github_claim import ContractError
         resolver = self.resolver()

@@ -154,10 +154,13 @@ def read_jobs(policy: dict, request: dict, phase: str, source_api, *, include_co
 
 
 def read_job_binding(policy: dict, request: dict, context: dict, phase: str, source_api, *, include_completion=False) -> dict:
+    from resolve_chatgpt_exec_canary_policy import _require_matching_workflow_source
+
     policy, request, context = snapshot(policy), snapshot(request), snapshot(context)
     require_context(policy, request, phase, context,
                     "Actual runner context does not match the trusted canary job")
     verify_run(policy, request, source_api)
+    _require_matching_workflow_source(context, source_api)
     # Compare complete observations, even when the caller's receipt omits
     # completion timestamps. Project only after the stable readback.
     first = read_jobs(policy, request, phase, source_api, include_completion=True)

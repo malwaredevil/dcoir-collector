@@ -79,6 +79,12 @@ class RestTests(unittest.TestCase):
                        "/rulesets?per_page=100", "/rulesets/123?x=1"):
             self.reject("data_read", "GET", DATA + suffix)
         self.assertEqual(self.call("source", "GET", RUN), (200, {"ok": True}))
+        contents = SOURCE + "/contents/.github/workflows/manual-chatgpt-exec-claim-canary.yml?ref="
+        self.assertEqual(self.call("source", "GET", contents + "a"*40), (200, {"ok": True}))
+        for path in (contents + "main", contents + "a"*40 + "&x=1",
+                     contents.replace("manual-chatgpt-exec-claim-canary", "other") + "a"*40):
+            self.reject("source", "GET", path)
+        self.reject("data_read", "GET", contents + "a"*40)
         self.assertEqual(self.call("source", "GET", RUN + "/approvals",
                                    response=FakeResponse(raw=b"[]")), (200, []))
         self.assertEqual(self.call("data_read", "GET", DATA + "/git/trees/" + "a"*40

@@ -62,6 +62,9 @@ class MockJobs(rest.MockObjects):
         self.total_count = None
 
     def source_api(self, method, path, body=None):
+        prefix = SOURCE + "/contents/" + prep.WORKFLOW + "?ref="
+        if path.startswith(prefix):
+            return 200, {"type": "file", "path": prep.WORKFLOW, "sha": "b"*40}
         if path == JOBS:
             assert method == "GET" and body is None
             self.job_reads += 1
