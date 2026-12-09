@@ -50,13 +50,16 @@ def validate_seed_receipt(receipt: dict, verified: dict) -> None:
             "Expected two initial publication receipts")
     for row, phase in zip(phases, ("request-resolved", "running-harness")):
         require(isinstance(row, dict)
-                and set(row) == {"phase", "phase_result", "candidate_sha", "remote_head_sha",
+                and set(row) == {"phase", "phase_result", "observed_sha", "candidate_sha", "remote_head_sha",
                                  "publication_status", "publication_disposition"}
                 and row["phase"] == phase and row["phase_result"] == "running"
                 and row["publication_status"] == "verified"
                 and row["publication_disposition"] in ("published", "already_published")
+                and full_hash(row["observed_sha"])
                 and full_hash(row["candidate_sha"]) and full_hash(row["remote_head_sha"]),
                 "Unexpected initial publication phase evidence")
+    require(phases[1]["observed_sha"] == phases[0]["candidate_sha"],
+            "Initial publication phases do not share the recorded base")
     first = {phases[0]["candidate_sha"], phases[0]["remote_head_sha"]}
     second = {phases[1]["candidate_sha"], phases[1]["remote_head_sha"]}
     require(not first & second, "Initial publication phases reuse the same commit identity")

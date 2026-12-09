@@ -32,10 +32,14 @@ class PublicationTests(unittest.TestCase):
             "job_binding": json.loads(self.f.contents[HANDOFF]["claim-handoff.json"])["job_binding"],
             "claim_handoff_sha256": self.f.digest,
             "phase_receipts": [
-                {"phase": phase, "phase_result": "running", "candidate_sha": sha,
+                {"phase": phase, "phase_result": "running", "observed_sha": observed,
+                 "candidate_sha": sha,
                  "remote_head_sha": sha, "publication_status": "verified",
                  "publication_disposition": "published"}
-                for phase, sha in (("request-resolved", "a"*40), ("running-harness", "b"*40))
+                for phase, observed, sha in (
+                    ("request-resolved", "0"*40, "a"*40),
+                    ("running-harness", "a"*40, "b"*40),
+                )
             ],
             "progress_seed": {"file_count": 3, "files": [
                 {"path": path, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
@@ -125,6 +129,9 @@ class PublicationTests(unittest.TestCase):
     def test_initial_receipt_must_match_seed_claim_and_verified_phases(self):
         for mutate in (
             lambda r: r["phase_receipts"].reverse(),
+            lambda r: r["phase_receipts"][0].pop("observed_sha"),
+            lambda r: r["phase_receipts"][0].update(observed_sha="invalid"),
+            lambda r: r["phase_receipts"][1].update(observed_sha="c"*40),
             lambda r: r["phase_receipts"][0].update(publication_status="not_verified"),
             lambda r: r["phase_receipts"][1].update(candidate_sha="a"*40),
             lambda r: r["phase_receipts"][1].update(remote_head_sha="a"*40),

@@ -46,17 +46,16 @@ def verify_initial_publication(transport, policy: dict, request: dict,
             "Initial report readback requires isolated bare object store")
     tip = transport.fetch_tip()
     first, second = seed_receipt["phase_receipts"]
-    previous_head = None
+    previous_head = first["observed_sha"]
     for phase, receipt in zip(PHASES[:2], (first, second)):
         candidate = receipt["candidate_sha"]
         observed_head = receipt["remote_head_sha"]
         parents = read_commit(repo, candidate)
         require(len(parents) == 1, "Initial report commit must have one parent")
         parent = parents[0].decode("ascii")
-        if previous_head is not None:
-            # The next qualified transition must descend from the first
-            # recorded readback, not merely from an equal endpoint subtree.
-            require_unchanged_scope(repo, previous_head, parent, request_id)
+        # Anchor the first transition to its recorded base, then the next
+        # transition to the first readback, not merely an equal endpoint tree.
+        require_unchanged_scope(repo, previous_head, parent, request_id)
         qualified = qualify_canary(repo, parent, candidate, parent, candidate, binding)
         require(qualified["phase"] == phase and qualified["phase_result"] == "running",
                 "Initial receipt does not identify its exact qualified transition")

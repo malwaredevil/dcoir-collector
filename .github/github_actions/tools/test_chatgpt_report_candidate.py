@@ -58,6 +58,29 @@ class ReportCandidateTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
+    def raw_commit(self, files, parent):
+        # Build hostile names as Git objects, without Windows index path checks.
+        root = {}
+        for path, payload in files.items():
+            directory = root
+            *parts, leaf = path.split("/")
+            for part in parts:
+                directory = directory.setdefault(part, {})
+            directory[leaf] = payload
+
+        def write_tree(directory):
+            records = []
+            for name, entry in directory.items():
+                if isinstance(entry, dict):
+                    mode, kind, oid = "040000", "tree", write_tree(entry)
+                else:
+                    mode, kind = "100644", "blob"
+                    oid = self.git("hash-object", "-w", "--stdin", data=entry)
+                records.append(f"{mode} {kind} {oid}\t{name}\0".encode("ascii"))
+            return self.git("mktree", "-z", data=b"".join(records))
+
+        return self.git("commit-tree", write_tree(root), "-p", parent, "-m", "raw paths")
+
     def assert_rejected(self, candidate, **kwargs):
         result = self.run_validator(candidate, **kwargs)
         self.assertEqual(result.returncode, 1, (result.stdout, result.stderr))
@@ -164,6 +187,22 @@ class ReportCandidateTests(unittest.TestCase):
         parent = self.commit({PREFIX + "Summary.md": ("100644", b"first")})
         candidate = self.commit({PREFIX + "summary.md": ("100644", b"second")}, parent=parent)
         self.assert_rejected(candidate, base=parent)
+
+    def test_rejects_backslash_alias_against_unchanged_tree(self):
+        path = PREFIX + "summary.md"
+        for alias in (path.replace("/", "\\"), path.replace(REQUEST + "/", REQUEST + "\\"),
+                      path.replace(REQUEST + "/", REQUEST.upper() + ". \\")):
+            with self.subTest(alias=alias):
+                files = {alias: b"first"}
+                parent = self.raw_commit(files, self.base)
+                candidate = self.raw_commit({**files, path: b"second"}, parent)
+                self.assert_rejected(candidate, base=parent)
+
+    def test_accepts_unrelated_unchanged_backslash_path(self):
+        files = {"other\\summary.md": b"unrelated"}
+        parent = self.raw_commit(files, self.base)
+        candidate = self.raw_commit({**files, PREFIX + "summary.md": b"report"}, parent)
+        self.assertEqual(self.run_validator(candidate, base=parent).returncode, 0)
 
 
 if __name__ == "__main__":

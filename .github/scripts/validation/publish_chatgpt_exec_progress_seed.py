@@ -227,7 +227,7 @@ def publish_progress_seed(*, policy: dict, request: dict, context: dict, handoff
         "claim_handoff_sha256": hashlib.sha256(canonical(handoff)).hexdigest(),
         "phase_receipts": [{
             key: receipt[key] for key in (
-                "phase", "phase_result", "candidate_sha", "remote_head_sha",
+                "phase", "phase_result", "observed_sha", "candidate_sha", "remote_head_sha",
                 "publication_status", "publication_disposition",
             )
         } for receipt in receipts],

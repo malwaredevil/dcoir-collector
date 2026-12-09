@@ -71,9 +71,10 @@ class InitialPublicationTests(unittest.TestCase):
         self.transport.data_repository_id = self.f.m.policy["data_repository_id"]
         self.set_tip(self.latest)
         self.receipt = copy.deepcopy(self.p.receipt)
-        for row, candidate, observed in zip(self.receipt["phase_receipts"],
-                (self.first, self.second), (self.first_head, self.second_head)):
-            row.update(candidate_sha=candidate, remote_head_sha=observed)
+        for row, observed, candidate, head in zip(self.receipt["phase_receipts"],
+                (g.base, self.first), (self.first, self.second),
+                (self.first_head, self.second_head)):
+            row.update(observed_sha=observed, candidate_sha=candidate, remote_head_sha=head)
 
     def repo_files(self, files):
         return {REPORT_ROOT+path.removeprefix("chatgpt-exec/"): raw
@@ -170,6 +171,37 @@ class InitialPublicationTests(unittest.TestCase):
             with self.assertRaises(ContractError):
                 self.verify()
         self.assertEqual(self.transport.pushes, [])
+
+    def test_seed_chain_must_descend_from_recorded_observed_head(self):
+        tree = self.g.git("rev-parse", self.g.base+"^{tree}")
+        disconnected = self.g.git("commit-tree", tree, "-m", "disconnected base")
+        merged = self.g.git("commit-tree", tree, "-p", self.g.base,
+                            "-p", disconnected, "-m", "nonlinear base")
+        path = self.prefix+"workflow_report.md"
+        altered = self.g.commit(self.g.base, {path: b"unobserved\n"})
+        restored = self.g.commit(altered, {path: None})
+        for base in (disconnected, merged, restored):
+            first = self.g.commit(base, self.phase_one)
+            second = self.g.commit(first, self.seed)
+            self.set_tip(second)
+            receipt = copy.deepcopy(self.receipt)
+            receipt["phase_receipts"][0].update(candidate_sha=first, remote_head_sha=first)
+            receipt["phase_receipts"][1].update(
+                observed_sha=first, candidate_sha=second, remote_head_sha=second)
+            with self.subTest(base=base), self.assertRaises(ContractError):
+                self.verify(receipt)
+        self.assertEqual(self.transport.pushes, [])
+
+    def test_first_transition_can_rebase_over_unrelated_advance(self):
+        base = self.g.commit(self.g.base, {"other/before.txt": b"unrelated\n"})
+        first = self.g.commit(base, self.phase_one)
+        second = self.g.commit(first, self.seed)
+        self.set_tip(second)
+        receipt = copy.deepcopy(self.receipt)
+        receipt["phase_receipts"][0].update(candidate_sha=first, remote_head_sha=first)
+        receipt["phase_receipts"][1].update(
+            observed_sha=first, candidate_sha=second, remote_head_sha=second)
+        self.assertEqual(self.verify(receipt)["remote_head_sha"], second)
 
 
 if __name__ == "__main__":

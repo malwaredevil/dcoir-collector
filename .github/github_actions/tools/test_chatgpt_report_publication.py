@@ -93,6 +93,25 @@ class PublicationTests(unittest.TestCase):
         self.assert_verified(self.publish(proposal))
         self.assertEqual(self.remote_git("rev-list", "--count", fixtures.TARGET), "3")
 
+    def test_equal_scope_cannot_reconcile_disconnected_nonlinear_or_aba_history(self):
+        f = self.f
+        changes = f.snapshot(1)
+        proposal = self.proposal(changes)
+        tree = f.git("rev-parse", f.base+"^{tree}")
+        root = f.git("commit-tree", tree, "-m", "disconnected root")
+        disconnected = f.commit(root, {"other-report.md": b"disconnected"})
+        merged = f.git("commit-tree", tree, "-p", f.base, "-p", root, "-m", "merge")
+        path = fixtures.REPORT + "/summary.md"
+        altered = f.commit(f.base, {path: b"unobserved"})
+        restored = f.commit(altered, {path: None})
+        for base in (disconnected, merged, restored):
+            candidate = f.commit(base, changes)
+            f.git("read-tree", "HEAD")
+            self.remote_git("fetch", "--no-tags", str(f.repo), candidate)
+            self.remote_git("update-ref", fixtures.TARGET, candidate)
+            with self.subTest(base=base):
+                self.assert_rejected(self.publish(proposal), expected_tip=candidate)
+
     def test_rejects_mixed_proposal_and_unrelated_index(self):
         f = self.f
         snapshot = f.snapshot(1)

@@ -153,6 +153,28 @@ class NetworkPublicationTests(unittest.TestCase):
         self.assertEqual(len(self.transport.pushes), 1)
         self.assertEqual(self.transport.tip(), self.f.base)
 
+    def test_equal_scope_cannot_reconcile_disconnected_nonlinear_or_aba_history(self):
+        from validate_chatgpt_report_candidate import ContractError
+        f = self.f
+        changes = f.snapshot(1, binding=BINDING)
+        proposal = self.proposal(changes=changes)
+        tree = f.git("rev-parse", f.base+"^{tree}")
+        root = f.git("commit-tree", tree, "-m", "disconnected root")
+        disconnected = f.commit(root, {"other-report.md": b"disconnected"})
+        merged = f.git("commit-tree", tree, "-p", f.base, "-p", root, "-m", "merge")
+        path = fixtures.REPORT + "/summary.md"
+        altered = f.commit(f.base, {path: b"unobserved"})
+        restored = f.commit(altered, {path: None})
+        for base in (disconnected, merged, restored):
+            candidate = self.proposal(base=base, changes=changes)
+            git(f.remote, "fetch", "--no-tags", str(f.repo), candidate)
+            git(f.remote, "update-ref", TARGET, candidate)
+            with self.subTest(base=base), self.assertRaises(ContractError):
+                self.publish(proposal)
+            self.assertEqual(self.transport.tip(), candidate)
+        self.assertEqual(self.authorizations, [])
+        self.assertEqual(self.transport.pushes, [])
+
     def test_wrong_binding_and_unauthorized_mutation_are_rejected(self):
         from validate_chatgpt_report_candidate import ContractError
         proposal = self.proposal()

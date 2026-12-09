@@ -79,7 +79,7 @@ def folded_parts(path: bytes) -> tuple[str, ...]:
     # Compare portable Windows-style aliases without checking out untrusted trees.
     return tuple(
         part.rstrip(" .").casefold()
-        for part in path.decode("utf-8", errors="surrogateescape").split("/")
+        for part in path.decode("utf-8", errors="surrogateescape").replace("\\", "/").split("/")
     )
 
 
