@@ -162,6 +162,86 @@ class ReportSeedTests(unittest.TestCase):
         rows = [json.loads(line) for line in remote_history.splitlines()]
         self.assertEqual([row["phase"] for row in rows], ["request-resolved"])
 
+    def assert_rejected_before_publication(self, bad_phase, mutate):
+        import publish_chatgpt_exec_progress_seed as seed
+
+        writer = seed._write_phase
+        publisher = seed.publish_network
+
+        def malformed(writer_path, scratch, policy, request, phase, message):
+            writer(writer_path, scratch, policy, request, phase, message)
+            if phase == bad_phase:
+                report_dir = (scratch / REPORT_ROOT / request["request_id"])
+                mutate(report_dir)
+
+        with patch.dict(os.environ, LOCAL_CONFIG_ENV), patch.object(
+                seed, "_write_phase", side_effect=malformed), patch.object(
+                seed, "publish_network", wraps=publisher) as publish:
+            with self.assertRaises(ContractError):
+                self.publish()
+        expected = 0 if bad_phase == "request-resolved" else 1
+        self.assertEqual(publish.call_count, expected)
+        self.assertEqual(len(self.network.transport.pushes), expected)
+        self.assertFalse(self.seed_dir.exists())
+        self.assertFalse(self.handoff_path.exists())
+
+    def test_duplicate_history_keys_are_rejected_before_first_publication(self):
+        def mutate(report_dir):
+            path = report_dir / "progress_history.jsonl"
+            path.write_bytes(path.read_bytes().replace(b"{", b'{"phase":"request-resolved",', 1))
+        self.assert_rejected_before_publication("request-resolved", mutate)
+
+    def test_marker_mismatch_is_rejected_before_second_publication(self):
+        def mutate(report_dir):
+            path = report_dir / "latest_progress_marker.json"
+            marker = json.loads(path.read_bytes())
+            marker["phase"] = "request-resolved"
+            path.write_text(json.dumps(marker), encoding="utf-8")
+        self.assert_rejected_before_publication("running-harness", mutate)
+
+    def test_injected_polling_field_is_rejected_before_first_publication(self):
+        def mutate(report_dir):
+            path = report_dir / "workflow_report.md"
+            with path.open("a", encoding="utf-8") as report:
+                report.write("\n- result: success\n")
+        self.assert_rejected_before_publication("request-resolved", mutate)
+
+    def test_second_phase_requires_two_records_before_publication(self):
+        import publish_chatgpt_exec_progress_seed as seed
+
+        writer = seed._write_phase
+        publisher = seed.publish_network
+
+        def omit_second(writer_path, scratch, policy, request, phase, message):
+            if phase == "request-resolved":
+                writer(writer_path, scratch, policy, request, phase, message)
+
+        with patch.dict(os.environ, LOCAL_CONFIG_ENV), patch.object(
+                seed, "_write_phase", side_effect=omit_second), patch.object(
+                seed, "publish_network", wraps=publisher) as publish:
+            with self.assertRaisesRegex(ContractError, "Unexpected number"):
+                self.publish()
+        self.assertEqual(publish.call_count, 1)
+        self.assertEqual(len(self.network.transport.pushes), 1)
+        self.assertFalse(self.seed_dir.exists())
+
+    def test_first_phase_requires_one_record_before_publication(self):
+        import publish_chatgpt_exec_progress_seed as seed
+
+        writer = seed._write_phase
+
+        def extra_phase(writer_path, scratch, policy, request, phase, message):
+            writer(writer_path, scratch, policy, request, phase, message)
+            writer(writer_path, scratch, policy, request, "running-harness", message)
+
+        with patch.dict(os.environ, LOCAL_CONFIG_ENV), patch.object(
+                seed, "_write_phase", side_effect=extra_phase), patch.object(
+                seed, "publish_network") as publish:
+            with self.assertRaisesRegex(ContractError, "Unexpected number"):
+                self.publish()
+        publish.assert_not_called()
+        self.assertEqual(self.network.transport.pushes, [])
+        self.assertFalse(self.seed_dir.exists())
 
     def test_lost_ack_reconciles_each_phase_without_an_extra_push(self):
         self.network.transport.lose_ack = True

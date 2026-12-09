@@ -96,6 +96,10 @@ def check_reporter_allowlist(findings: list[str], contracts: dict[str, Any]) -> 
         workflow_name = extract_workflow_name(path)
         if not workflow_name:
             continue
+        if path == Path(".github/workflows/manual-chatgpt-exec-claim-canary.yml"):
+            if workflow_name in allowlist:
+                findings.append(f"{REPORTER_PATH}:1: isolated canary must not trigger the main-branch reporter")
+            continue
         if entry.get("migration_status") in {"planned", "foundation", "active"} and workflow_name not in allowlist:
             findings.append(f"{REPORTER_PATH}:1: reporter allowlist missing workflow name from contract registry: {workflow_name}")
 

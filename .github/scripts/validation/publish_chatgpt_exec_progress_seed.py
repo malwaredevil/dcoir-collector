@@ -175,11 +175,14 @@ def publish_progress_seed(*, policy: dict, request: dict, context: dict, handoff
             "The fixed-sentinel request and protected claim are verified.",
             "The claim-bound harness is ready for its fixed harmless sentinel job.",
         )
-        for phase, message in zip(PHASES, messages):
+        for index, (phase, message) in enumerate(zip(PHASES, messages), start=1):
             _validate_claim(policy, request, context, handoff, source_api, data_api, jobs)
             _write_phase(writer, scratch, policy, request, phase, message)
             files = _read_snapshot(report_dir, request["request_id"])
             proposal = transport.create_commit_from_files(observed, request["request_id"], files)
+            snapshot = scope_snapshot(transport.repo, proposal, request["request_id"])
+            _, rows = validate_snapshot(transport.repo, snapshot, expected_binding)
+            require(len(rows) == index, "Unexpected number of initial progress phases")
 
             def authorize(receipt):
                 require(receipt.get("phase") == phase and receipt.get("phase_result") == "running"

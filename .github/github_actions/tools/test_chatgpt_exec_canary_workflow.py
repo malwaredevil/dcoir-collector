@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
+from lib import workflow_modularization_contract_rules as contract_rules
 from test_chatgpt_report_ci_wiring import UniqueLoader
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -167,6 +170,27 @@ class WorkflowContractTests(unittest.TestCase):
     def test_duplicate_yaml_keys_fail_closed(self):
         with self.assertRaises(yaml.YAMLError):
             yaml.load("jobs: {}\njobs: {}\n",Loader=UniqueLoader)
+
+    def test_isolated_canary_is_excluded_from_main_branch_reporter(self):
+        reporter = ROOT / ".github/workflows/chatgpt-workflow-run-reporter.yml"
+        data = yaml.load(reporter.read_text(encoding="utf-8"), Loader=UniqueLoader)
+        allowlist = data["on"]["workflow_run"]["workflows"]
+        self.assertNotIn(self.workflow()["name"], allowlist)
+        self.assertIn("11 Operator - ChatGPT Exec", allowlist)
+
+        contracts = {"workflow_contracts": [
+            {"file": str(WORKFLOW.relative_to(ROOT)), "migration_status": "active"},
+            {"file": ".github/workflows/chatgpt-exec.yml", "migration_status": "active"},
+        ]}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "reporter.yml"
+            path.write_text("workflows:\n  - 11 Operator - ChatGPT Exec Claim Canary\n",
+                            encoding="utf-8")
+            findings = []
+            with patch.object(contract_rules, "REPORTER_PATH", path):
+                contract_rules.check_reporter_allowlist(findings, contracts)
+            self.assertTrue(any("isolated canary" in finding for finding in findings))
+            self.assertTrue(any("reporter allowlist missing" in finding for finding in findings))
 
 
 if __name__=="__main__":
