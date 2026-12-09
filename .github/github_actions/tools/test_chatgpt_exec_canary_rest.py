@@ -70,6 +70,14 @@ class RestTests(unittest.TestCase):
             self.assertIsNone(error.exception.__cause__)
 
     def test_exact_repository_bound_reads(self):
+        for suffix in ("/branches/chatgpt-reports",
+                       "/rulesets?includes_parents=true&per_page=100", "/rulesets/123"):
+            for role in ("claim", "data_read"):
+                self.assertEqual(self.call(role, "GET", DATA + suffix), (200, {"ok": True}))
+            self.reject("source", "GET", DATA + suffix)
+        for suffix in ("/branches/main", "/rulesets", "/rulesets/0",
+                       "/rulesets?per_page=100", "/rulesets/123?x=1"):
+            self.reject("data_read", "GET", DATA + suffix)
         self.assertEqual(self.call("source", "GET", RUN), (200, {"ok": True}))
         self.assertEqual(self.call("source", "GET", RUN + "/approvals",
                                    response=FakeResponse(raw=b"[]")), (200, []))

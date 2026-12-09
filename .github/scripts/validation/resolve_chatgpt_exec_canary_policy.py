@@ -13,6 +13,63 @@ CLAIM_ENVIRONMENT = "chatgpt-claim-canary"
 REPORT_ENVIRONMENT = "chatgpt-report-canary"
 
 
+def require_destination_protection(data_repository_id: int, data_api) -> None:
+    """Read effective fixed-ref protections with the destination credential."""
+    root = f"/repos/{DATA_REPOSITORY}"
+    repository = check_repository(get(data_api, root), DATA_REPOSITORY, data_repository_id)
+    require(repository.get("private") is True, "Canary destination must be private")
+    branch = record(get(data_api, root + "/branches/chatgpt-reports"),
+                    "Missing report branch")
+    require(branch.get("name") == "chatgpt-reports"
+            and branch.get("protected") is True
+            and full_hash(record(branch.get("commit"), "Missing report tip").get("sha")),
+            "Report branch protection is not verified")
+    entries = get(data_api, root + "/rulesets?includes_parents=true&per_page=100")
+    require(isinstance(entries, list) and 0 < len(entries) < 100,
+            "Missing or incomplete destination ruleset inventory")
+    required = {
+        "branch": ("refs/heads/chatgpt-reports", {"creation", "deletion", "non_fast_forward"}),
+        "tag": ("refs/tags/chatgpt-exec-claims/*", {"update", "deletion"}),
+    }
+    covered = {target: set() for target in required}
+    seen = set()
+    for entry in entries:
+        entry = record(entry, "Malformed destination ruleset")
+        identity = entry.get("id")
+        require(positive_id(identity) and identity not in seen,
+                "Invalid or duplicate destination ruleset identity")
+        seen.add(identity)
+        # Only repository-owned rulesets can be read through this fixed API lane.
+        if entry.get("source_type") != "Repository" or entry.get("source") != DATA_REPOSITORY:
+            continue
+        value = record(get(data_api, root + f"/rulesets/{identity}"),
+                       "Missing destination ruleset detail")
+        require(same_id(value.get("id"), identity)
+                and value.get("source_type") == "Repository"
+                and value.get("source") == DATA_REPOSITORY,
+                "Destination ruleset identity mismatch")
+        target = value.get("target")
+        if value.get("enforcement") != "active" or target not in required:
+            continue
+        conditions = record(value.get("conditions"), "Missing ruleset conditions")
+        refs = record(conditions.get("ref_name"), "Missing ruleset ref conditions")
+        # Fail closed on exclusions, unknown conditions and broader glob semantics.
+        if (set(conditions) != {"ref_name"}
+                or refs.get("include") != [required[target][0]]
+                or refs.get("exclude") != []):
+            continue
+        require(value.get("bypass_actors") == [],
+                "Destination protections must not permit bypass")
+        rules = value.get("rules")
+        require(isinstance(rules, list) and all(
+            isinstance(rule, dict) and isinstance(rule.get("type"), str) for rule in rules),
+            "Malformed destination protection rules")
+        covered[target].update(rule["type"] for rule in rules
+                               if set(rule) == {"type"})
+    require(all(types <= covered[target] for target, (_, types) in required.items()),
+            "Required report branch or immutable claim-tag protections are absent")
+
+
 def _trusted_run(context: dict, source_api) -> dict:
     run = record(get(source_api,
                      f"/repos/{SOURCE_REPOSITORY}/actions/runs/{context['run_id']}"),

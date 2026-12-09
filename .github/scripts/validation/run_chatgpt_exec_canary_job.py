@@ -28,7 +28,7 @@ from finalize_chatgpt_exec_canary_publication import finalize_publication
 from prepare_chatgpt_exec_canary import prepare_canary_preview
 from prepare_chatgpt_exec_canary_publication import prepare_publication
 from publish_chatgpt_exec_progress_seed import publish_progress_seed
-from resolve_chatgpt_exec_canary_policy import resolve_canary_policy
+from resolve_chatgpt_exec_canary_policy import require_destination_protection, resolve_canary_policy
 from validate_chatgpt_exec_canary_artifacts import read_artifact_binding
 from validate_chatgpt_exec_canary_contents import HANDOFF, exact, object_bytes
 from validate_chatgpt_exec_github_claim import (
@@ -77,6 +77,8 @@ def run_phase(*, context, env, root, scratch, source_api, source_token,
         actual, report = resolve_canary_policy(
             context, policy["data_repository_id"], source_api, phase=phase)
         exact((actual, report), (policy, report_env), "Prepared canary policy changed")
+        if phase in WRITERS:
+            require_destination_protection(policy["data_repository_id"], data_api)
 
     refresh_policy()
     if phase == "claim":

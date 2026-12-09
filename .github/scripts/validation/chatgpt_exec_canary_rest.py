@@ -35,7 +35,9 @@ SOURCE_READ = re.compile(re.escape(SOURCE) +
     r"|/branches/main"
     r"|/actions/workflows/manual-chatgpt-exec-claim-canary\.yml)\Z")
 DATA_READ = re.compile(re.escape(DATA) +
-    r"(?:/git/(?:ref/heads/chatgpt-requests|ref/tags/chatgpt-exec-claims/[0-9a-f]{64}"
+    r"(?:/branches/chatgpt-reports"
+    r"|/rulesets(?:\?includes_parents=true&per_page=100|/[1-9][0-9]{0,19})"
+    r"|/git/(?:ref/heads/chatgpt-requests|ref/tags/chatgpt-exec-claims/[0-9a-f]{64}"
     r"|(?:commits|blobs)/[0-9a-f]{40}|trees/[0-9a-f]{40}(?:\?recursive=1)?))?\Z")
 
 

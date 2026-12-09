@@ -35,6 +35,9 @@ def main_branch(sha):
     return {"name": "main", "protected": True, "commit": {"sha": sha}}
 
 
+from test_canary_destination_protection import DestinationMock, DestinationTests
+
+
 class PolicyMock:
     def __init__(self):
         source = fixtures.MockRest()

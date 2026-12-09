@@ -14,6 +14,7 @@ import test_chatgpt_exec_canary_artifacts as artifacts
 import test_chatgpt_exec_canary_archive as archives
 import test_chatgpt_exec_canary_contents as contents
 import test_chatgpt_exec_canary_policy as policies
+from test_canary_destination_protection import DestinationMock as D
 from validate_chatgpt_exec_canary_archive import read_verified_archive
 from validate_chatgpt_exec_github_claim import ContractError, approval_digest, canonical
 
@@ -198,7 +199,7 @@ class RunnerTests(unittest.TestCase):
             local=network.LocalTransport(t.repo,g.remote)
             t.fetch_tip,t.tip,t.push=local.fetch_tip,local.tip,local.push
             out,_=mod.run_phase(context=m.context,env=env,root=ROOT,scratch=Path(temp),
-                source_api=source,source_token=TOKEN,data_api=m.data_api,transport=t)
+                source_api=source,source_token=TOKEN,data_api=D(m.data_api),transport=t)
             receipt=json.loads(out["seed_receipt"])
             self.assertEqual(len(receipt["phase_receipts"]),2)
             self.assertEqual(len(local.pushes),2)
@@ -210,7 +211,7 @@ class RunnerTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as second:
                 with self.assertRaises(ContractError):
                     mod.run_phase(context=m.context,env=env,root=ROOT,scratch=Path(second),
-                        source_api=source,source_token=TOKEN,data_api=m.data_api,transport=t)
+                        source_api=source,source_token=TOKEN,data_api=D(m.data_api),transport=t)
             self.assertEqual(m.claim_posts,1)
 
     def test_publication_adapters_consume_exact_protected_job_outputs(self):
@@ -239,7 +240,7 @@ class RunnerTests(unittest.TestCase):
                     "publication_sha256":f.digest,"bundle_id":str(m.expected[BUNDLE]["id"]),
                     "bundle_digest":m.expected[BUNDLE]["digest"]}}
                 env={"CANARY_NEEDS":canonical(needs).decode(),"CANARY_DATA_TOKEN":"synthetic-data"}
-                extra={"data_api":f.data,"transport":f.transport}
+                extra={"data_api":D(f.data),"transport":f.transport}
             def download(metadata,request_id,token):
                 self.assertEqual(token,TOKEN)
                 return read_verified_archive(metadata,request_id,f.archives[metadata["name"]])
