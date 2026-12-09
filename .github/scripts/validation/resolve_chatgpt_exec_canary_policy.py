@@ -50,9 +50,10 @@ def destination_protection_digest(data_repository_id: int, data_api, *, admin: b
         require(positive_id(identity) and identity not in seen,
                 "Invalid or duplicate destination ruleset identity")
         seen.add(identity)
-        # Only repository-owned rulesets can be read through this fixed API lane.
-        if entry.get("source_type") != "Repository" or entry.get("source") != DATA_REPOSITORY:
-            continue
+        # This fixed API lane cannot verify inherited ruleset details.
+        require(entry.get("source_type") == "Repository"
+                and entry.get("source") == DATA_REPOSITORY,
+                "Unverifiable destination ruleset source")
         value = record(get(data_api, root + f"/rulesets/{identity}"),
                        "Missing destination ruleset detail")
         require(same_id(value.get("id"), identity)

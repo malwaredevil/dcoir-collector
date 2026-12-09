@@ -12,6 +12,7 @@ import yaml
 
 from lib import workflow_modularization_contract_rules as contract_rules
 from test_chatgpt_report_ci_wiring import UniqueLoader
+from test_chatgpt_exec_canary_runner_outcomes import RunnerOutcomeTests
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/manual-chatgpt-exec-claim-canary.yml"
