@@ -45,6 +45,7 @@ jobs:
       - name: Run ChatGPT report transport contract tests
         shell: bash
         run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r .github/github_actions/tools/requirements-workflow-audit.txt
           python .github/github_actions/tools/test_chatgpt_report_candidate.py
           python .github/github_actions/tools/test_chatgpt_report_transition.py
           python .github/github_actions/tools/test_chatgpt_report_publication.py

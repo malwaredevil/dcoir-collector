@@ -37,10 +37,15 @@ SCRIPTS = (
     "test_chatgpt_exec_canary_workflow.py",
 )
 NAME = "Run ChatGPT report transport contract tests"
+INSTALL = (
+    "python -m pip install --disable-pip-version-check --no-cache-dir "
+    "--only-binary=:all: -r .github/github_actions/tools/requirements-workflow-audit.txt"
+)
 STEP = (
     f"      - name: {NAME}\n"
     "        shell: bash\n"
     "        run: |\n"
+    f"          {INSTALL}\n"
     + "".join(f"          python .github/github_actions/tools/{script}\n"
               for script in SCRIPTS)
 )
@@ -66,7 +71,7 @@ def wiring_errors(text: str) -> list[str]:
         steps = full["steps"]
         if "defaults" in data or "defaults" in full or "continue-on-error" in full:
             return ["Full workflow defaults or failure suppression changed"]
-        expected = {"name": NAME, "shell": "bash", "run": "".join(
+        expected = {"name": NAME, "shell": "bash", "run": INSTALL + "\n" + "".join(
             f"python .github/github_actions/tools/{script}\n" for script in SCRIPTS
         )}
         matching = [(job, i, step) for job, spec in jobs.items()
@@ -94,6 +99,21 @@ class ReportCiWiringTests(unittest.TestCase):
                 self.assertEqual(wiring_errors((WORKFLOWS / name).read_text(encoding="utf-8")), [])
         for script in SCRIPTS:
             self.assertTrue((Path(__file__).parent / script).is_file(), script)
+
+    def test_pinned_dependency_install_is_required_before_any_full_suite(self):
+        for name in ("reusable-validate-on-pr.yml", "reusable-validate-on-push.yml"):
+            good = (WORKFLOWS / name).read_text(encoding="utf-8")
+            self.assertEqual(wiring_errors(good), [])
+            line = "          " + INSTALL + "\n"
+            for bad in (
+                good.replace(line, ""),
+                good.replace(line, "          pip install PyYAML\n"),
+                good.replace(line, line.rstrip() + " || true\n"),
+                good.replace(STEP, STEP.replace(line, "") + line),
+            ):
+                with self.subTest(workflow=name, changed=bad != good):
+                    self.assertNotEqual(bad, good)
+                    self.assertTrue(wiring_errors(bad))
 
     def test_all_canary_suites_are_in_the_full_step(self):
         actual = {p.name for p in Path(__file__).parent.glob("test_chatgpt_exec_canary_*.py")}
