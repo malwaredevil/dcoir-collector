@@ -20,6 +20,7 @@ from validate_chatgpt_exec_github_claim import (
     canonical, full_hash, positive_id, same_id, segment_ok,
 )
 from validate_chatgpt_report_transition import require
+from chatgpt_exec_canary_diagnostics import note_rest, note_status
 
 SOURCE = "/repos/" + SOURCE_REPOSITORY
 DATA = "/repos/" + DATA_REPOSITORY
@@ -40,6 +41,51 @@ DATA_READ = re.compile(re.escape(DATA) +
     r"|/rulesets(?:\?includes_parents=true&per_page=100|/[1-9][0-9]{0,19})"
     r"|/git/(?:ref/heads/chatgpt-requests|ref/tags/chatgpt-exec-claims/[0-9a-f]{64}"
     r"|(?:commits|blobs)/[0-9a-f]{40}|trees/[0-9a-f]{40}(?:\?recursive=1)?))?\Z")
+
+
+def _read_endpoint_class(path: str) -> str:
+    """Diagnostic labels only; caller has already enforced the read allowlist."""
+    if path.startswith(SOURCE + "/actions/runs/"):
+        if path.endswith("/approvals"):
+            return "source_approvals"
+        if path.endswith("/attempts/1/jobs?per_page=100"):
+            return "source_jobs"
+        if path.endswith("/artifacts?per_page=100"):
+            return "source_artifacts"
+        return "source_run"
+    if path.startswith(SOURCE + "/environments/"):
+        return "source_environment"
+    if path == SOURCE + "/branches/main":
+        return "source_main"
+    if path.startswith(SOURCE + "/actions/workflows/"):
+        return "source_workflow"
+    if path.startswith(SOURCE + "/contents/"):
+        return "source_workflow_content"
+    if path == DATA:
+        return "data_repository"
+    if path == DATA + "/branches/chatgpt-reports":
+        return "data_report_branch"
+    if path == DATA + "/rulesets?includes_parents=true&per_page=100":
+        return "data_rulesets"
+    if path.startswith(DATA + "/rulesets/"):
+        return "data_ruleset"
+    if path == DATA + "/git/ref/heads/chatgpt-requests":
+        return "data_request_ref"
+    if path.startswith(DATA + "/git/ref/tags/chatgpt-exec-claims/"):
+        return "data_claim_ref"
+    for component, label in (("blobs", "data_blob"), ("trees", "data_tree"),
+                             ("commits", "data_commit")):
+        if path.startswith(DATA + "/git/" + component + "/"):
+            return label
+    return "unknown"
+
+
+_CREATE_ENDPOINTS = {
+    DATA + "/git/blobs": "data_create_blob",
+    DATA + "/git/trees": "data_create_tree",
+    DATA + "/git/commits": "data_create_commit",
+    DATA + "/git/refs": "data_create_ref",
+}
 
 
 def strict_json(raw: bytes) -> object:
@@ -142,6 +188,7 @@ def read_chunked(response) -> bytes:
 
 def read_response(response, method: str) -> tuple[int, object]:
     status = response.status
+    note_status(status)
     require(type(status) is int and
             (status == (200 if method == "GET" else 201) or 400 <= status <= 599),
             "Unexpected REST status; redirect or mutation outcome unverified")
@@ -185,15 +232,18 @@ class CanaryRest:
         self._token = token
 
     def __call__(self, method: str, path: str, body=None) -> tuple[int, object]:
+        note_rest(self._role, method)
         require(isinstance(path, str) and len(path) <= 512, "Invalid REST endpoint")
         if method == "GET":
             allowed = SOURCE_READ if self._role == "source" else DATA_READ
             require(body is None and bool(allowed.fullmatch(path)),
                     "REST read endpoint outside canary role")
+            note_rest(self._role, method, _read_endpoint_class(path))
             raw = None
         else:
             require(method == "POST" and self._role == "claim",
                     "REST method outside canary role")
+            note_rest(self._role, method, _CREATE_ENDPOINTS.get(path, "unknown"))
             validate_post(path, body)
             raw = canonical(body)
             require(len(raw) <= MAX_REQUEST, "Claim mutation exceeds size limit")
