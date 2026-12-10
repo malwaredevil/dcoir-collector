@@ -102,6 +102,7 @@ jobs:
           python .github/github_actions/tools/test_chatgpt_exec_canary_finalize_authority.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_finalize.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_runner.py
+          python .github/github_actions/tools/test_chatgpt_exec_canary_diagnostics.py
           python .github/github_actions/tools/test_chatgpt_exec_canary_workflow.py
 
       - name: Run OpenAI release payload and determinism self-tests

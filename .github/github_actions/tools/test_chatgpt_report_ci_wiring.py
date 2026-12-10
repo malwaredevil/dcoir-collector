@@ -36,6 +36,7 @@ SCRIPTS = (
     "test_chatgpt_exec_canary_finalize_authority.py",
     "test_chatgpt_exec_canary_finalize.py",
     "test_chatgpt_exec_canary_runner.py",
+    "test_chatgpt_exec_canary_diagnostics.py",
     "test_chatgpt_exec_canary_workflow.py",
 )
 NAME = "Run ChatGPT report transport contract tests"
