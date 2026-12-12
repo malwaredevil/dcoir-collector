@@ -99,17 +99,19 @@ def destination_protection_digest(data_repository_id: int, data_api, *, admin: b
                                if set(rule) == {"type"})
         # Digest the complete matching rules, exact ref conditions, identities
         # and revision times. A report tip may advance normally and is not
-        # included. Admin and contents-only projections must be identical.
+        # included. Normalize revision instants to UTC at full microsecond
+        # precision so admin and contents-only projections are identical.
         evidence.append({
             "id": identity, "target": target, "source": DATA_REPOSITORY,
             "enforcement": "active", "conditions": conditions,
             "rules": sorted(rules, key=canonical),
-            "created_at": value["created_at"], "updated_at": value["updated_at"],
+            "created_at": created.isoformat(timespec="microseconds").replace("+00:00", "Z"),
+            "updated_at": updated.isoformat(timespec="microseconds").replace("+00:00", "Z"),
             "bypass_actors": [],
         })
     require(all(types <= covered[target] for target, (_, types) in required.items()),
             "Required report branch or immutable claim-tag protections are absent")
-    payload = {"schema": "dcoir.canary_destination_protection.v1",
+    payload = {"schema": "dcoir.canary_destination_protection.v2",
                "repository": DATA_REPOSITORY, "repository_id": data_repository_id,
                "rulesets": sorted(evidence, key=lambda rule: rule["id"])}
     return hashlib.sha256(canonical(payload)).hexdigest()
