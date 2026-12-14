@@ -54,6 +54,29 @@ changes materially, requalify the affected code and checks, preferably using
 an operator-approved transition back to Draft for substantive fixes.
 Merging and closing the issue remain separate approval gates.
 
+### Generated PowerShell inventory prerequisite
+
+Before requesting an independent review, verify the intended PR head with a
+clean, Git-backed checkout and run the same read-only inventory freshness
+checker used by the full analyzer gate:
+
+```text
+python -B project_sources/collector/tools/verify_powershell_surface_inventory_ci.py --repo-root . --inventory project_sources/collector/powershell_surface_inventory.json
+```
+
+The existing Draft fail-fast runner also executes this checker before its
+workflow-contract suites, and the Ready job depends on the fast gate.
+Record the successful check against the current head; if the head changes,
+repeat the check before requesting review or transitioning to Ready. A
+nonzero result blocks progression. Diagnose stale source facts or missing
+inventory, regenerate with the canonical
+`project_sources/collector/tools/build_powershell_surface_inventory.py`
+builder only when needed, inspect the generated delta, and rerun the checker.
+Commit required generated metadata before review; substantive changes retain
+the normal review gates. CI verifies but never regenerates the inventory.
+The full PSScriptAnalyzer freshness check remains unchanged. This prerequisite
+does not authorize reviewer requests, Ready transitions, or merges.
+
 ## Current boundaries
 
 - The follow-on #649 cost staging restricts automatic `validate-on-push.yml`
