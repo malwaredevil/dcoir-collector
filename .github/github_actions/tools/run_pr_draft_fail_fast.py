@@ -41,7 +41,16 @@ def main() -> int:
     ]
     check_python_syntax(ROOT, paths)
     print(f"Draft fail-fast: parsed {len(paths)} tracked Python files", flush=True)
+    # Catch stale generated metadata before independent review or heavy Ready CI.
+    subprocess.run(
+        [sys.executable, "-B",
+         str(ROOT / "project_sources/collector/tools/verify_powershell_surface_inventory_ci.py"),
+         "--repo-root", ".", "--inventory",
+         "project_sources/collector/powershell_surface_inventory.json"],
+        cwd=ROOT, check=True,
+    )
     for script in (
+        ".github/github_actions/tools/test_pr_draft_inventory_gate.py",
         ".github/github_actions/tools/test_pr_validation_lifecycle.py",
         ".github/github_actions/tools/test_main_only_push_trigger.py",
         ".github/github_actions/tools/test_workflow_consistency_action_metadata.py",
