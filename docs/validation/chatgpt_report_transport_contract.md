@@ -127,6 +127,8 @@ reconstructed as Git trees from its declared regular blob leaves; reject
 extra files, directory entries (including empty trees), aliases, wrong
 modes, corrupted or mismatched object bytes. Workflow object identity
 and ancestor trees are checked separately in the trusted source store.
+Data tree objects are bounded at 16 KiB before traversal; recursive source
+tree enumeration is bounded at 2 MiB.
 
 The versioned proposal digest binds canonical policy, dispatch, complete
 request bytes and parsed options, exact script/input blob and byte

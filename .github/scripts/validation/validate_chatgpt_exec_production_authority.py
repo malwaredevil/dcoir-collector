@@ -17,13 +17,18 @@ import re
 from validate_chatgpt_exec_github_claim import (
     CLAIM_PREFIX, DIGEST, REPOSITORY_NAME, REQUEST_REF, REQUEST_ROOT,
     SCRIPT_ROOT, SOURCE_REPOSITORY, SOURCE_REPOSITORY_ID, CANARY_WORKFLOW,
-    canonical, full_hash, git_oid, positive_id, same_id,
+    canonical, full_hash, positive_id, same_id,
 )
 from prepare_chatgpt_exec_canary import DATA_REPOSITORY as CANARY_DATA_REPOSITORY
 from validate_chatgpt_report_candidate import (
-    ContractError, TARGET_REF, check_aliases, git_read, read_tree, segment_ok,
+    ContractError, TARGET_REF, check_aliases, segment_ok,
 )
 from validate_chatgpt_report_transition import json_object, require
+from chatgpt_exec_production_git import (
+    MAX_SOURCE_TREE, checked_object, commit_tree, data_leaf, leaf,
+    read_source_tree, verify_data_tree,
+)
+from chatgpt_exec_production_observation import verify_observation
 
 POLICY_SCHEMA = "dcoir.chatgpt_exec_production_policy.v1"
 REQUEST_SCHEMA = "dcoir.chatgpt_exec_production_request.v1"
@@ -45,10 +50,7 @@ DISPATCH_KEYS = set(DISPATCH_MATCH) | {
     "triggering_actor_id", "source_ref", "event_name", "run_id", "run_attempt",
     "request_id", "request_commit", "policy_sha256",
 }
-MAX_BLOB = 16384
 MAX_REQUEST = 8192
-MAX_COMMIT = 65536
-MAX_SOURCE_TREE = 2 * 1024 * 1024
 MAX_SNAPSHOT = 65536
 
 
@@ -87,73 +89,6 @@ def snapshot(value: object) -> object:
     raw = canonical(value)
     require(len(raw) <= MAX_SNAPSHOT, "Observation exceeds byte bound")
     return json.loads(raw)
-
-
-def checked_object(repo: Path, kind: str, oid: str, limit: int) -> bytes:
-    require(full_hash(oid), "Expected full immutable Git object identity")
-    require(git_read(repo, "cat-file", "-t", oid).strip() == kind.encode("ascii"),
-            "Unexpected Git object type")
-    size = int(git_read(repo, "cat-file", "-s", oid))
-    require(0 < size <= limit, "Git object is empty or outside size bound")
-    raw = git_read(repo, "cat-file", kind, oid)
-    require(len(raw) == size and git_oid(kind, raw) == oid,
-            "Git object bytes disagree with immutable identity")
-    return raw
-
-
-def commit_tree(repo: Path, sha: str) -> str:
-    raw = checked_object(repo, "commit", sha, MAX_COMMIT)
-    headers, sep, _ = raw.partition(b"\n\n")
-    trees = [line[5:] for line in headers.splitlines() if line.startswith(b"tree ")]
-    require(bool(sep) and len(trees) == 1, "Malformed commit tree identity")
-    try:
-        tree = trees[0].decode("ascii")
-    except UnicodeError as exc:
-        raise ContractError("Malformed commit tree identity") from exc
-    require(full_hash(tree), "Malformed commit tree identity")
-    return tree
-
-
-def leaf(repo: Path, sha: str, path: str, limit: int = MAX_BLOB) -> tuple[dict, bytes]:
-    """Read one exact regular leaf from a frozen commit, never a worktree."""
-    entry = git_read(repo, "ls-tree", "-z", "--full-tree", sha, "--", path)
-    match = re.fullmatch(rb"100644 blob ([0-9a-f]{40})\t([^\x00]+)\x00", entry)
-    require(match is not None and match[2] == path.encode("ascii"),
-            "Missing or nonregular exact leaf")
-    oid = match[1].decode("ascii")
-    raw = checked_object(repo, "blob", oid, limit)
-    return {"path": path, "blob": oid, "sha256": hashlib.sha256(raw).hexdigest(),
-            "size": len(raw)}, raw
-
-
-def verify_data_tree(repo: Path, root: str, records: list[dict]) -> None:
-    """Reconstruct the entire small snapshot; no undeclared leaf or empty tree."""
-    tree = {}
-    for item in records:
-        node = tree
-        parts = item["path"].split("/")
-        for part in parts[:-1]:
-            node = node.setdefault(part, {})
-            require(type(node) is dict, "Overlapping proposal paths")
-        require(parts[-1] not in node, "Duplicate proposal path")
-        node[parts[-1]] = item["blob"]
-
-    def build(node):
-        encoded = []
-        for name, child in node.items():
-            name_bytes = name.encode("ascii")
-            directory = type(child) is dict
-            oid = build(child) if directory else child
-            mode = b"40000" if directory else b"100644"
-            encoded.append((name_bytes + (b"/" if directory else b""),
-                            mode + b" " + name_bytes + b"\0" + bytes.fromhex(oid)))
-        raw = b"".join(item for _, item in sorted(encoded))
-        oid = git_oid("tree", raw)
-        require(checked_object(repo, "tree", oid, MAX_BLOB) == raw,
-                "Proposal tree evidence differs from exact manifest")
-        return oid
-
-    require(build(tree) == root, "Frozen snapshot contains undeclared or aliased data")
 
 
 def validate_policy(policy: dict) -> None:
@@ -263,7 +198,7 @@ def prepare_proposal(source_repo: Path, data_repo: Path, *, policy: dict, dispat
     validate_dispatch(policy, dispatch)
     source = policy["source_sha"]
     source_root = commit_tree(source_repo, source)
-    source_tree = read_tree(source_repo, source)
+    source_tree = read_source_tree(source_repo, source)
     workflow_path = policy["workflow_path"]
     path = workflow_path.encode("ascii")
     check_aliases(source_tree, [path])
@@ -281,7 +216,7 @@ def prepare_proposal(source_repo: Path, data_repo: Path, *, policy: dict, dispat
     commit = dispatch["request_commit"]
     root = commit_tree(data_repo, commit)
     rid = dispatch["request_id"]
-    request, raw = leaf(data_repo, commit, REQUEST_ROOT + rid + ".json", MAX_REQUEST)
+    request, raw = data_leaf(data_repo, root, REQUEST_ROOT + rid + ".json", MAX_REQUEST)
     try:
         payload = snapshot(json_object(raw))
         require(raw == canonical(payload), "Request must use exact canonical JSON bytes")
@@ -291,13 +226,13 @@ def prepare_proposal(source_repo: Path, data_repo: Path, *, policy: dict, dispat
     records = [request]
     inputs = []
     for item in payload["inputs"]:
-        bound, _ = leaf(data_repo, commit, item["path"])
+        bound, _ = data_leaf(data_repo, root, item["path"])
         require(bound["sha256"] == item["sha256"], "Input bytes disagree with declaration")
         inputs.append(bound)
     records.extend(inputs)
     script = None
     if payload["script"] is not None:
-        script, _ = leaf(data_repo, commit, payload["script"]["path"])
+        script, _ = data_leaf(data_repo, root, payload["script"]["path"])
         require(script["sha256"] == payload["script"]["sha256"],
                 "Script bytes disagree with trusted profile")
         records.append(script)
@@ -307,53 +242,6 @@ def prepare_proposal(source_repo: Path, data_repo: Path, *, policy: dict, dispat
             "request": request, "payload": payload, "script": script, "inputs": inputs,
             "claim_ref": CLAIM_PREFIX + key, "execution_authorized": False}
     return {**core, "proposal_sha256": digest(core)}
-
-
-def verify_observation(policy: dict, dispatch: dict, expected: str, value: dict) -> None:
-    exact(value, {"policy_sha256", "protection_sha256", "data_repository",
-                  "data_repository_id", "request_ref", "request_tip", "run", "reviews"},
-          "Missing compact independently acquired observation")
-    require(value["policy_sha256"] == dispatch["policy_sha256"]
-            and value["protection_sha256"] == policy["protection_sha256"]
-            and value["data_repository"] == policy["data_repository"]
-            and same_id(value["data_repository_id"], policy["data_repository_id"])
-            and value["request_ref"] == REQUEST_REF
-            and value["request_tip"] == dispatch["request_commit"],
-            "Observed route, policy, protection or frozen request mismatch")
-    run = value["run"]
-    exact(run, {"id", "run_attempt", "workflow_id", "event", "head_branch",
-                "head_sha", "path", "status", "conclusion", "repository",
-                "head_repository", "actor", "triggering_actor"}, "Malformed run observation")
-    require(same_id(run["id"], dispatch["run_id"]) and same_id(run["run_attempt"], 1)
-            and same_id(run["workflow_id"], policy["workflow_id"])
-            and run["event"] == "workflow_dispatch" and run["head_branch"] == "main"
-            and run["head_sha"] == policy["source_sha"]
-            and run["path"] in (policy["workflow_path"], policy["workflow_path"] + "@refs/heads/main")
-            and run["status"] == "in_progress" and run["conclusion"] is None,
-            "Wrong or inactive first-attempt run")
-    for key in ("repository", "head_repository"):
-        repo = run[key]
-        exact(repo, {"id", "full_name"}, "Malformed repository observation")
-        require(repo["full_name"] == SOURCE_REPOSITORY
-                and same_id(repo["id"], SOURCE_REPOSITORY_ID), "Wrong run repository")
-    for key in ("actor", "triggering_actor"):
-        exact(run[key], {"id"}, "Malformed actor observation")
-        require(same_id(run[key]["id"], policy["actor_id"]), "Wrong run actor")
-    reviews = value["reviews"]
-    require(type(reviews) is list and len(reviews) == 1, "Missing or ambiguous approval history")
-    review = reviews[0]
-    exact(review, {"state", "comment", "user", "environments"}, "Malformed review observation")
-    require(review["state"] == "approved"
-            and review["comment"] == ("approve-chatgpt-production sha256:" + expected
-                                     + " protection sha256:" + policy["protection_sha256"]),
-            "Approval does not match exact proposal and protection")
-    exact(review["user"], {"id", "type"}, "Malformed reviewer")
-    require(review["user"]["type"] == "User"
-            and same_id(review["user"]["id"], policy["reviewer_id"]), "Wrong human reviewer")
-    envs = review["environments"]
-    require(type(envs) is list and len(envs) == 1, "Ambiguous reviewed environment")
-    exact(envs[0], {"id"}, "Malformed reviewed environment")
-    require(same_id(envs[0]["id"], policy["claim_environment_id"]), "Wrong claim environment")
 
 
 def verify_approval_evidence(source_repo: Path, data_repo: Path, *, policy: dict,

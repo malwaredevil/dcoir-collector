@@ -517,5 +517,38 @@ class AuthorityTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             self.production_proposal(policy, dispatch)
 
+    def test_production_tree_reads_are_bounded(self):
+        from unittest.mock import patch
+        import chatgpt_exec_production_git as production_git
+        policy, dispatch = self.production_fixture()
+        source = policy["source_sha"]
+        output = production_git.git_read(
+            self.repo, "ls-tree", "-r", "-t", "-z", "--full-tree", source)
+        with patch.object(production_git, "MAX_SOURCE_TREE", len(output)):
+            self.assertTrue(production_git.read_source_tree(self.repo, source))
+        with patch.object(production_git, "MAX_SOURCE_TREE", len(output) - 1):
+            with self.assertRaises(production_git.ContractError):
+                self.production_proposal(policy, dispatch)
+
+        blob = self.git("hash-object", "-w", "--stdin", data=b"extra")
+        entries = "".join(f"100644 blob {blob}\tentry-{i:04d}\n" for i in range(600))
+        large = self.git("mktree", data=entries.encode("ascii"))
+        root = self.git("mktree", data=f"040000 tree {large}\t.github\n".encode("ascii"))
+        for tree, path in ((large, ".github/file"), (root, ".github/file")):
+            with self.subTest(tree=tree), patch.object(
+                    production_git, "git_read", wraps=production_git.git_read) as read:
+                with self.assertRaises(production_git.ContractError):
+                    production_git.data_leaf(self.repo, tree, path)
+                self.assertNotIn((self.repo, "cat-file", "tree", large),
+                                 [call.args for call in read.call_args_list])
+        original_entries = self.git("ls-tree", dispatch["request_commit"]) + "\n"
+        large_root = self.git("mktree", data=(original_entries + entries).encode("ascii"))
+        commit = self.git("commit-tree", large_root, "-m", "oversized data snapshot")
+        with patch.object(production_git, "git_read", wraps=production_git.git_read) as read:
+            with self.assertRaises(production_git.ContractError):
+                self.production_proposal(policy, {**dispatch, "request_commit": commit})
+            self.assertNotIn((self.repo, "cat-file", "tree", large_root),
+                             [call.args for call in read.call_args_list])
+
 if __name__ == "__main__":
     unittest.main()
