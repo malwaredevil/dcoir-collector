@@ -93,6 +93,75 @@ The real-Git regression cases extend
 already executed by the full PR/push report-contract test step. The new
 reader is not wired to live routing or cleanup in this increment.
 
+### Production authorization proposal qualification (source-only increment)
+
+The separate `.github/scripts/validation/validate_chatgpt_exec_production_authority.py`
+interface deliberately supports only **offline-fixtures-v1**. It does not
+replace the legacy Exec authority or the fixed-sentinel canary. Neither its
+proposal nor its approval-binding receipt is an execution permit.
+
+`prepare_proposal(source_repo, data_repo, policy=..., dispatch=...)` requires
+independently trusted policy and dispatch identity and trusted immutable
+object acquisition. It binds the reviewed source commit and exact workflow
+blob/hash, numeric source/data repository and workflow identities, actor
+and first-attempt run, fixed request/report refs, distinct approval
+environments, independently attested protection digest and the complete
+credential-free fixture profile. The canonical policy digest is independently
+matched to the dispatch. Production and canary routes are distinct;
+`prod-` request identities are portable lowercase segments.
+
+The narrow new request schema requires canonical JSON and all explicit
+options; it accepts no self-approval flags, preview, arbitrary command,
+unknown fields, or implicit legacy defaults. Initial typed fixture operations
+are `sha256-input` (one bounded declared data input) and
+`direct-script-fixture` (one direct PowerShell script data leaf with exact
+trusted profile hash, bounded arguments and declared inputs). These are
+qualification-only representations, not an implementation of a sandbox or
+a general script capability. Neither fixture script nor input is executed.
+Inputs are direct request-scoped txt/json leaves, at most four, with exact
+declared SHA256. Request bytes are bounded at 8 KiB, each script/input
+at 16 KiB, arguments at eight portable printable strings, timeout at 120
+seconds and retention at three days. These limits are fixture decisions,
+not production compatibility claims. The entire small data snapshot is
+reconstructed as Git trees from its declared regular blob leaves; reject
+extra files, directory entries (including empty trees), aliases, wrong
+modes, corrupted or mismatched object bytes. Workflow object identity
+and ancestor trees are checked separately in the trusted source store.
+Data tree objects are bounded at 16 KiB before traversal; recursive source
+tree enumeration is bounded at 2 MiB.
+
+The versioned proposal digest binds canonical policy, dispatch, complete
+request bytes and parsed options, exact script/input blob and byte
+identities, and the stable claim reference. The latter is scoped to source
+repository ID and canonical request ID, not run or proposal digest. A
+matching reference name in another repository is not a distributed
+uniqueness guarantee; production must provision one fixed claim store and
+preserve claims across any migration.
+
+`verify_approval_evidence(..., expected_proposal_sha256=..., before=..., after=...)`
+reconstructs the proposal and checks two independently acquired compact
+observations of the exact route/request tip, policy/protection digests,
+active first-attempt run, actors and complete single protected review.
+The exact proposed approval comment is
+`approve-chatgpt-production sha256:<proposal digest> protection sha256:<protection digest>`.
+This is an offline format contract, not an active workflow instruction.
+The two compact observations must be identical and match the trusted
+policy, including reviewer and claim environment. The expected digest
+must come from independent trusted preparation, never from untrusted
+request bytes or a supplied approval string alone. No approval timestamp
+is inferred. A successful receipt is `approval_bound_offline` with
+`execution_authorized=false`; neither authenticity nor freshness of
+caller-supplied observations is established by this function.
+
+The caller still needs a qualified live policy resolver, authenticated
+approval/protection acquisition, atomic distributed claim creation and
+fresh job-bound admission, actual isolated capability execution, typed
+publisher and final readback. This increment has no CLI, network access,
+claim mutation, command invocation, credential access, workflow wiring,
+data repository provisioning or production routing change. Existing
+authority and canary paths remain untouched. Tests extend the already
+wired `.github/github_actions/tools/test_chatgpt_exec_authority.py` suite.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.

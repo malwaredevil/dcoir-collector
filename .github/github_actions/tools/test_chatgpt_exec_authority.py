@@ -18,7 +18,11 @@ REQUEST_PATH = f".github/chatgpt_staging/exec_requests/{REQUEST}.json"
 SCRIPT_PATH = ".github/chatgpt_staging/exec_scripts/approved.ps1"
 
 
-class AuthorityTests(unittest.TestCase):
+from production_authority_binding_cases import ProductionBindingCases
+from production_authority_adversarial_cases import ProductionAdversarialCases
+
+
+class AuthorityTests(ProductionBindingCases, ProductionAdversarialCases, unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="report-authority-")
         self.addCleanup(temp.cleanup)
