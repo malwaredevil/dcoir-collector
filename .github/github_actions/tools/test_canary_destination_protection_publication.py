@@ -198,12 +198,36 @@ class RulesetTimestampTests(unittest.TestCase):
         self.assertTrue(all(method == "GET" for method, _ in m.calls))
         m.hide_bypass = True
         require_destination_protection(fixtures.DATA_ID, m, digest)
-        # Equivalent instants are not interchangeable revision evidence.
-        m.rulesets[1]["updated_at"] = "2025-12-09T19:18:30.194Z"
-        self.assertNotEqual(destination_protection_digest(
+        # Equivalent API timestamp spellings must agree.
+        m.rulesets[1].update(created_at="2025-12-09T19:18:30.173Z",
+                             updated_at="2025-12-09T19:18:30.194000+00:00")
+        m.rulesets[2].update(created_at="2025-12-09T14:18:57.431000-05:00",
+                             updated_at="2025-12-10T00:48:57.4570+05:30")
+        self.assertEqual(destination_protection_digest(
             fixtures.DATA_ID, m, admin=False), digest)
-        with self.assertRaises(ContractError):
-            require_destination_protection(fixtures.DATA_ID, m, digest)
+        require_destination_protection(fixtures.DATA_ID, m, digest)
+        rows = copy.deepcopy(list(m.rulesets.values()))
+        for row in rows:
+            del row["source_type"]
+            row["rules"] = sorted(row["rules"], key=canonical)
+        rows[0].update(created_at="2025-12-09T19:18:30.173000Z",
+                       updated_at="2025-12-09T19:18:30.194000Z")
+        rows[1].update(created_at="2025-12-09T19:18:57.431000Z",
+                       updated_at="2025-12-09T19:18:57.457000Z")
+        payload = {"schema": "dcoir.canary_destination_protection.v2",
+                   "repository": m.repository["full_name"],
+                   "repository_id": fixtures.DATA_ID, "rulesets": rows}
+        self.assertEqual(hashlib.sha256(canonical(payload)).hexdigest(), digest)
+        # Genuine microsecond drift or precision loss must still be rejected.
+        for key, changed in (("created_at", "2025-12-09T19:18:30.173001Z"),
+                             ("updated_at", "2025-12-09T19:18:30.194001Z"),
+                             ("updated_at", "2025-12-09T19:18:30.19Z")):
+            previous = m.rulesets[1][key]
+            m.rulesets[1][key] = changed
+            with self.subTest(key=key, changed=changed), self.assertRaisesRegex(
+                    ContractError, "Destination protection differs"):
+                require_destination_protection(fixtures.DATA_ID, m, digest)
+            m.rulesets[1][key] = previous
 
     def test_ruleset_revision_order_uses_utc_instant(self):
         from resolve_chatgpt_exec_canary_policy import destination_protection_digest
