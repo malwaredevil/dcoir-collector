@@ -103,7 +103,7 @@ class WorkflowContractTests(unittest.TestCase):
             if name in WRITERS:
                 self.assertEqual(steps[pos], {
                     "name":"Mint scoped data token","id":"data_token",
-                    "uses":"actions/create-github-app-token@v3.3.0",
+                    "uses":"actions/create-github-app-token@v3.4.0",
                     "with":{"client-id":expr("vars.DCOIR_CANARY_APP_CLIENT_ID"),
                             "private-key":expr("secrets.DCOIR_CANARY_APP_PRIVATE_KEY"),
                             "owner":"malwaredevil","repositories":"dcoir-ops-data-canary",
@@ -167,6 +167,23 @@ class WorkflowContractTests(unittest.TestCase):
             change(changed)
             with self.assertRaises(AssertionError):
                 self.assert_contract(changed)
+
+    def test_unapproved_token_action_is_rejected_for_each_writer(self):
+        original = self.workflow()
+        self.assert_contract(original)
+        for job in WRITERS:
+            for action in (
+                "actions/create-github-app-token@v3.3.0",
+                "actions/create-github-app-token@v3",
+                "actions/create-github-app-token@v3.4.1",
+                "actions/create-github-app-token@main",
+                "untrusted/create-github-app-token@v3.4.0",
+            ):
+                with self.subTest(job=job, action=action):
+                    changed = copy.deepcopy(original)
+                    changed["jobs"][job]["steps"][2]["uses"] = action
+                    with self.assertRaises(AssertionError):
+                        self.assert_contract(changed)
 
     def test_duplicate_yaml_keys_fail_closed(self):
         with self.assertRaises(yaml.YAMLError):
