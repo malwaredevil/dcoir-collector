@@ -56,6 +56,43 @@ Separate execution identity from publication attempt:
 5. For a different run attempt or fresh execution, require a new explicit authorization with a fresh request identity, or a separately designed attempt-indexed history and supersession contract. The current transition validator rejects cross-attempt history and is not a generalized replay tool. The initial canary uses one request and one execution only. Never reuse an ID simply because retention removed its files.
 6. Keep required publication failure nonzero and explicit. Best-effort heartbeat failure may be an explicit non-success receipt but cannot release a claim, consume the request or constitute final completion. Use a recoverable final publication path after confirmed execution; no duplicate command run to recreate a missing report.
 
+### Terminal readback qualification (source-only increment)
+
+The pure Python interface in
+`.github/scripts/validation/validate_chatgpt_report_readback.py` adds a
+terminal-only qualification boundary for a prospective migrated Exec reader.
+It takes a caller-selected `ReportRoute` (repository ID, owner/repository and
+fixed report ref), the exact expected final publication commit and existing
+request/run/attempt/event binding, and a `ReportObservation` containing the
+independently observed repository/ref and tip before and after immutable
+object acquisition. The caller must acquire these observations using its
+trusted authenticated read-only lane, fetch the exact objects and bind the
+expected commit to independently approved publication evidence. Neither
+the report itself nor a self-declared marker establishes those expectations.
+
+The validator performs no network access, ref update, credential access,
+authorization or cleanup. It checks the complete final append with the
+existing candidate and transition validators, validates the canonical
+request subtree and all direct bounded regular report leaves, requires the
+four ordered phases and consistent final marker, and verifies unchanged
+request scope along the single-parent ancestry to the stable observed tip.
+Unrelated advances can be accepted; same-request changes, including
+change-and-restore, are rejected. The result is explicitly
+`publication_status=verified_against_observation` with the exact report
+blob identities and separate `execution_result`, exit code and artifact
+name. A verified failure is still a failure. Missing, malformed, unstable
+or mismatched evidence raises the existing `ContractError`; no fallback
+route or earlier harness-finished status counts as terminal publication.
+
+This contract does not authenticate the supplied observer or prove that
+its observation is fresh, and is not a production publisher or a replacement
+for independent live readback and authorization. The current PowerShell
+poller, source-main reports, existing workflows and canary remain unchanged.
+The real-Git regression cases extend
+`.github/github_actions/tools/test_chatgpt_report_transition.py`, which is
+already executed by the full PR/push report-contract test step. The new
+reader is not wired to live routing or cleanup in this increment.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.

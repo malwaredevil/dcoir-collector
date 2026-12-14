@@ -256,5 +256,208 @@ class TransitionTests(unittest.TestCase):
         self.assert_rejected(self.run_contract(self.base, candidate, mode="readback"))
 
 
+    def terminal(self, publication, *, before=None, after=None, binding=None,
+                 expected=None, observed=None):
+        """Call the prospective reader with independently supplied route evidence."""
+        sys.path.insert(0, str(VALIDATOR.parent))
+        from validate_chatgpt_report_readback import (
+            ReportRoute, ReportObservation, verify_terminal_readback,
+        )
+        route = ReportRoute(1234, "example/private-reports", TARGET)
+        return verify_terminal_readback(
+            self.repo, expected_route=route if expected is None else ReportRoute(*expected),
+            binding=dict(BINDING if binding is None else binding),
+            publication_sha=publication,
+            observation=ReportObservation(
+                route if observed is None else ReportRoute(*observed),
+                publication if before is None else before,
+                publication if after is None else after,
+            ),
+        )
+
+    def assert_terminal_rejected(self, publication, **kwargs):
+        sys.path.insert(0, str(VALIDATOR.parent))
+        from validate_chatgpt_report_candidate import ContractError
+        with self.assertRaises(ContractError):
+            self.terminal(publication, **kwargs)
+
+    def terminal_fixture(self, result="success", extra=None):
+        parent = self.base
+        snapshot = self.snapshot(1, result=result)
+        for count in range(1, 4):
+            if count > 1:
+                snapshot = self.append_phase(snapshot, count, result=result)
+            if extra:
+                snapshot.update(extra)
+            parent = self.commit(parent, snapshot)
+        final = self.append_phase(snapshot, 4, result=result)
+        if extra:
+            final.update(extra)
+        return parent, final, self.commit(parent, final)
+
+    def test_terminal_readback_distinguishes_execution_and_publication(self):
+        for result, code in (("success", "0"), ("failure", "7")):
+            with self.subTest(result=result):
+                _, _, publication = self.terminal_fixture(result)
+                receipt = self.terminal(publication)
+                self.assertEqual(receipt["publication_status"], "verified_against_observation")
+                self.assertEqual(receipt["execution_result"], result)
+                self.assertEqual(receipt["exit_code"], code)
+                self.assertEqual(receipt["publication_sha"], publication)
+                self.assertEqual(receipt["observed_tip_sha"], publication)
+                self.assertEqual(receipt["route"], {
+                    "repository_id": 1234, "repository": "example/private-reports",
+                    "ref": TARGET,
+                })
+                self.assertEqual(receipt["binding"], BINDING)
+                self.assertEqual(set(receipt["report_blobs"]), {
+                    "workflow_report.md", "progress_history.jsonl",
+                    "latest_progress_marker.json", "final_readback_marker.json",
+                })
+                for name, oid in receipt["report_blobs"].items():
+                    self.assertEqual(oid, self.git("rev-parse", publication + ":" + REPORT + "/" + name))
+
+    def test_terminal_readback_accepts_unrelated_advances_and_summary(self):
+        _, _, publication = self.terminal_fixture(extra={
+            REPORT + "/summary.md": b"approved bounded summary",
+        })
+        tip = self.commit(publication, {"other-report.md": b"unrelated"})
+        refs = self.git("for-each-ref", "--format=%(refname) %(objectname)")
+        index = self.git("write-tree")
+        receipt = self.terminal(publication, before=tip, after=tip)
+        self.assertEqual(receipt["observed_tip_sha"], tip)
+        self.assertIn("summary.md", receipt["report_blobs"])
+        self.assertEqual(self.git("for-each-ref", "--format=%(refname) %(objectname)"), refs)
+        self.assertEqual(self.git("write-tree"), index)
+
+    def test_terminal_readback_rejects_wrong_route_and_unstable_observation(self):
+        _, _, publication = self.terminal_fixture()
+        route = (1234, "example/private-reports", TARGET)
+        for wrong in (
+            (1235, route[1], route[2]), (route[0], "example/wrong", route[2]),
+            (route[0], route[1], "refs/heads/main"),
+            (True, route[1], route[2]), (0, route[1], route[2]),
+            (route[0], "example/../reports", route[2]),
+        ):
+            with self.subTest(observed=wrong):
+                self.assert_terminal_rejected(publication, observed=wrong)
+        for invalid in (
+            (True, route[1], TARGET), (0, route[1], TARGET),
+            (1234, "example/../reports", TARGET),
+            (1234, route[1], "refs/heads/main"),
+        ):
+            with self.subTest(invalid=invalid):
+                self.assert_terminal_rejected(publication, expected=invalid, observed=invalid)
+        tip = self.commit(publication, {"other-report.md": b"advance"})
+        self.assert_terminal_rejected(publication, before=publication, after=tip)
+        self.assert_terminal_rejected(publication, before=self.base, after=self.base)
+        self.assert_terminal_rejected(publication, before="f" * 40, after="f" * 40)
+        self.assert_terminal_rejected(publication[:12])
+
+    def test_terminal_readback_rejects_early_or_forged_final_marker(self):
+        parent, final, publication = self.terminal_fixture()
+        self.assert_terminal_rejected(parent)
+        final_path = REPORT + "/final_readback_marker.json"
+        incomplete = dict(final)
+        incomplete.pop(final_path)
+        self.assert_terminal_rejected(self.commit(parent, incomplete))
+        self.assert_terminal_rejected(self.commit(parent, {final_path: final[final_path]}))
+        # A complete-looking snapshot is not the final append transition.
+        self.assert_terminal_rejected(self.commit(self.base, final))
+
+    def test_terminal_readback_rejects_binding_and_content_mismatch(self):
+        parent, final, publication = self.terminal_fixture()
+        for key, value in (
+            ("request_id", "wrong-request"), ("github_run_id", "123457"),
+            ("github_run_attempt", "2"), ("github_sha", "b" * 40),
+            ("github_ref", "refs/heads/wrong"), ("github_run_id", True),
+        ):
+            with self.subTest(key=key, value=value):
+                self.assert_terminal_rejected(publication, binding={**BINDING, key: value})
+        self.assert_terminal_rejected(publication, binding={**BINDING, "extra": "value"})
+        self.assert_terminal_rejected(publication, binding={"request_id": REQUEST})
+        marker_path = REPORT + "/final_readback_marker.json"
+        marker = json.loads(final[marker_path])
+        for bad in (
+            json.dumps({**marker, "exit_code": "7"}).encode(),
+            json.dumps({**marker, "github_run_attempt": "2"}).encode(),
+            b'{"result":"success","result":"failure"}',
+            b"not-json",
+        ):
+            with self.subTest(marker=bad[:80]):
+                self.assert_terminal_rejected(self.commit(parent, {**final, marker_path: bad}))
+        history_path = REPORT + "/progress_history.jsonl"
+        rows = final[history_path].splitlines(keepends=True)
+        for bad in (
+            b"".join(rows + [rows[-1]]),
+            b"".join([rows[1], rows[0], *rows[2:]]),
+            final[history_path].replace(b'"message": ""', b'"message": "rewritten"', 1),
+        ):
+            with self.subTest(history=bad[:80]):
+                self.assertNotEqual(bad, final[history_path])
+                self.assert_terminal_rejected(self.commit(parent, {**final, history_path: bad}))
+        report_path = REPORT + "/workflow_report.md"
+        self.assert_terminal_rejected(self.commit(parent, {
+            **final, report_path: b"- result: success\n" + final[report_path],
+        }))
+
+    def test_terminal_readback_rejects_changed_scope_and_change_restore(self):
+        _, _, publication = self.terminal_fixture()
+        touched = self.commit(publication, {REPORT + "/summary.md": b"changed"})
+        restored = self.commit(touched, {REPORT + "/summary.md": None})
+        for tip in (touched, restored):
+            self.assert_terminal_rejected(publication, before=tip, after=tip)
+
+    def test_terminal_readback_rejects_mixed_or_noncanonical_scope(self):
+        parent, final, _ = self.terminal_fixture()
+        self.assert_terminal_rejected(self.commit(parent, {**final, "source.py": b"change"}))
+        # An unchanged invalid leaf may evade changed-path checks at final append.
+        _, _, nested = self.terminal_fixture(extra={REPORT + "/nested/summary.md": b"bad"})
+        self.assert_terminal_rejected(nested)
+        _, _, executable = self.terminal_fixture(extra={REPORT + "/payload.exe": b"bad"})
+        self.assert_terminal_rejected(executable)
+
+    def test_terminal_readback_rejects_preexisting_alias_and_corrupt_blob(self):
+        # The final append changes only required report leaves. Earlier
+        # summary aliases must still be rejected, even on an index-only tree.
+        self.git("config", "core.ignorecase", "false")
+        _, _, publication = self.terminal_fixture(extra={
+            REPORT + "/Summary.md": b"upper",
+            REPORT + "/summary.md": b"lower",
+        })
+        tree = self.git("ls-tree", "-r", "--name-only", publication)
+        self.assertIn(REPORT + "/Summary.md", tree.splitlines())
+        self.assertIn(REPORT + "/summary.md", tree.splitlines())
+        self.assert_terminal_rejected(publication)
+
+        # A corrupt loose object in the disposable fixture must not return
+        # a receipt for bytes that do not hash to its tree's blob identity.
+        import zlib
+        path = REPORT + "/summary.md"
+        _, _, publication = self.terminal_fixture(extra={path: b"original"})
+        oid = self.git("rev-parse", publication + ":" + path)
+        object_file = self.repo / ".git" / "objects" / oid[:2] / oid[2:]
+        self.assertTrue(object_file.is_file())
+        object_file.chmod(0o600)
+        object_file.write_bytes(zlib.compress(b"blob 8\x00tampered"))
+        self.assert_terminal_rejected(publication)
+
+    def test_terminal_readback_rejects_unrelated_equal_tree_and_nonregular_leaf(self):
+        parent, final, publication = self.terminal_fixture()
+        tree = self.git("rev-parse", publication + "^{tree}")
+        sibling = self.git("commit-tree", tree, "-p", parent, "-m", "unapproved sibling")
+        self.assertNotEqual(sibling, publication)
+        self.assert_terminal_rejected(publication, before=sibling, after=sibling)
+        # A pre-existing executable summary is not a regular data leaf.
+        path = REPORT + "/summary.md"
+        parent, final, _ = self.terminal_fixture(extra={path: b"summary"})
+        self.git("read-tree", parent)
+        oid = self.git("rev-parse", parent + ":" + path)
+        self.git("update-index", "--cacheinfo", "100755," + oid + "," + path)
+        unsafe_parent = self.git("commit-tree", self.git("write-tree"), "-p", parent,
+                                 "-m", "unsafe existing leaf")
+        final.pop(path)
+        self.assert_terminal_rejected(self.commit(unsafe_parent, final))
+
 if __name__ == "__main__":
     unittest.main()
