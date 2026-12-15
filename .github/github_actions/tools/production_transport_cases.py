@@ -1,7 +1,6 @@
 """Offline HTTPS transport regression mixin; no real sockets or credentials."""
 from __future__ import annotations
 
-import http.client
 import io
 import os
 import ssl
@@ -62,8 +61,12 @@ class FixtureConnection:
         raw = self.responder(self.request_args)
         if isinstance(raw, Exception):
             raise raw
-        self.response = http.client.HTTPResponse(FixtureSocket(raw), method="GET")
-        self.response.begin()
+        self.response = self.response_class(FixtureSocket(raw), method="GET")
+        try:
+            self.response.begin()
+        except Exception:
+            self.response.close()
+            raise
         return self.response
 
     def close(self):
@@ -188,6 +191,31 @@ class ProductionTransportCases:
                 source("GET", path)
             self.assertEqual(len(connections), 1)
             self.assertTrue(connections[0].closed)
+
+    def test_transport_requires_crlf_for_status_and_header_lines(self):
+        f = self.policy_evidence_fixture()
+        source, _, _ = self.production_readers(f)
+        path = f["run_path"]
+        valid = b"HTTP/1.1 100 Continue\r\n\r\n" + wire(b"{\n}")
+        bad = (
+            wire().replace(b"\r\n", b"\n"),
+            wire().replace(b"200 OK\r\n", b"200 OK\n"),
+            wire().replace(b"application/json; charset=utf-8\r\n",
+                           b"application/json; charset=utf-8\n"),
+            wire().replace(b"\r\n\r\n", b"\r\n\n"),
+            wire().replace(b"200 OK\r\n", b"200 \rOK\r\n"),
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n",
+            b"HTTP/1.1 100 Continue\r\nX-Test: ok\n\r\n" + wire(),
+        )
+        connections, mocked = self.transport_connections(lambda _: valid)
+        with mocked:
+            self.assertEqual(source("GET", path).body, b"{\n}")
+        self.assertTrue(connections[0].closed and connections[0].response.isclosed())
+        for raw in bad:
+            connections, mocked = self.transport_connections(lambda _: raw)
+            with self.subTest(raw=raw), mocked, self.assertRaises(ContractError):
+                source("GET", path)
+            self.assertTrue(connections[0].closed and connections[0].response.isclosed())
 
     def test_transport_timeout_and_sensitive_error_do_not_retry_or_echo(self):
         f = self.policy_evidence_fixture()

@@ -21,6 +21,33 @@ TIMEOUT_SECONDS = 15
 MAX_CHUNKS = 4096
 
 
+class _HeaderLines:
+    def __init__(self, stream):
+        self.stream = stream
+
+    def readline(self, limit):
+        line = self.stream.readline(limit)
+        require(line.endswith(b"\r\n") and b"\r" not in line[:-2],
+                "Malformed HTTPS response line framing")
+        return line
+
+    def close(self):
+        self.stream.close()
+
+
+class _FramedHTTPResponse(http.client.HTTPResponse):
+    def begin(self):
+        if self.headers is not None:
+            return
+        stream = self.fp
+        self.fp = _HeaderLines(stream)
+        try:
+            super().begin()
+        finally:
+            if self.fp is not None:
+                self.fp = stream
+
+
 def endpoint_sets(pins: dict, ruleset_ids: tuple[int, int]) -> tuple[frozenset, ...]:
     """Freeze exact role-specific paths, including independently pinned rule IDs."""
     pins, policy, dispatch = freeze_pins(pins)
@@ -72,7 +99,7 @@ def read_chunks(response: http.client.HTTPResponse) -> bytes:
 
 def read_complete(response: http.client.HTTPResponse) -> ReadResponse:
     """Return original bounded JSON bytes only after complete response checks."""
-    require(type(response) is http.client.HTTPResponse
+    require(type(response) is _FramedHTTPResponse
             and response.version == 11 and type(response.status) is int
             and response.status == 200 and not response.msg.defects,
             "Unexpected HTTPS response or status")
@@ -134,6 +161,7 @@ def _reader(allowed: frozenset, token: str):
             connection = http.client.HTTPSConnection(
                 "api.github.com", timeout=TIMEOUT_SECONDS, context=context)
             try:
+                connection.response_class = _FramedHTTPResponse
                 connection.set_debuglevel(0)
                 connection.request("GET", path, body=None, headers={
                     "Authorization": "Bearer " + token,

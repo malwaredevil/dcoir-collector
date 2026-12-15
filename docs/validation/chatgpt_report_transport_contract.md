@@ -251,7 +251,8 @@ connection reuse. Runtime trust roots, networking and credential scope
 still require separate live qualification. The timeout is not a total
 wall-clock or DNS resolution bound.
 
-The response reader requires HTTP/1.1 status 200, strict supported JSON
+The response reader requires CRLF-terminated status and header lines,
+HTTP/1.1 status 200, strict supported JSON
 media type and unambiguous content length or chunked transfer encoding.
 It rejects duplicate framing headers, folded/malformed headers, nonidentity
 content encoding, Link, Location, Content-Range and Trailer headers,
