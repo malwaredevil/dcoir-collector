@@ -225,6 +225,61 @@ network transport, workflow, canary scope, credential or protection changes.
 Regression cases use synthetic GET responses and the existing real-Git
 fixture suite, without changing its CI entry point.
 
+### Production read-only HTTPS transport (source-only increment)
+
+`chatgpt_exec_production_rest.create_production_readers` constructs the
+three GET callables consumed by the landed evidence acquisition adapter.
+It makes no request at construction. The independently supplied trusted
+pins and two pinned ruleset IDs define immutable exact endpoint sets.
+The source role can read only the identified run, approvals, workflow,
+immutable workflow metadata, protected main and two named environments;
+the data role only the pinned repository and frozen request ref; the
+administrative role only that repository, report branch, ruleset inventory
+and two preselected ruleset details. Response-selected new rule IDs,
+alternate routes, absolute URLs, query variations, traversal, request
+bodies and every non-GET method fail before a connection is opened.
+
+The constructor requires three distinct caller-supplied scoped credential
+strings. This local restriction does not establish their actual server-side
+privileges. No credential lookup, minting, logging, or environment-based
+credential selection is implemented. Each request uses a fresh direct
+HTTPS connection to api.github.com, verified certificates and hostname
+with the runtime trust store, minimum TLS 1.2, and a 15-second per-operation
+socket timeout. The TLS context deliberately does not enable the ambient
+SSLKEYLOGFILE option. No proxy selection, redirects, automatic retries or
+connection reuse. Runtime trust roots, networking and credential scope
+still require separate live qualification. The timeout is not a total
+wall-clock or DNS resolution bound.
+
+The response reader requires CRLF-terminated status and header lines,
+HTTP/1.1 status 200, strict supported JSON
+media type and unambiguous content length or chunked transfer encoding.
+It rejects duplicate framing headers, folded/malformed headers, nonidentity
+content encoding, Link, Location, Content-Range and Trailer headers,
+oversized or incomplete bodies, malformed chunks, extensions/trailers,
+duplicate JSON keys, malformed bounded structures and truncation flags.
+Body size is at most 64 KiB, at most 4096 nonempty chunks; parsed header
+name/value size is capped at 32 KiB after standard-library header parsing
+(which has its own bounds). It returns the original complete framed JSON
+bytes as `ReadResponse(200, body, True)`. The single-response framing and
+local parsing checks are not a complete raw HTTP grammar or proof that
+GitHub supplied every necessary record; reject pagination in this first
+lane rather than aggregate pages. Errors are normalized without echoing
+sensitive response content or retrying. Connections and responses are
+closed on success and failure.
+
+Offline tests replace the HTTPS connection with synthetic raw HTTP
+response fixtures, including end-to-end proposal/approval binding, role
+and path substitution, ruleset ID injection, immutable pin snapshots,
+TLS context/credential routing checks, redirects, timeouts, framing and
+size bounds. No real production request or actual credential is used.
+The existing canary REST transport and mutation endpoints, offline
+authorization/evidence interfaces, workflows and protection configuration
+remain unchanged. A future separately approved live read-only qualification
+must establish actual authentication, completeness, privilege separation,
+pin provenance and response compatibility. This source-only increment
+does not authorize execution or establish continuous freshness.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
