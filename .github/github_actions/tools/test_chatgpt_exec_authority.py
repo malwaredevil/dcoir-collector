@@ -22,7 +22,10 @@ from production_authority_binding_cases import ProductionBindingCases
 from production_authority_adversarial_cases import ProductionAdversarialCases
 
 
-class AuthorityTests(ProductionBindingCases, ProductionAdversarialCases, unittest.TestCase):
+from production_policy_evidence_cases import ProductionPolicyEvidenceCases
+
+
+class AuthorityTests(ProductionBindingCases, ProductionAdversarialCases, ProductionPolicyEvidenceCases, unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="report-authority-")
         self.addCleanup(temp.cleanup)

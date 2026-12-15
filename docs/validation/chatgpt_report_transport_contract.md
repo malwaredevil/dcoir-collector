@@ -162,6 +162,69 @@ data repository provisioning or production routing change. Existing
 authority and canary paths remain untouched. Tests extend the already
 wired `.github/github_actions/tools/test_chatgpt_exec_authority.py` suite.
 
+### Production policy and approval evidence acquisition (offline increment)
+
+`resolve_chatgpt_exec_production_policy.acquire_production_evidence` consumes
+separately trusted pins, not request-selected policy or routing. The pins
+contain the complete expected production policy, independently bound dispatch
+fields (excluding the derived policy digest), distinct protected environment
+names, explicit reviewer self-review setting and the separately pinned canary
+repository ID. The expected production protection digest must already come
+from an independently trusted administrative attestation; a matching API
+response alone must never establish this pin. The adapter returns the exact
+policy and dispatch schema consumed by the landed proposal validator.
+
+Three injected response readers (source, data and separate administrative
+view) receive only internally constructed GET paths and no request bodies.
+Each must return a typed `ReadResponse(status, body, complete)` with explicit
+successful complete bounded JSON bytes (64 KiB maximum before parsing, then
+the existing structural bounds). Redirects, missing/partial/oversized
+responses, duplicate keys, malformed types and ambiguous inventory fail
+closed. The complete flag is a contract with a future qualified transport,
+not proof that pagination, identity, authentication or freshness were
+independently verified. There is deliberately no HTTP implementation or
+credential acquisition in this increment.
+
+Each of two observations checks the pinned first-attempt active run and
+human actors, source/workflow identity and immutable file blob, protected
+main, both named environments with the expected reviewer and explicit
+no-admin-bypass policy, and private nonfork active data repository and exact
+frozen request tip. This narrow fixture lane requires the observed main
+tip to equal the pinned source commit; it does not yet support ancestry-
+aware qualification after source main advances. Local immutable object
+validation still verifies workflow and request bytes, not just API metadata.
+
+The separately supplied administrative view must expose the exact two
+active repository-owned report-branch and claim-tag rulesets, explicit
+empty bypass lists, exact ref coverage and required rule types. Unknown,
+inherited, incomplete or additional rulesets are rejected in this narrow
+fixture lane. The canonical versioned protection digest includes both
+complete bounded environment records and the normalized destination
+projection, including ruleset IDs and full-precision UTC revision times.
+An unrelated report tip advance is allowed and is not included in that
+digest. This fixture projection is not a claim that all live GitHub
+response shapes or privilege boundaries have been qualified.
+
+Preparation requires an empty complete approval history; later acquisition
+requires a separately supplied expected proposal digest and one matching
+protected review. Both compact observations must match; active run reads
+bracket the entire evidence-read interval. This is not an atomic snapshot,
+does not detect every change-and-restore or change after the final read,
+and cannot authenticate a reader. For approval, pass the returned policy,
+dispatch and before/after observations to the existing
+`verify_approval_evidence` with the independently prepared expected digest,
+which requalifies exact immutable request, script and input bytes. Neither
+the acquisition result nor the subsequent offline binding receipt is an
+execution permit; both explicitly deny execution authorization.
+
+Actual production policy/route pin provisioning, runner/workflow context
+attestation, authenticated complete response acquisition, live administrative
+and least-privilege separation, atomic claim/admission and execution
+isolation are still separate qualification gates. No live claim, execution,
+network transport, workflow, canary scope, credential or protection changes.
+Regression cases use synthetic GET responses and the existing real-Git
+fixture suite, without changing its CI entry point.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
