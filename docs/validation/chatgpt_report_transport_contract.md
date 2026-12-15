@@ -280,6 +280,58 @@ must establish actual authentication, completeness, privilege separation,
 pin provenance and response compatibility. This source-only increment
 does not authorize execution or establish continuous freshness.
 
+### Production single-consumption claim transition (offline simulation)
+
+The separate claim module recomputes the immutable proposal and independently
+supplied protected approval binding using the existing fixture-only authority
+validator. The fixed route is independently pinned by repository name and
+numeric identity. The claim reference is derived by that validator from the
+source repository identity and case-folded request ID, not from the run,
+attempt, or approval digest. New approvals and runs cannot consume the same
+key twice in one store.
+
+The canonical record wraps the exact approval binding, identifies the pinned
+destination, and explicitly denies execution authorization. Derive the
+regular claim.json blob, single-entry root tree, and root commit identities
+from exact bytes using Git's object hash convention. Commit author/committer
+metadata and timestamp are fixed synthetic fixture values, not evidence of
+a real approval or creation time. No Git objects or refs are written.
+
+The in-process simulated store is fixed-route, thread-safe, and has no
+network client, credentials, deletion, reset, or persistence. It uses
+a lock for atomic create-if-absent, and stores immutable field tuples;
+each read reconstructs a separate record to prevent readback/expectation
+aliasing. Its scope is one store instance only. It is not proof of actual
+distributed atomicity, durability, GitHub enforcement, or global uniqueness.
+
+The transition verifies fresh caller-supplied fixture observation pairs
+before checking absence, again immediately before the single atomic create,
+and again after exact acknowledgement and separate object readback. Each
+verification recomputes the immutable proposal and compares the entire
+approval binding. Wrong route, missing/changed evidence, inactive or rerun
+context, existing claims, race losses, malformed or uncertain acknowledgements,
+mismatched readback, and post-create evidence drift fail closed. After an
+ambiguous attempted create or failed post-create qualification, preserve
+any record and quarantine the key in this store; an uncertain missing record
+is not absence. No automatic retry or rollback. The successful receipt
+result is claimed_offline_simulation with execution_authorized=false.
+The separate readback is a distinct simulated store operation, not
+independent live server authentication. Observation comparisons are not
+continuous freshness, a transactional snapshot across the evidence and
+claim systems, or proof against all intervening changes.
+
+Offline tests include exact Git object identity comparison, no Git mutation,
+new run/attempt replay, pinned-route substitutions, concurrent attempts
+with one winner, unknown outcomes with and without a stored record, readback
+mismatch and alias corruption, detached input pins, cancellation and otherwise
+valid-but-different evidence before/after creation. Fixed canary behavior
+and existing HTTPS readers remain unchanged. Actual production claim store
+provisioning, immutable claim preservation across migrations, server-side
+fresh-create protection, independently authenticated live readback and
+permission separation, job-bound admission, isolated execution and typed
+publication require separate approval and qualification. Do not use a
+simulation receipt to invoke execution, publish, or clean up a live request.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
