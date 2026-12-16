@@ -101,6 +101,7 @@ class SimulatedClaimStore:
         self._uncertain: set[str] = set()
         self._qualified: set[str] = set()
         self._admitted: dict[str, str] = {}
+        self._qualified_admissions: set[str] = set()
         self._lock = Lock()
 
     @property
@@ -164,6 +165,27 @@ class SimulatedClaimStore:
             require(exact_tuple((obj.repository, obj.repository_id), self.route)
                     and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
                     "Admission readback claim mismatch")
+            return ("admitted_offline", obj.ref, obj.commit_sha, self._admitted[obj.ref])
+
+    def _mark_admission_qualified(self, obj: ClaimObject, job_digest: str) -> None:
+        """Only a completed admission acknowledgement/readback releases report fixtures."""
+        with self._lock:
+            require(obj.ref not in self._uncertain and obj.ref in self._qualified
+                    and obj.ref not in self._qualified_admissions
+                    and self._admitted.get(obj.ref) == job_digest
+                    and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
+                    "Simulated admission qualification state mismatch")
+            self._qualified_admissions.add(obj.ref)
+
+    def read_qualified_admission(self, obj: ClaimObject) -> tuple | None:
+        """Report-side readback excludes visible but unqualified admissions."""
+        with self._lock:
+            if obj.ref in self._uncertain or obj.ref not in self._qualified_admissions:
+                return None
+            require(obj.ref in self._qualified
+                    and exact_tuple((obj.repository, obj.repository_id), self.route)
+                    and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
+                    "Qualified admission claim mismatch")
             return ("admitted_offline", obj.ref, obj.commit_sha, self._admitted[obj.ref])
 
     def _quarantine(self, ref: str) -> None:

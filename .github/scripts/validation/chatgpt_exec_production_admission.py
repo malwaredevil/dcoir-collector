@@ -105,6 +105,7 @@ def simulate_admission_once(source_repo: Path, data_repo: Path, *,
                 and exact_tuple(store._read_admission(ClaimObject(*claim_fields(obj))), expected_ack)
                 and exact_tuple(store.route, route),
                 "Missing or mismatched admission acknowledgement/readback")
+        store._mark_admission_qualified(ClaimObject(*claim_fields(obj)), job_digest)
     except Exception:
         store._quarantine(obj.ref)
         raise ContractError("Unqualified offline admission outcome; reconcile without retry") from None

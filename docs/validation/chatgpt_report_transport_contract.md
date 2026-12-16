@@ -386,6 +386,55 @@ Real distributed claim enforcement, migration preservation, protected
 job identity, isolation and typed publication require separately approved
 qualification. Never use either simulation receipt to grant live execution.
 
+### Production four-phase report contract (offline simulation)
+
+`chatgpt_exec_production_publication.py` is a separate fixture-only
+publication and consumer-readback contract. It recomputes the immutable
+proposal and supplied protected approval binding, derives the exact pinned
+synthetic job and claim object, compares the full admission receipt, and
+requires a separate read of the completed admission qualification from the
+claim store. Merely visible, unqualified or quarantined admission state is
+not report authority. Qualification is recorded only after the admission
+acknowledgement and separate readback succeeded.
+
+The simulated writer pins the production data repository ID/name and fixed
+report ref. It appends exactly one of the four existing ordered phase names
+to a request-scoped immutable history. Early phases have no terminal
+outcome. Harness-finished and final-readback-commit require the same bounded
+integer exit code, derived result, and optional artifact SHA-256. A typed,
+canonical fixture bundle contains direct history, latest marker, report and
+only at the fourth phase a final marker. Each entry binds request, source,
+run/attempt, approval, claim and admission identities and has independently
+recomputed history, bundle and synthetic ref-chain SHA-256 identities.
+No free-form output, arbitrary paths or executable payloads are accepted.
+The generated fixture bytes intentionally do not claim legacy PowerShell
+wire-format compatibility or production output sanitization qualification.
+
+The append-only lock-based store permits simulated unrelated ref advancement
+inside a bounded 128-advance ancestor window. It refuses same-scope changes,
+unqualified prior phases, old/unproven ancestry, duplicate phase attempts
+and uncertain acknowledgement or inconsistent readback. The independent
+readback checks the complete scope and ordered parent/commit membership in
+the separately observed synthetic ref chain. Ambiguity quarantines the
+request scope, preserves any visible bytes and never automatically retries
+or reexecutes. Concurrent changes between separate evidence reads may
+fail closed. The separate consumer requires all four qualified phases and
+an exact expected final receipt; a harness result (even success) is not
+publication completion. A verified failure outcome remains failure.
+Receipts deny live execution, real publication and cleanup authorization.
+Existing RequirePush behavior and fixed-sentinel canary remain untouched;
+the simulation throws explicit failure on uncertain or invalid publication.
+
+The store is in-process only and the unrelated-advance operation is a
+synthetic separate namespace, not a second live publisher. Synthetic
+SHA-256 identities are not Git object IDs. This does not establish actual
+GitHub concurrency, server-side atomicity, protected refs, authentication,
+distributed durability, provenance or credential separation. Live
+publication/consumer compatibility, explicit RequirePush failure handling
+at integration, bounded output sanitization, recovery/reconciliation and
+request cleanup require separately approved qualification. No production
+routing, workflow, permission/protection, token or execution changes.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
