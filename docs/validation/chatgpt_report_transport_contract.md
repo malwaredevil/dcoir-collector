@@ -438,6 +438,47 @@ at integration, bounded output sanitization, recovery/reconciliation and
 request cleanup require separately approved qualification. No production
 routing, workflow, permission/protection, token or execution changes.
 
+### Offline legacy wire and consumer compatibility bridge
+
+`chatgpt_exec_production_compatibility.py` combines the separately qualified
+production publication fixture with the existing real-Git transition and
+terminal-readback validators. It requires four independently supplied legacy
+phase commit SHAs, a stable independently supplied repository/ref observation,
+and the exact simulated phase-four receipt. It reconstructs the approved
+fixture binding and derives the legacy request, run/attempt, source SHA/ref,
+workflow and report route. Each local Git phase must be the exact ordered
+one-record append; between them only bounded, unchanged-scope ancestry is
+accepted, including unrelated advances with no same-scope ABA change.
+The final reader revalidates the final marker, complete history, exact regular
+report blobs and stable final ref observation. The bridge checks actual legacy
+polling pointers, run URL and polling metadata at every phase, rejects line
+separators with different Python/PowerShell interpretations, and requires the
+v2 final marker bounded artifact policy and timestamp not preceding the
+final phase. The fixture accepts only four typed direct leaves; arbitrary
+summary or artifact-readback trees are out of scope.
+
+The synthetic publisher must independently verify its complete final
+publication at consumption. The legacy outcome, canonical exit code and
+independently pinned artifact name must match that qualification, and
+independently supplied bounded fixture artifact bytes must match its SHA-256
+(or both name and bytes must be absent). The bridge models RequirePush as
+satisfied only after both readbacks; an early terminal harness result, stale
+or contradictory evidence or uncertain publication raises a contract error.
+Verified harness failure remains workflow failure even when publication is
+verified. Every receipt explicitly denies execution, real publication and
+request cleanup authorization.
+
+Tests call the existing Python progress writer in temporary fixture directories
+and construct the final PowerShell marker/layout as data without invoking the
+finalizer or cleanup. Local Git fixture objects are not remote observations.
+The existing poller still accepts a terminal result without requiring final
+readback, and is intentionally unchanged. The bridge does not prove actual
+PowerShell finalizer invocation, live GitHub server-side provenance,
+artifact access/sanitization, freshness beyond supplied observations,
+distributed durability, production routing, real RequirePush integration or
+cleanup. Never use a fixture receipt in production. Those changes and their
+live qualification require separate operator approval.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
