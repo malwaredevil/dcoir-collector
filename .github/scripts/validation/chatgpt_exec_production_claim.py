@@ -99,6 +99,8 @@ class SimulatedClaimStore:
         self._route = (repository, repository_id)
         self._records: dict[str, tuple] = {}
         self._uncertain: set[str] = set()
+        self._qualified: set[str] = set()
+        self._admitted: dict[str, str] = {}
         self._lock = Lock()
 
     @property
@@ -131,6 +133,38 @@ class SimulatedClaimStore:
                 raise ClaimConflict("Claim already consumed or outcome unknown")
             self._records[obj.ref] = claim_fields(obj)
             return obj.acknowledgement()
+
+    def _mark_qualified(self, obj: ClaimObject) -> None:
+        """Record successful claim qualification only after separate readback."""
+        with self._lock:
+            require(obj.ref not in self._uncertain
+                    and obj.ref not in self._qualified
+                    and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
+                    "Simulated claim qualification state mismatch")
+            self._qualified.add(obj.ref)
+
+    def _consume_admission(self, obj: ClaimObject, job_digest: str) -> tuple:
+        """Consume one admission against a qualified, non-quarantined claim."""
+        with self._lock:
+            if (obj.ref in self._uncertain or obj.ref not in self._qualified
+                    or obj.ref in self._admitted):
+                raise ClaimConflict("Claim not eligible for a fresh offline admission")
+            require(exact_tuple((obj.repository, obj.repository_id), self.route)
+                    and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
+                    "Admission claim state mismatch")
+            self._admitted[obj.ref] = job_digest
+            return ("admitted_offline", obj.ref, obj.commit_sha, job_digest)
+
+    def _read_admission(self, obj: ClaimObject) -> tuple | None:
+        """Separate fixture readback, requiring the exact qualified record."""
+        with self._lock:
+            if (obj.ref in self._uncertain or obj.ref not in self._qualified
+                    or obj.ref not in self._admitted):
+                return None
+            require(exact_tuple((obj.repository, obj.repository_id), self.route)
+                    and exact_tuple(self._records.get(obj.ref), claim_fields(obj)),
+                    "Admission readback claim mismatch")
+            return ("admitted_offline", obj.ref, obj.commit_sha, self._admitted[obj.ref])
 
     def _quarantine(self, ref: str) -> None:
         self._check_ref(ref)
@@ -190,12 +224,18 @@ def simulate_claim_once(source_repo: Path, data_repo: Path, *,
                 "Simulated claim readback mismatch")
         require(canonical(fresh_binding()) == canonical(binding)
                 and exact_tuple(store.route, route), "Claim evidence changed after create")
+        store._mark_qualified(ClaimObject(*claim_fields(obj)))
     except Exception:
         # Preserve a possibly consumed claim. Quarantine also prevents retry
         # in this fixture store if an attempted create left no visible record.
         store._quarantine(obj.ref)
         raise ContractError("Unqualified simulated claim outcome; reconcile without retry") from None
 
+    return claim_receipt(binding, obj)
+
+
+def claim_receipt(binding: dict, obj: ClaimObject) -> dict:
+    """Canonical offline receipt; reconstruction alone is not qualification."""
     return {
         "schema": RECEIPT_SCHEMA,
         "result": "claimed_offline_simulation",
