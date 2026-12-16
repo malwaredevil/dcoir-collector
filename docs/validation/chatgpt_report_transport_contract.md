@@ -410,17 +410,20 @@ No free-form output, arbitrary paths or executable payloads are accepted.
 The generated fixture bytes intentionally do not claim legacy PowerShell
 wire-format compatibility or production output sanitization qualification.
 
-The append-only lock-based store permits simulated unrelated ref advancement
-inside a bounded 128-advance ancestor window. It refuses same-scope changes,
-unqualified prior phases, old/unproven ancestry, duplicate phase attempts
-and uncertain acknowledgement or inconsistent readback. The independent
+The append-only lock-based store permits up to 128 simulated unrelated ref
+advances between scoped phases or after the latest phase, while retaining
+every scoped phase parent and commit in the bounded ancestry proof. It refuses
+same-scope changes, unqualified prior phases, old/unproven ancestry, duplicate
+phase attempts and uncertain acknowledgement or inconsistent readback. The independent
 readback checks the complete scope and ordered parent/commit membership in
 the separately observed synthetic ref chain. Ambiguity quarantines the
 request scope, preserves any visible bytes and never automatically retries
 or reexecutes. Concurrent changes between separate evidence reads may
-fail closed. The separate consumer requires all four qualified phases and
-an exact expected final receipt; a harness result (even success) is not
-publication completion. A verified failure outcome remains failure.
+fail closed. Phase publication returns a phase-verified receipt, including
+for phase four. The separate consumer requires all four qualified phases and
+the exact phase-four receipt before returning a final-verified receipt; a
+harness result (even success) is not publication completion. A verified
+failure outcome remains failure.
 Receipts deny live execution, real publication and cleanup authorization.
 Existing RequirePush behavior and fixed-sentinel canary remain untouched;
 the simulation throws explicit failure on uncertain or invalid publication.

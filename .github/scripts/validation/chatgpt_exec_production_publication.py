@@ -1,8 +1,4 @@
-"""Data-only four-phase report publication against a simulated append-only ref.
-
-No network, credential, command, Git object write, real publication, cleanup,
-or authority to execute. The only supported store is an in-process fixture.
-"""
+"""Fixture-only report simulation; no network, credentials, execution, Git writes or cleanup."""
 from __future__ import annotations
 
 import hashlib
@@ -82,8 +78,7 @@ def receipt_for(entry: tuple, rows: tuple) -> dict:
         "binding_sha256": digest(row["binding"]), "parent_sha256": parent,
         "commit_sha256": commit, "bundle_sha256": hash_bytes(bundle),
         "history_sha256": hash_bytes(b"\n".join(rows) + b"\n"),
-        "publication_status": ("final_verified_offline" if row["phase"] == PHASES[-1]
-                               else "phase_verified_offline"),
+        "publication_status": "phase_verified_offline",
         "execution_authorized": False, "live_publication_verified": False,
         "request_cleanup_authorized": False,
     }
@@ -120,10 +115,19 @@ class SimulatedReportStore:
                 raise PublicationConflict("Unknown report outcome; reconcile without retry")
             return self._tips[-1], self._entries.get(scope, ()), self._qualified.get(scope, 0)
 
-    def read_ancestry(self) -> tuple:
+    def read_ancestry(self, scope: str) -> tuple:
         """Independent bounded observation of the append-only simulated ref."""
         with self._lock:
-            return tuple(self._tips[-MAX_ADVANCES-1:])
+            entries = self._entries.get(scope, ())
+            if not entries:
+                return tuple(self._tips[-MAX_ADVANCES-1:])
+            try:
+                start = self._tips.index(entries[0][0])
+            except ValueError:
+                return ()
+            if len(self._tips) - start > (MAX_ADVANCES+1)*(len(PHASES)+1):
+                return ()
+            return tuple(self._tips[start:])
 
     def _append(self, scope: str, observed_tip: str, prior: tuple, record: bytes,
                 bundle: bytes) -> tuple:
@@ -218,9 +222,9 @@ def validate_readback(observation, binding: dict, scope: str) -> tuple:
     return tip, entries, qualified, records
 
 
-def check_lineage(store: SimulatedReportStore, tip: str, entries: tuple) -> None:
-    chain = store.read_ancestry()
-    require(type(chain) is tuple and 0 < len(chain) <= MAX_ADVANCES+1
+def check_lineage(store: SimulatedReportStore, scope: str, tip: str, entries: tuple) -> None:
+    chain = store.read_ancestry(scope)
+    require(type(chain) is tuple and 0 < len(chain) <= (MAX_ADVANCES+1)*(len(entries)+1)
             and all(is_digest(item) for item in chain)
             and len(set(chain)) == len(chain) and chain[-1] == tip,
             "Missing or inconsistent simulated ref ancestry")
@@ -228,9 +232,12 @@ def check_lineage(store: SimulatedReportStore, tip: str, entries: tuple) -> None
     for parent, commit, _, _ in entries:
         require(parent in chain, "Scope parent outside observed ancestry")
         index = chain.index(parent)
-        require(index > last and index+1 < len(chain) and chain[index+1] == commit,
+        require(index > last and index-last-1 <= MAX_ADVANCES
+                and index+1 < len(chain) and chain[index+1] == commit,
                 "Report entry absent from ordered ref ancestry")
         last = index
+    require(len(chain)-1-(last+1 if entries else 0) <= MAX_ADVANCES,
+            "Report tip outside bounded ref ancestry")
 
 
 def publish_phase(source_repo: Path, data_repo: Path, *, phase, exit_code, artifact_sha256,
@@ -239,7 +246,7 @@ def publish_phase(source_repo: Path, data_repo: Path, *, phase, exit_code, artif
     binding, scope = qualify_binding(source_repo, data_repo, **inputs)
     store = inputs["report_store"]
     observed, entries, qualified, records = validate_readback(store.read(scope), binding, scope)
-    check_lineage(store, observed, entries)
+    check_lineage(store, scope, observed, entries)
     require(type(phase) is str and qualified == len(entries) and qualified < len(PHASES)
             and phase == PHASES[qualified],
             "Required previous phase is absent, unqualified or already consumed")
@@ -259,7 +266,7 @@ def publish_phase(source_repo: Path, data_repo: Path, *, phase, exit_code, artif
         raise ContractError("Unknown offline publication outcome; reconcile without retry") from None
     try:
         tip, current, count, actual_records = validate_readback(store.read(scope), binding, scope)
-        check_lineage(store, tip, current)
+        check_lineage(store, scope, tip, current)
         require(count == qualified and current[:-1] == entries and len(current) == qualified+1
                 and exact_tuple(current[-1][2:], (record, bundle))
                 and exact_tuple(ack, ("appended_offline", scope, *current[-1][:2])),
@@ -279,8 +286,8 @@ def verify_final(source_repo: Path, data_repo: Path, *, expected_receipt, **inpu
     binding, scope = qualify_binding(source_repo, data_repo, **inputs)
     store = inputs["report_store"]
     tip, entries, qualified, records = validate_readback(store.read(scope), binding, scope)
-    check_lineage(store, tip, entries)
+    check_lineage(store, scope, tip, entries)
     require(qualified == len(entries) == len(PHASES), "Final report not qualified")
     receipt = receipt_for(entries[-1], records)
     require(canonical(receipt) == canonical(expected_receipt), "Final receipt mismatch")
-    return receipt
+    return {**receipt, "publication_status": "final_verified_offline"}

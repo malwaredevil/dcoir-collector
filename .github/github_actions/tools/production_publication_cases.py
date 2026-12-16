@@ -48,12 +48,14 @@ class ProductionPublicationCases:
             self.assertIs(receipt["execution_authorized"], False)
             self.assertIs(receipt["live_publication_verified"], False)
             self.assertIs(receipt["request_cleanup_authorized"], False)
-            self.assertEqual(receipt["publication_status"],
-                             "final_verified_offline" if i == 3 else "phase_verified_offline")
+            self.assertEqual(receipt["publication_status"], "phase_verified_offline")
             if i < 3:
                 with self.assertRaises(ContractError):
                     self.verify_publication(f, receipt)
-        self.assertEqual(self.verify_publication(f, receipts[-1]), receipts[-1])
+        verified = self.verify_publication(f, receipts[-1])
+        self.assertEqual(verified, {**receipts[-1], "publication_status": "final_verified_offline"})
+        with self.assertRaises(ContractError):
+            self.verify_publication(f, verified)
         self.assertEqual(len({r["history_sha256"] for r in receipts}), 4)
         self.assertEqual(len({r["commit_sha256"] for r in receipts}), 4)
         with self.assertRaises(ContractError):
@@ -145,6 +147,52 @@ class ProductionPublicationCases:
         with self.assertRaises(ContractError):
             self.publication_attempt(f, PHASES[0])
 
+    def test_production_publication_ancestry_128_unrelated_advances(self):
+        from chatgpt_exec_production_publication import MAX_ADVANCES, SimulatedReportStore
+        f = self.publication_fixture()
+        for phase in PHASES[:2]:
+            self.publication_attempt(f, phase)
+        self.publication_attempt(f, PHASES[2], 0)
+        original = SimulatedReportStore._append
+        def advance(store, *args):
+            for _ in range(MAX_ADVANCES):
+                store.advance_unrelated_fixture("b"*64)
+            return original(store, *args)
+        with patch.object(SimulatedReportStore, "_append", autospec=True, side_effect=advance):
+            final = self.publication_attempt(f, PHASES[3], 0)
+        self.assertEqual(self.verify_publication(f, final)["publication_status"],
+                         "final_verified_offline")
+        for _ in range(MAX_ADVANCES):
+            f[-1].advance_unrelated_fixture("c"*64)
+        self.assertEqual(self.verify_publication(f, final)["publication_status"],
+                         "final_verified_offline")
+        f[-1].advance_unrelated_fixture("c"*64)
+        with self.assertRaises(ContractError):
+            self.verify_publication(f, final)
+
+    def test_production_publication_ancestry_before_append_and_tampering(self):
+        from chatgpt_exec_production_publication import MAX_ADVANCES, SimulatedReportStore
+        f = self.publication_fixture()
+        self.publication_attempt(f, PHASES[0])
+        for _ in range(MAX_ADVANCES):
+            f[-1].advance_unrelated_fixture("b"*64)
+        original = SimulatedReportStore.read_ancestry
+        def disconnected(store, scope):
+            chain = original(store, scope)
+            return (chain[0], *chain[2:])
+        with patch.object(SimulatedReportStore, "read_ancestry", autospec=True,
+                          side_effect=disconnected):
+            with self.assertRaises(ContractError):
+                self.publication_attempt(f, PHASES[1])
+        self.publication_attempt(f, PHASES[1])
+        for _ in range(MAX_ADVANCES):
+            f[-1].advance_unrelated_fixture("c"*64)
+        self.publication_attempt(f, PHASES[2], 0)
+        for _ in range(MAX_ADVANCES+1):
+            f[-1].advance_unrelated_fixture("d"*64)
+        with self.assertRaises(ContractError):
+            self.publication_attempt(f, PHASES[3], 0)
+
     def test_production_publication_rejects_final_receipt_or_bundle_substitution(self):
         from chatgpt_exec_production_publication import SimulatedReportStore
         f = self.publication_fixture()
@@ -153,7 +201,8 @@ class ProductionPublicationCases:
         self.publication_attempt(f, PHASES[2], 0)
         final = self.publication_attempt(f, PHASES[3], 0)
         f[-1].advance_unrelated_fixture("c"*64)
-        self.assertEqual(self.verify_publication(f, final), final)
+        self.assertEqual(self.verify_publication(f, final),
+                         {**final, "publication_status": "final_verified_offline"})
         for key, value in (("commit_sha256", "0"*64), ("exit_code", True),
                            ("request_cleanup_authorized", True), ("bundle_sha256", "0"*64)):
             with self.subTest(key=key), self.assertRaises(ContractError):
