@@ -11,6 +11,7 @@ import tempfile
 from dataclasses import replace
 from unittest.mock import patch
 
+from production_finalizer_cases import fixture_environment, run_real_finalizer
 from validate_chatgpt_exec_github_claim import ContractError
 from validate_chatgpt_report_readback import ReportObservation, ReportRoute
 from validate_chatgpt_report_transition import FINAL, HISTORY, MARKER, PHASES, REPORT
@@ -32,7 +33,7 @@ class ProductionCompatibilityCases:
                 self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
         return self.git("commit-tree", self.git("write-tree"), "-p", parent, "-m", "fixture report")
 
-    def wire_fixture(self, code=0, artifact=ARTIFACT, count=4, legacy_code=None):
+    def wire_fixture(self, code=0, artifact=ARTIFACT, count=4, legacy_code=None, *, real_finalizer=False):
         f = self.publication_fixture()
         args = self.report_args(f)
         dispatch, policy = args["dispatch"], args["policy"]
@@ -41,12 +42,13 @@ class ProductionCompatibilityCases:
                        github_run_attempt=str(dispatch["run_attempt"]),
                        github_sha=dispatch["source_sha"], github_ref=dispatch["source_ref"])
         path = f".github/chatgpt_staging/status_reports/chatgpt-exec/{request}"
+        request_path = f".github/chatgpt_staging/exec_requests/{request}.json"
         working = Path(tempfile.mkdtemp(prefix="wire-", dir=self.root))
         directory = working / path
         route = ReportRoute(policy["data_repository_id"], policy["data_repository"], policy["report_ref"])
         name = NAME if artifact is not None else ""
         artifact_digest = hashlib.sha256(artifact).hexdigest() if artifact is not None else None
-        env = os.environ.copy()
+        env = fixture_environment(working) if real_finalizer else os.environ.copy()
         env.update({k.upper(): v for k, v in binding.items() if k != "request_id"})
         env["GITHUB_REPOSITORY"] = policy["source_repository"]
         commits = []
@@ -59,12 +61,15 @@ class ProductionCompatibilityCases:
                                                None if i < 2 else artifact_digest)
             params = [sys.executable, str(WRITER), "--workflow", "chatgpt-exec",
                       "--request-id", request, "--request-path",
-                      f".github/chatgpt_staging/exec_requests/{request}.json",
+                      request_path,
                       "--phase", phase, "--result", "running" if i < 2 else result]
             if i >= 2:
                 params += ["--exit-code", str(lc), "--artifact-name", name]
-            subprocess.run(params, cwd=working, env=env, capture_output=True, check=True)
-            if i == 3:
+            if i == 3 and real_finalizer:
+                run_real_finalizer(self, working, request, request_path, env, lc, name)
+            else:
+                subprocess.run(params, cwd=working, env=env, capture_output=True, check=True)
+            if i == 3 and not real_finalizer:
                 # Model only the PowerShell finalizer's data shape, never invoke cleanup.
                 stamp = json.loads((directory / MARKER).read_bytes())["updated_utc"]
                 marker = {"schema": "dcoir.chatgpt_staging.exec_final_readback_marker.v2",

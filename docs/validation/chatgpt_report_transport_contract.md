@@ -468,12 +468,23 @@ Verified harness failure remains workflow failure even when publication is
 verified. Every receipt explicitly denies execution, real publication and
 request cleanup authorization.
 
-Tests call the existing Python progress writer in temporary fixture directories
-and construct the final PowerShell marker/layout as data without invoking the
-finalizer or cleanup. Local Git fixture objects are not remote observations.
+Cross-platform tests call the existing Python progress writer in temporary
+fixture directories and model the final PowerShell marker/layout as data.
+Additional native Windows PowerShell 7 tests copy the exact existing finalizer
+and writer into a disposable fixture, use an allowlisted subprocess environment
+with a pinned synthetic request/run/source/outcome, and explicitly disable
+request cleanup. They verify the inert request bytes remain unchanged and
+qualify the real finalizer's generated direct-leaf files through the same
+four-phase local-Git and synthetic-publication bridge for success with a
+fixture artifact and failure without one. Missing and contradictory final markers are rejected
+after a successful qualification of those actual output bytes. These tests run
+in the existing authority suite on Windows; missing PowerShell 7 fails the
+Windows tests, while non-Windows runs explicitly skip the native-only cases.
+They do not execute request payloads or qualify Windows PowerShell 5.1.
+Local Git fixture objects are not remote observations.
 The existing poller still accepts a terminal result without requiring final
-readback, and is intentionally unchanged. The bridge does not prove actual
-PowerShell finalizer invocation, live GitHub server-side provenance,
+readback, and is intentionally unchanged. The bridge does not prove live
+finalizer invocation or GitHub server-side provenance,
 artifact access/sanitization, freshness beyond supplied observations,
 distributed durability, production routing, real RequirePush integration or
 cleanup. Never use a fixture receipt in production. Those changes and their
