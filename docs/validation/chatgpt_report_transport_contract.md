@@ -332,6 +332,60 @@ permission separation, job-bound admission, isolated execution and typed
 publication require separate approval and qualification. Do not use a
 simulation receipt to invoke execution, publish, or clean up a live request.
 
+### Production job-bound admission contract (offline simulation)
+
+The separate admission module requalifies the immutable proposal and approval
+binding with the existing authority validator. A prior claim handoff is data,
+not authority: its entire canonical receipt must equal the independently
+reconstructed receipt, and the exact claim object must be read back from the
+same fixed-route simulated store. A visible record created during an unknown
+or failed claim transition is not admission-eligible. The store marks a claim
+qualified only after the existing fresh-create, separate object readback and
+final approval-evidence checks have succeeded.
+
+The caller supplies independent synthetic positive integer job and runner
+identity pins; these must not be selected from the presented handoff. The
+expected running job observation binds the fixed offline execution job name,
+source repository identity, exact source/workflow/blob, first run/attempt,
+frozen request and repository route, capability profile digest, proposal,
+claim reference/commit and complete approval-binding digest. The canonical
+claim commit binds the data-only blob and tree; the reconstructed handoff
+binds all three object identities and exact record digest. Require the exact
+in-progress job, with no terminal conclusion. No caller-selected execution
+credential or arbitrary operation is accepted.
+
+Two fresh fixture observation pairs bracket the separate claim readback.
+Each pair contains the approval observation and the job observation. The
+existing approval validator recomputes immutable request, script and input
+byte bindings; changed or missing observations, cancellation, substituted
+jobs/routes, forged handoffs and valid-but-different approval evidence fail
+closed. Inputs are detached before invoking the fixture observation adapter.
+
+The same in-process store lock checks qualification, quarantine, exact
+stored claim object and absence of prior admission, then consumes the
+admission once for the request claim. It records only the job observation
+digest, not an executable permit. Require an exact acknowledgement and
+separate admission state readback. Preserve the claim on uncertain outcomes
+and quarantine the key rather than retrying or undoing consumption. Detach
+object arguments at store boundaries to prevent adapter alias corruption.
+Concurrent simulated admissions have one winner; a failed claim with a
+visible object, absent store state, replay or another job cannot succeed.
+The returned receipt is admitted_offline_simulation and always contains
+execution_authorized=false.
+
+Tests use inert real-Git fixtures and synthetic job/approval observations,
+including missing/forged handoffs, unknown claim acknowledgements with visible
+records, changed jobs/pins/approval, malformed pairs, cancellation, concurrent
+admission, missing acknowledgement before/after state mutation, mismatched
+readback and adapter alias corruption. The store is trusted fixture code,
+not a security boundary against arbitrary Python code in the same process.
+No durable or cross-process admission state, real job attestation, continuous
+freshness, authenticated server readback, actual execution, credential access,
+job dispatch, publication, cleanup or workflow integration is established.
+Real distributed claim enforcement, migration preservation, protected
+job identity, isolation and typed publication require separately approved
+qualification. Never use either simulation receipt to grant live execution.
+
 ## 3. Current producer/consumer map and migration order
 
 All eight listed reusable workflow jobs currently checkout with fetch-depth 0. Existing publication uses the shared Invoke-ChatGptReportPush.ps1 helper or direct git pushes. Its caller-approved staged-blob behavior is not report-only. Existing request triggers and report producers remain unchanged until the approved cutover.
