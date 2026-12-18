@@ -32,9 +32,10 @@ from production_claim_cases import ProductionClaimCases
 from production_admission_cases import ProductionAdmissionCases
 from production_publication_cases import ProductionPublicationCases
 from production_compatibility_cases import ProductionCompatibilityCases
+from production_finalizer_cases import ProductionFinalizerCases
 
 
-class AuthorityTests(ProductionBindingCases, ProductionAdversarialCases, ProductionPolicyEvidenceCases, ProductionTransportCases, ProductionClaimCases, ProductionAdmissionCases, ProductionPublicationCases, ProductionCompatibilityCases, unittest.TestCase):
+class AuthorityTests(ProductionBindingCases, ProductionAdversarialCases, ProductionPolicyEvidenceCases, ProductionTransportCases, ProductionClaimCases, ProductionAdmissionCases, ProductionPublicationCases, ProductionCompatibilityCases, ProductionFinalizerCases, unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="report-authority-")
         self.addCleanup(temp.cleanup)
